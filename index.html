@@ -270,6 +270,40 @@
   #rwHud .rw-top .l2{font:900 clamp(26px,3.3vw,48px) 'Permanent Marker',cursive;color:#ff8a8a;margin-top:.4vh}
   #rwHud .rw-top .l3{font:800 clamp(16px,1.6vw,22px) Inter,sans-serif;color:#e6d8f0;margin-top:.6vh}
   /* ---- end runway ---- */
+  /* ---- Quiz Dungeon ---- */
+  body.tqShow #eTicket,body.tqShow #eRules,body.tqShow #eTurn,body.tqShow #gamePanel,body.tqShow #mini,body.tqShow #result,body.tqShow #hud{display:none!important}
+  #tqHud{position:fixed;inset:0;z-index:30;font-family:Inter,system-ui,sans-serif;color:#fff;overflow:hidden}
+  #tqHud .tq-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 20%,#3a1a2a,#0d0608 70%)}
+  #tqHud .tq-bg:before{content:'';position:absolute;inset:0;background-image:linear-gradient(#0000 92%,rgba(0,0,0,.5) 92%),linear-gradient(90deg,#0000 96%,rgba(0,0,0,.5) 96%);background-size:100% 6vh,12vh 6vh;opacity:.35}
+  #tqHud .tq-bg:after{content:'';position:absolute;left:3vw;top:10vh;width:4vh;height:7vh;border-radius:50% 50% 40% 40%;background:radial-gradient(circle at 50% 70%,#fff4a0,#ff9a1a 45%,transparent 72%);box-shadow:0 0 18vh 6vh rgba(255,140,40,.18);animation:tqfl .3s infinite alternate}
+  @keyframes tqfl{to{transform:scale(1.08,.94)}}
+  #tqHud .tq-host{position:absolute;left:1vw;bottom:0;height:60vh;max-width:26vw;object-fit:contain;object-position:bottom;filter:drop-shadow(0 10px 14px rgba(0,0,0,.7))}
+  #tqHud .tq-bub{position:absolute;left:1.5vw;top:22vh;max-width:24vw;background:#fffaf0;color:#2a1606;border-radius:18px;padding:12px 16px;font-weight:800;font-size:clamp(14px,1.6vw,22px);transform:rotate(-2deg);box-shadow:0 8px 20px rgba(0,0,0,.5);z-index:2}
+  #tqHud .tq-q{position:absolute;left:28vw;right:3vw;top:5vh;background:rgba(20,8,16,.88);border:3px solid #b3123a;border-radius:20px;padding:2vh 2vw}
+  #tqHud .tq-q .n{font-weight:800;font-size:clamp(12px,1.3vw,18px);color:#ff8a9a;letter-spacing:1.5px}#tqHud .tq-q h2{margin:.8vh 0 0;font:900 clamp(24px,3.2vw,48px)/1.2 Inter,sans-serif}
+  #tqHud .tq-opts{position:absolute;left:28vw;right:3vw;top:31vh;display:grid;grid-template-columns:1fr 1fr;gap:1.6vh 1.2vw}#tqHud .tq-opts.six{grid-template-columns:1fr 1fr 1fr}
+  #tqHud .tq-o{background:#fffaf0;color:#2a1606;border-radius:16px;padding:2.6vh 1.2vw;font-weight:900;font-size:clamp(18px,2.4vw,36px);display:flex;gap:1vw;align-items:center;transition:opacity .3s}
+  #tqHud .tq-o i{font-style:normal;width:2.6em;height:2.6em;flex:0 0 auto;font-size:.55em;border-radius:50%;display:grid;place-items:center;color:#fff}
+  #tqHud .tq-o.right{outline:6px solid #9be15d;box-shadow:0 0 40px rgba(155,225,93,.6)}#tqHud .tq-o.wrong{opacity:.32}
+  #tqHud .who{display:flex;gap:4px;margin-left:auto}#tqHud .who b{width:1.5em;height:1.5em;font-size:.6em;border-radius:50%;display:grid;place-items:center;color:#fff;border:2px solid #fff}
+  #tqHud .tq-bot{position:absolute;left:28vw;right:12vw;bottom:3vh;display:flex;gap:1vw;flex-wrap:wrap}
+  #tqHud .tq-p{background:rgba(255,255,255,.08);border-radius:14px;padding:.8vh 1vw;text-align:center;min-width:8vw;font-size:clamp(14px,1.5vw,22px)}#tqHud .tq-p small{display:block;font-size:.7em;color:#cbb8d8;margin-top:2px}
+  #tqHud .tq-p.in{background:rgba(155,225,93,.22)}#tqHud .tq-p.lost{background:rgba(255,79,106,.3)}#tqHud .tq-p.ok{background:rgba(155,225,93,.22)}#tqHud .tq-p.dim{opacity:.35}
+  #tqHud .tq-c{display:flex;gap:6px;justify-content:center;margin-top:10px}#tqHud .tq-c i{width:.55em;height:1.4em;border-radius:3px;background:#f0e6d0;position:relative}
+  #tqHud .tq-c i:before{content:'';position:absolute;top:-.6em;left:.05em;width:.45em;height:.6em;border-radius:50%;background:radial-gradient(circle at 50% 70%,#fff4a0,#ff9a1a)}#tqHud .tq-c i.out{background:#6a5a50}#tqHud .tq-c i.out:before{background:#555;height:.25em;top:-.25em}
+  #tqHud .tq-tmr{position:absolute;right:3vw;bottom:3vh;width:11vh;height:11vh;border-radius:50%;display:grid;place-items:center}#tqHud .tq-tmr span{width:8.6vh;height:8.6vh;border-radius:50%;background:#1a0a12;display:grid;place-items:center;font:900 4.2vh Inter,sans-serif}
+  #tqHud .tq-np{position:absolute;left:28vw;bottom:16vh;display:flex;gap:10px;flex-wrap:wrap}#tqHud .tq-np div{background:rgba(0,0,0,.5);border-radius:10px;padding:4px 8px;font-size:13px;display:flex;gap:4px;align-items:center}
+  #tqHud .tq-np button{border:0;border-radius:7px;color:#fff;font-weight:900;padding:3px 8px;cursor:pointer}
+  #tqHud .tq-res{position:absolute;left:28vw;right:3vw;top:14vh;text-align:center}#tqHud .tq-res .g{font:900 clamp(32px,4.5vw,64px) 'Permanent Marker',cursive;color:#9be15d;text-shadow:0 0 20px rgba(155,225,93,.5)}
+  #tqHud .tq-res .b{font:900 clamp(30px,4.2vw,60px) 'Permanent Marker',cursive;color:#ff4f6a;margin-top:2vh;text-shadow:0 0 20px rgba(255,79,106,.5)}#tqHud .tq-row{display:flex;gap:1.5vw;justify-content:center;margin-top:5vh}
+  .tqp{display:flex;flex-direction:column;gap:8px}.tqp-top{display:flex;justify-content:space-between;align-items:center;font-weight:800;color:#ff8a9a;font-size:13px}.tqp-top b{background:#fff;color:#2a1606;border-radius:999px;padding:3px 10px;font-size:15px}
+  .tqp-q{font-weight:900;font-size:20px;line-height:1.25;text-align:center;margin:2px 0 6px}
+  .tqp-opts{display:flex;flex-direction:column;gap:8px}.tqp-opts.multi{display:grid;grid-template-columns:1fr 1fr}
+  .tqp-opts button{border:0;border-radius:14px;color:#fff;font-weight:900;font-size:18px;padding:15px 12px;text-align:left;display:flex;gap:10px;align-items:center}.tqp-opts button b{background:rgba(0,0,0,.25);border-radius:50%;width:28px;height:28px;display:grid;place-items:center;flex:0 0 auto;font-size:14px}
+  .tqp-opts button.on{outline:4px solid #fff;transform:scale(1.02)}.tqp-opts button:disabled:not(.on){opacity:.4}.tqp-opts.multi button{font-size:15px;padding:12px 8px}
+  .tqp .c-big{min-height:0!important;height:auto!important;padding:14px 10px!important;font-size:19px!important}
+  .tqp-lv{text-align:center}.tqp-c{display:inline-flex;gap:6px;margin-top:6px}.tqp-c i{width:9px;height:24px;border-radius:3px;background:#f0e6d0;position:relative}.tqp-c i:before{content:'';position:absolute;top:-10px;left:1px;width:7px;height:10px;border-radius:50%;background:radial-gradient(circle at 50% 70%,#fff4a0,#ff9a1a)}.tqp-c i.out{background:#6a5a50}.tqp-c i.out:before{background:#555;height:4px;top:-4px}
+  /* ---- end trivia ---- */
   .hl-list{display:flex;flex-direction:column;gap:6px;margin:12px auto 0;max-width:460px}
   .hl-p{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.07);border-radius:10px;padding:6px 10px}
   .hl-p .hl-n{flex:1;text-align:left;font-weight:800}.hl-p button{padding:6px 10px!important;margin:0!important;font-size:14px!important}
@@ -619,7 +653,7 @@
   </section>
   <section class="fold" id="miniSec">
     <h2><button class="foldBtn" data-sec="miniSec">Mini-games <span class="chev">▾</span></button></h2>
-    <div class="foldBody"><div style="display:flex;gap:8px"><select id="mgSel" class="lookSel"><option value="runway">👗 Goblin Runway</option><option value="hot">🔥 Hot Goblin</option><option value="boss">👹 Boss Fight</option><option value="roulette">🎰 Rule Roulette</option><option value="cups">🥤 Coin Under the Cup</option><option value="hilo">🃏 Higher or Lower</option><option value="tos">🥃 Truth or Shot</option><option value="fieldgoal">🏈 Field Goal</option></select><button id="mgPlay" class="lookSel" style="flex:0 0 auto;cursor:pointer">▶ Play</button></div></div>
+    <div class="foldBody"><div style="display:flex;gap:8px"><select id="mgSel" class="lookSel"><option value="trivia">🦇 Quiz Dungeon (trivia)</option><option value="runway">👗 Goblin Runway</option><option value="hot">🔥 Hot Goblin</option><option value="boss">👹 Boss Fight</option><option value="roulette">🎰 Rule Roulette</option><option value="cups">🥤 Coin Under the Cup</option><option value="hilo">🃏 Higher or Lower</option><option value="tos">🥃 Truth or Shot</option><option value="fieldgoal">🏈 Field Goal</option></select><button id="mgPlay" class="lookSel" style="flex:0 0 auto;cursor:pointer">▶ Play</button></div></div>
   </section>
   <section class="fold" id="lookSec">
     <h2><button class="foldBtn" data-sec="lookSec">Map &amp; box <span class="chev">▾</span></button></h2>
@@ -639,7 +673,7 @@
     <button id="asCtrl" class="c-link" style="margin-top:6px">Use this device as a controller instead</button>
     <button id="extrasBtn" title="Extras">⋯</button>
     <div id="extras"><div><button id="introBtn2" class="c-link">▶ Watch the rules intro</button></div>
-    <div><button id="tryRunway" class="c-link">👗 Play Goblin Runway now</button> <button id="tryHot" class="c-link">🔥 Play Hot Goblin now</button> <button id="tryBoss" class="c-link">👹 Play Boss Fight now</button> <button id="tryRoul" class="c-link">🎰 Play Rule Roulette now</button> <button id="tryCups" class="c-link">🥤 Play Coin Under the Cup now</button> <button id="tryHilo" class="c-link">🃏 Play Higher or Lower now</button> <button id="tryTos" class="c-link">🥃 Play Truth or Shot now</button> <button id="tryFg" class="c-link">🏈 Kick a field goal now</button> <button id="tryHolo" class="c-link">💠 Show Yugo's hologram</button> <a class="c-link" href="https://smaltkarna.github.io/classic/#host" target="_blank" rel="noopener">🕰️ Play the classic version (original goblins)</a> <button id="jackList" class="c-link">👺 All Jack animations</button><div id="jackActs"></div></div></div>
+    <div><button id="tryTrivia" class="c-link">🦇 Play Quiz Dungeon now</button> <button id="tryRunway" class="c-link">👗 Play Goblin Runway now</button> <button id="tryHot" class="c-link">🔥 Play Hot Goblin now</button> <button id="tryBoss" class="c-link">👹 Play Boss Fight now</button> <button id="tryRoul" class="c-link">🎰 Play Rule Roulette now</button> <button id="tryCups" class="c-link">🥤 Play Coin Under the Cup now</button> <button id="tryHilo" class="c-link">🃏 Play Higher or Lower now</button> <button id="tryTos" class="c-link">🥃 Play Truth or Shot now</button> <button id="tryFg" class="c-link">🏈 Kick a field goal now</button> <button id="tryHolo" class="c-link">💠 Show Yugo's hologram</button> <a class="c-link" href="https://smaltkarna.github.io/classic/#host" target="_blank" rel="noopener">🕰️ Play the classic version (original goblins)</a> <button id="jackList" class="c-link">👺 All Jack animations</button><div id="jackActs"></div></div></div>
   </section>
   <footer>
     <button id="clearRules">Wipe rules</button>
@@ -7325,7 +7359,7 @@ function maybeStartMini() {
 }
 function startMini(type) {
   if (mini || goblin || toss) return;
-  type = type || bagPick('mini', ['hot', 'boss', 'roulette', 'cups', 'hilo', 'tos', 'runway']);
+  type = type || bagPick('mini', ['hot', 'boss', 'roulette', 'cups', 'hilo', 'tos', 'runway', 'trivia']);
   musicStyle({ fieldgoal: 'metal', boss: 'boss', roulette: 'tension' }[type] || 'gameshow'); state.lastMini = type;
   // the cups can't be read from straight above: tilt to the normal view for this game, then go back after
   if (type === 'cups' && topView) { cupsWasTop = true; $('#viewBtn').click(); }
@@ -7337,6 +7371,7 @@ function startMini(type) {
   else if (type === 'cups') miniBanner('🥤 COIN UNDER THE CUP! 🥤', 'Follow the coin… then pick the right cup');
   else if (type === 'hilo') miniBanner('🃏 HIGHER OR LOWER! 🃏', 'Everyone guesses at once — higher or lower? Wrong (or a tie) and you drink');
   else if (type === 'tos') miniBanner('🥃 TRUTH OR SHOT! 🥃', "See the question — answer it, or take a shot");
+  else if (type === 'trivia') miniBanner('🦇 THE GOBLIN\'S QUIZ DUNGEON 🦇', 'Answer on your phone — wrong answers blow out your candles 🕯️');
   else if (type === 'runway') miniBanner('👗 GOBLIN RUNWAY! 👗', 'Dress your goblin on your phone, then strut — everyone rates the look ⭐');
   else if (type === 'fieldgoal') miniBanner('🏈 FIELD GOAL! 🏈', 'Kick it through the posts — miss and you drink');
   else miniBanner('👹 GOBLIN BOSS FIGHT! 👹', 'Mash <b>HIT</b> on your phones (or <b>Space</b>) — beat him in 10 seconds!');
@@ -7351,6 +7386,7 @@ function beginMiniPlay() {
   if (mini.type === 'roulette') { spinRoulette(); renderUI(); hostPublish(); return; }
   if (mini.type === 'cups') { cupsBegin(); renderUI(); hostPublish(); return; }
   if (mini.type === 'hilo') { hlBegin(); return; }
+  if (mini.type === 'trivia') { tqBegin(); return; }
   if (mini.type === 'runway') { mini.n = 0; mini.rid = Math.floor(Math.random() * 1e6); rwBegin(); return; }
   if (mini.type === 'tos') { tosBegin(); return; }
   if (mini.type === 'fieldgoal') { fgBegin(); return; }
@@ -7594,6 +7630,282 @@ function rwCleanup() {
   if (RW) { RW.S.traverse(o => { if (o.geometry) o.geometry.dispose(); }); RW = null; }
 }
 
+// ===================== GOBLIN QUIZ DUNGEON (host) =====================
+// [category, question, correct answer, wrong, wrong, wrong]
+const TRIVIA_Q = [
+  ['🦇 Spooky science', 'Which animal can sleep for up to 3 years?', 'Snail', 'Sloth', 'Koala', 'Bat'],
+  ['🦇 Spooky science', 'How many hearts does an octopus have?', '3', '1', '2', '8'],
+  ['🦇 Spooky science', 'What colour is a polar bear\'s skin?', 'Black', 'White', 'Pink', 'Grey'],
+  ['🦇 Spooky science', 'Which planet is known as the Red Planet?', 'Mars', 'Venus', 'Jupiter', 'Mercury'],
+  ['🦇 Spooky science', 'What is the largest organ of the human body?', 'Skin', 'Liver', 'Lungs', 'Brain'],
+  ['🦇 Spooky science', 'How many bones does an adult human have?', '206', '108', '312', '250'],
+  ['🦇 Spooky science', 'What gas do plants absorb from the air?', 'Carbon dioxide', 'Oxygen', 'Nitrogen', 'Helium'],
+  ['🦇 Spooky science', 'What is the hardest natural substance?', 'Diamond', 'Gold', 'Quartz', 'Iron'],
+  ['🦇 Spooky science', 'Which planet has the most famous rings?', 'Saturn', 'Neptune', 'Mars', 'Earth'],
+  ['🦇 Spooky science', 'What is H2O better known as?', 'Water', 'Salt', 'Hydrogen', 'Air'],
+  ['🦇 Spooky science', 'What is the closest star to Earth?', 'The Sun', 'Sirius', 'Polaris', 'Alpha Centauri'],
+  ['🦇 Spooky science', 'How many legs does a spider have?', '8', '6', '10', '12'],
+  ['🦇 Spooky science', 'Which blood type is the universal donor?', 'O negative', 'AB positive', 'A positive', 'B negative'],
+  ['🦇 Spooky science', 'What part of the plant does photosynthesis mostly happen in?', 'Leaves', 'Roots', 'Flowers', 'Seeds'],
+  ['🦇 Spooky science', 'What is the boiling point of water at sea level in °C?', '100', '90', '120', '80'],
+  ['🦇 Spooky science', 'Which planet is closest to the Sun?', 'Mercury', 'Venus', 'Mars', 'Earth'],
+  ['🦇 Spooky science', 'What do bees collect to make honey?', 'Nectar', 'Pollen', 'Sap', 'Water'],
+  ['🦇 Spooky science', 'Which is the largest planet in our solar system?', 'Jupiter', 'Saturn', 'Neptune', 'Earth'],
+  ['🦇 Spooky science', 'What is the chemical symbol for gold?', 'Au', 'Ag', 'Go', 'Gd'],
+  ['🦇 Spooky science', 'Roughly how long does light from the Sun take to reach Earth?', '8 minutes', '8 seconds', '8 hours', '8 days'],
+  ['🐾 Wild animals', 'What is the fastest land animal?', 'Cheetah', 'Lion', 'Horse', 'Greyhound'],
+  ['🐾 Wild animals', 'What is a baby kangaroo called?', 'Joey', 'Kit', 'Cub', 'Pup'],
+  ['🐾 Wild animals', 'Which mammal can truly fly?', 'Bat', 'Flying squirrel', 'Sugar glider', 'Colugo'],
+  ['🐾 Wild animals', 'What is the largest animal ever known to have lived?', 'Blue whale', 'T. rex', 'African elephant', 'Megalodon'],
+  ['🐾 Wild animals', 'What do you call a group of crows?', 'A murder', 'A gaggle', 'A pride', 'A school'],
+  ['🐾 Wild animals', 'Which animal is known as the "ship of the desert"?', 'Camel', 'Horse', 'Lizard', 'Ostrich'],
+  ['🐾 Wild animals', 'How many arms does a starfish usually have?', '5', '4', '6', '8'],
+  ['🐾 Wild animals', 'Which bird is famous for copying human speech?', 'Parrot', 'Pigeon', 'Eagle', 'Penguin'],
+  ['🐾 Wild animals', 'What does a panda mostly eat?', 'Bamboo', 'Fish', 'Berries', 'Insects'],
+  ['🐾 Wild animals', 'Which animal has the longest neck?', 'Giraffe', 'Ostrich', 'Camel', 'Llama'],
+  ['🐾 Wild animals', 'What is a male duck called?', 'Drake', 'Gander', 'Cob', 'Rooster'],
+  ['🐾 Wild animals', 'Which of these is NOT a mammal?', 'Shark', 'Dolphin', 'Whale', 'Seal'],
+  ['🐾 Wild animals', 'What colour are a flamingo\'s feathers when it hatches?', 'Grey', 'Pink', 'Orange', 'Blue'],
+  ['🐾 Wild animals', 'Which animal never stops growing its front teeth?', 'Beaver', 'Cat', 'Dog', 'Horse'],
+  ['🐾 Wild animals', 'What do caterpillars turn into?', 'Butterflies or moths', 'Beetles', 'Bees', 'Dragonflies'],
+  ['🐾 Wild animals', 'Which big cat has the loudest roar?', 'Lion', 'Cheetah', 'Leopard', 'Lynx'],
+  ['🐾 Wild animals', 'Which of these animals is a marsupial?', 'Koala', 'Panda', 'Sloth', 'Otter'],
+  ['🐾 Wild animals', 'How many humps does a dromedary camel have?', '1', '2', '3', '0'],
+  ['🐾 Wild animals', 'What is the only bird that can fly backwards?', 'Hummingbird', 'Swallow', 'Owl', 'Sparrow'],
+  ['🐾 Wild animals', 'Which animal sleeps standing up?', 'Horse', 'Cat', 'Pig', 'Rabbit'],
+  ['🍕 Food & drink', 'Which country did pizza margherita come from?', 'Italy', 'USA', 'Greece', 'France'],
+  ['🍕 Food & drink', 'What is the main ingredient in guacamole?', 'Avocado', 'Pea', 'Lime', 'Cucumber'],
+  ['🍕 Food & drink', 'What is sushi traditionally wrapped in?', 'Seaweed', 'Rice paper', 'Lettuce', 'Tofu skin'],
+  ['🍕 Food & drink', 'Which nut is used to make marzipan?', 'Almond', 'Peanut', 'Cashew', 'Walnut'],
+  ['🍕 Food & drink', 'What is the main ingredient of hummus?', 'Chickpeas', 'Lentils', 'Beans', 'Peas'],
+  ['🍕 Food & drink', 'Which fruit has its seeds on the outside?', 'Strawberry', 'Raspberry', 'Kiwi', 'Grape'],
+  ['🍕 Food & drink', 'What drink is made from fermented grapes?', 'Wine', 'Beer', 'Cider', 'Sake'],
+  ['🍕 Food & drink', 'What is the spiciest of these?', 'Carolina Reaper', 'Jalapeño', 'Bell pepper', 'Paprika'],
+  ['🍕 Food & drink', 'Which Italian cheese is used on a classic margherita?', 'Mozzarella', 'Cheddar', 'Brie', 'Gouda'],
+  ['🍕 Food & drink', 'What is beer mainly made from?', 'Grain', 'Grapes', 'Potatoes', 'Apples'],
+  ['🍕 Food & drink', 'Tiramisu is flavoured with which drink?', 'Coffee', 'Tea', 'Cola', 'Orange juice'],
+  ['🍕 Food & drink', 'What is a dried plum called?', 'Prune', 'Raisin', 'Date', 'Fig'],
+  ['🍕 Food & drink', 'Which country is famous for croissants?', 'France', 'Spain', 'Germany', 'Italy'],
+  ['🍕 Food & drink', 'What gives bread its rise?', 'Yeast', 'Salt', 'Sugar', 'Vinegar'],
+  ['🍕 Food & drink', 'Tequila is made from which plant?', 'Agave', 'Cactus', 'Sugar cane', 'Corn'],
+  ['🍕 Food & drink', 'What is the most stolen food in the world, reportedly?', 'Cheese', 'Chocolate', 'Bread', 'Avocado'],
+  ['🍕 Food & drink', 'Which pasta shape means "little worms" in Italian?', 'Vermicelli', 'Penne', 'Farfalle', 'Rigatoni'],
+  ['🍕 Food & drink', 'What colour is the inside of a pistachio?', 'Green', 'Yellow', 'Red', 'White'],
+  ['🍕 Food & drink', 'Which fruit is used to make a piña colada?', 'Pineapple', 'Mango', 'Banana', 'Peach'],
+  ['🍕 Food & drink', 'What is Japanese horseradish paste called?', 'Wasabi', 'Miso', 'Ponzu', 'Mirin'],
+  ['🌍 Around the world', 'What is the capital of Australia?', 'Canberra', 'Sydney', 'Melbourne', 'Perth'],
+  ['🌍 Around the world', 'What is the longest river in the world (commonly listed)?', 'Nile', 'Thames', 'Danube', 'Mississippi'],
+  ['🌍 Around the world', 'Which city is famous for its canals and gondolas?', 'Venice', 'Rome', 'Paris', 'Madrid'],
+  ['🌍 Around the world', 'Which is the largest ocean?', 'Pacific', 'Atlantic', 'Indian', 'Arctic'],
+  ['🌍 Around the world', 'Mount Everest is on the border of Nepal and…?', 'China', 'India', 'Bhutan', 'Pakistan'],
+  ['🌍 Around the world', 'What is the capital of Canada?', 'Ottawa', 'Toronto', 'Vancouver', 'Montreal'],
+  ['🌍 Around the world', 'Which country has the most people?', 'India', 'USA', 'Brazil', 'Russia'],
+  ['🌍 Around the world', 'Which is the largest country by area?', 'Russia', 'Canada', 'China', 'USA'],
+  ['🌍 Around the world', 'The Eiffel Tower is in which city?', 'Paris', 'London', 'Berlin', 'Rome'],
+  ['🌍 Around the world', 'Which desert is the largest hot desert?', 'Sahara', 'Gobi', 'Kalahari', 'Mojave'],
+  ['🌍 Around the world', 'What is the capital of Japan?', 'Tokyo', 'Kyoto', 'Osaka', 'Seoul'],
+  ['🌍 Around the world', 'Which country is shaped like a boot?', 'Italy', 'Spain', 'Portugal', 'Greece'],
+  ['🌍 Around the world', 'Amsterdam is the capital of which country?', 'Netherlands', 'Belgium', 'Denmark', 'Germany'],
+  ['🌍 Around the world', 'How many continents are there?', '7', '5', '6', '8'],
+  ['🌍 Around the world', 'Which city has the Colosseum?', 'Rome', 'Athens', 'Florence', 'Naples'],
+  ['🌍 Around the world', 'Which country is home to Marrakesh?', 'Morocco', 'Egypt', 'Tunisia', 'Algeria'],
+  ['🌍 Around the world', 'Big Ben is in which city?', 'London', 'Dublin', 'Edinburgh', 'Manchester'],
+  ['🌍 Around the world', 'Budapest is the capital of…?', 'Hungary', 'Austria', 'Romania', 'Czechia'],
+  ['🌍 Around the world', 'Which US state is Hollywood in?', 'California', 'Nevada', 'Texas', 'Florida'],
+  ['🌍 Around the world', 'What is the smallest country in the world?', 'Vatican City', 'Monaco', 'Malta', 'San Marino'],
+  ['🌍 Around the world', 'Which river runs through Paris?', 'Seine', 'Thames', 'Rhine', 'Danube'],
+  ['🌍 Around the world', 'Bologna is famous for which sauce?', 'Ragù', 'Pesto', 'Carbonara', 'Alfredo'],
+  ['🌍 Around the world', 'Which of these countries is NOT in Europe?', 'Peru', 'Poland', 'Portugal', 'Norway'],
+  ['🌍 Around the world', 'What currency is used in Japan?', 'Yen', 'Won', 'Yuan', 'Ringgit'],
+  ['🎬 Pop culture', 'How many players are on a football (soccer) team on the pitch?', '11', '9', '10', '12'],
+  ['🎬 Pop culture', 'In which sport do you get a "strike"?', 'Bowling', 'Tennis', 'Golf', 'Rugby'],
+  ['🎬 Pop culture', 'How many squares are on a chessboard?', '64', '81', '100', '49'],
+  ['🎬 Pop culture', 'What colour are the stars on the US flag?', 'White', 'Blue', 'Red', 'Gold'],
+  ['🎬 Pop culture', 'How many strings does a standard guitar have?', '6', '4', '5', '7'],
+  ['🎬 Pop culture', 'Which instrument has 88 keys?', 'Piano', 'Organ', 'Accordion', 'Harp'],
+  ['🎬 Pop culture', 'How many sides does a hexagon have?', '6', '5', '7', '8'],
+  ['🎬 Pop culture', 'In darts, what is the highest score from three darts?', '180', '150', '120', '200'],
+  ['🎬 Pop culture', 'What do you call a word that reads the same backwards?', 'Palindrome', 'Anagram', 'Acronym', 'Homonym'],
+  ['🎬 Pop culture', 'How many minutes are in a full football (soccer) match, excluding stoppage?', '90', '80', '60', '100'],
+  ['🎬 Pop culture', 'Which card game has "Uno" as its rule when you\'re down to one card?', 'Uno', 'Snap', 'Poker', 'Go Fish'],
+  ['🎬 Pop culture', 'How many points is a touchdown worth in American football?', '6', '3', '7', '2'],
+  ['🎬 Pop culture', 'Which is the most-used letter in English?', 'E', 'A', 'S', 'T'],
+  ['🎬 Pop culture', 'How many colours are in a rainbow (traditionally)?', '7', '5', '6', '8'],
+  ['🎬 Pop culture', 'What shape is a stop sign in most countries?', 'Octagon', 'Hexagon', 'Circle', 'Triangle'],
+  ['🎬 Pop culture', 'How many dots are on a standard six-sided die in total?', '21', '18', '24', '36'],
+  ['🎬 Pop culture', 'In a deck of cards, how many kings are there?', '4', '2', '8', '1'],
+  ['🎬 Pop culture', 'Which year did the first person walk on the Moon?', '1969', '1959', '1979', '1989'],
+  ['🎬 Pop culture', 'How often are the Summer Olympics held?', 'Every 4 years', 'Every 2 years', 'Every year', 'Every 5 years'],
+  ['🎬 Pop culture', 'What is the term for three strikes in a row in bowling?', 'Turkey', 'Eagle', 'Hat-trick', 'Birdie'],
+  ['📜 History', 'Which ancient people built the pyramids of Giza?', 'Egyptians', 'Romans', 'Greeks', 'Aztecs'],
+  ['📜 History', 'Who was the first President of the USA?', 'George Washington', 'Abraham Lincoln', 'Thomas Jefferson', 'John Adams'],
+  ['📜 History', 'The Titanic sank in which year?', '1912', '1905', '1921', '1898'],
+  ['📜 History', 'Which empire was ruled by Julius Caesar?', 'Roman', 'Greek', 'Ottoman', 'Persian'],
+  ['📜 History', 'Who painted the Mona Lisa?', 'Leonardo da Vinci', 'Michelangelo', 'Raphael', 'Van Gogh'],
+  ['📜 History', 'Which city was destroyed by Mount Vesuvius in 79 AD?', 'Pompeii', 'Rome', 'Athens', 'Carthage'],
+  ['📜 History', 'In which country did the Renaissance begin?', 'Italy', 'France', 'England', 'Spain'],
+  ['📜 History', 'Who painted the ceiling of the Sistine Chapel?', 'Michelangelo', 'Leonardo da Vinci', 'Botticelli', 'Donatello'],
+  ['📜 History', 'What was the name of the ship the Pilgrims sailed to America in 1620?', 'Mayflower', 'Santa Maria', 'Endeavour', 'Beagle'],
+  ['📜 History', 'Which wall fell in 1989?', 'Berlin Wall', 'Great Wall', 'Hadrian\'s Wall', 'Western Wall'],
+  ['📜 History', 'Who was the first person in space?', 'Yuri Gagarin', 'Neil Armstrong', 'Buzz Aldrin', 'John Glenn'],
+  ['📜 History', 'Which famous queen ruled ancient Egypt and met Julius Caesar?', 'Cleopatra', 'Nefertiti', 'Hatshepsut', 'Boudica'],
+  ['📜 History', 'Vikings came mainly from which region?', 'Scandinavia', 'Spain', 'Greece', 'Italy'],
+  ['📜 History', 'Which inventor is famous for the light bulb?', 'Thomas Edison', 'Nikola Tesla', 'Isaac Newton', 'Albert Einstein'],
+  ['📜 History', 'Florence was ruled by which famous family?', 'Medici', 'Borgia', 'Habsburg', 'Tudor'],
+  ['📜 History', 'Who wrote "Romeo and Juliet"?', 'Shakespeare', 'Dickens', 'Chaucer', 'Austen'],
+  ['🧪 Body & brain', 'How many teeth does an adult human usually have?', '32', '28', '36', '24'],
+  ['🧪 Body & brain', 'Which organ pumps blood around the body?', 'Heart', 'Lungs', 'Liver', 'Kidneys'],
+  ['🧪 Body & brain', 'Where is the smallest bone in the human body?', 'Ear', 'Toe', 'Finger', 'Nose'],
+  ['🧪 Body & brain', 'How many chambers does the human heart have?', '4', '2', '3', '6'],
+  ['🧪 Body & brain', 'Which vitamin do we get from sunlight?', 'Vitamin D', 'Vitamin C', 'Vitamin A', 'Vitamin B12'],
+  ['🧪 Body & brain', 'What is the strongest muscle relative to its size, often said to be?', 'Jaw (masseter)', 'Bicep', 'Calf', 'Tongue'],
+  ['🧪 Body & brain', 'Hiccups are caused by spasms of which muscle?', 'Diaphragm', 'Heart', 'Stomach', 'Throat'],
+  ['🧪 Body & brain', 'What do your taste buds NOT normally detect?', 'Spiciness', 'Sweet', 'Salty', 'Bitter'],
+  ['🧪 Body & brain', 'What percentage of the human body is roughly water?', '60%', '30%', '90%', '45%'],
+  ['🧪 Body & brain', 'What is the coloured part of the eye called?', 'Iris', 'Pupil', 'Retina', 'Cornea'],
+  ['👺 Goblin nonsense', 'What is a goblin\'s favourite thing to toss in this game?', 'A coin', 'A pizza', 'A shoe', 'A frog'],
+  ['👺 Goblin nonsense', 'In this game, what do you draw on the pizza box?', 'Your circle', 'Your face', 'A map', 'Nothing'],
+  ['👺 Goblin nonsense', 'What happens when the goblin eats the coin at the end?', 'He explodes', 'He sleeps', 'He dances', 'He leaves'],
+  ['👺 Goblin nonsense', 'What sits inside a pizza box in this game?', 'Rules', 'Pizza', 'Cash', 'A goblin'],
+  ['👺 Goblin nonsense', 'Which of these did the Santa Cruz banana slug NOT do?', 'Win an Oscar', 'Get high', 'Talk', 'Smoke'],
+  ['👺 Goblin nonsense', 'What do you call it when goblins rate each other\'s outfits?', 'Goblin Runway', 'Goblin Dance', 'Goblin Gala', 'Goblin Bake-off'],
+];
+// final "escape" round: pick ALL the correct answers
+const TRIVIA_FINAL = [
+  ['Which of these are planets?', ['Mars', 'Neptune', 'Venus'], ['Pluto', 'The Moon', 'Sirius']],
+  ['Which of these are mammals?', ['Dolphin', 'Bat', 'Whale'], ['Shark', 'Penguin', 'Crocodile']],
+  ['Which of these are Italian cities?', ['Bologna', 'Rimini', 'Venice'], ['Marseille', 'Porto', 'Seville']],
+  ['Which of these are fruits?', ['Tomato', 'Avocado', 'Cucumber'], ['Carrot', 'Potato', 'Onion']],
+  ['Which of these are capital cities?', ['Budapest', 'Ottawa', 'Canberra'], ['Sydney', 'Milan', 'Barcelona']],
+  ['Which of these are cheeses?', ['Gouda', 'Brie', 'Parmesan'], ['Pesto', 'Pancetta', 'Polenta']],
+  ['Which of these are in the solar system?', ['Saturn', 'Mercury', 'Jupiter'], ['Andromeda', 'Polaris', 'Orion']],
+  ['Which of these animals can fly?', ['Bat', 'Hummingbird', 'Owl'], ['Ostrich', 'Penguin', 'Emu']],
+  ['Which of these are in Africa?', ['Morocco', 'Egypt', 'Kenya'], ['Peru', 'Nepal', 'Iceland']],
+  ['Which of these are pasta shapes?', ['Penne', 'Farfalle', 'Rigatoni'], ['Risotto', 'Focaccia', 'Bruschetta']],
+  ['Which of these are musical instruments?', ['Cello', 'Oboe', 'Banjo'], ['Easel', 'Kiln', 'Lathe']],
+  ['Which of these are real chess pieces?', ['Bishop', 'Rook', 'Knight'], ['Duke', 'Archer', 'Jester']],
+];
+
+const TQ_COLS = ['#c81e1e', '#1d4ed8', '#15803d', '#b07a00', '#7c3aed', '#d9480f'];
+const TQ_LINES = { ask: ['Mwahaha… answer quickly, my little snacks 🦇', 'Tick tock… the torches are burning 🔥', 'Think carefully… or don\'t 😈', 'My dungeon, my rules. Answer!', 'Even my pet rat knows this one 🐀'], safe: ['Hmph. Lucky guess.', 'Fine… you live. For now.', 'Impressive… for a snack.'], bad: ['Your candle grows cold… 🕯️', 'Wrong! Delicious. 😈', 'Ooh, that one hurt.'] };
+const tqPick = a => a[Math.floor(Math.random() * a.length)];
+let TQ = null; // host-side visuals
+function tqPortrait() {
+  // render the quizmaster once into an image (own tiny renderer, transparent background)
+  if (TQ && TQ.img) return TQ.img;
+  try {
+    const W = 360, H = 520, c = document.createElement('canvas'); c.width = W; c.height = H;
+    const R = new THREE.WebGLRenderer({ canvas: c, alpha: true, antialias: true, preserveDrawingBuffer: true }); R.outputEncoding = THREE.sRGBEncoding; R.toneMapping = THREE.ACESFilmicToneMapping; R.setSize(W, H, false);
+    const S = new THREE.Scene(); S.add(new THREE.HemisphereLight('#ffd8b0', '#2a1020', 0.6)); const k = new THREE.DirectionalLight('#ffb070', 1.3); k.position.set(2, 3, 4); S.add(k); const rim = new THREE.DirectionalLight('#ff3b5a', 0.9); rim.position.set(-3, 2, -3); S.add(rim);
+    const G = buildGoblin({ size: 1, skin: '#5a8a3a', eye: '#ff3b3b', hat: 'none', look: { head: 'long', ears: 'bat', nose: 'hook', body: 'skinny' } });
+    WR.dress(G, { head: { id: 'tophat', c: 0 }, top: { id: 'tux', c: 0 }, bottom: { id: 'suit', c: 0 }, shoes: { id: 'loafers', c: 0 }, acc: { id: 'cape', c: 0 } }); WR.pose(G, 'tada', 1); G.root.rotation.y = 0.35; G.root.traverse(o => o.frustumCulled = false); S.add(G.root);
+    const cam = new THREE.PerspectiveCamera(28, W / H, 0.05, 50); cam.position.set(0, 1.1, 5.4); cam.lookAt(0, 0.95, 0);
+    R.render(S, cam); const url = c.toDataURL('image/png'); disposeTree(G.root, false); R.dispose(); try { R.forceContextLoss(); } catch (e) {}
+    return url;
+  } catch (e) { console.warn('tq portrait', e); return ''; }
+}
+function tqBegin() {
+  const ps = miniPlayers();
+  state.tqUsed = state.tqUsed || [];
+  let pool = TRIVIA_Q.map((q, i) => i).filter(i => !state.tqUsed.includes(i)); if (pool.length < 6) { state.tqUsed = []; pool = TRIVIA_Q.map((q, i) => i); }
+  const qs = shuffle(pool).slice(0, 5); state.tqUsed.push(...qs); save();
+  mini.qs = qs.map(i => { const [cat, q, right, ...wrong] = TRIVIA_Q[i]; const opts = shuffle([right, ...wrong]); return { cat, q, opts, ans: [opts.indexOf(right)] }; });
+  const F = TRIVIA_FINAL[Math.floor(Math.random() * TRIVIA_FINAL.length)], fo = shuffle([...F[1], ...F[2]]);
+  mini.qs.push({ cat: '🗝️ ESCAPE THE DUNGEON', q: F[0] + ' (pick ALL that apply)', opts: fo, ans: F[1].map(x => fo.indexOf(x)), multi: true });
+  mini.lives = {}; ps.forEach(p => mini.lives[p.id] = 3);
+  mini.k = -1; mini.n = 0; mini.sd = false;
+  TQ = { img: tqPortrait(), line: tqPick(TQ_LINES.ask) };
+  document.body.classList.add('tqShow');
+  let el = $('#tqHud'); if (!el) { el = document.createElement('div'); el.id = 'tqHud'; document.body.appendChild(el); }
+  $('#mini').classList.remove('on'); musicStyle('tension');
+  tqNext();
+}
+function tqNext() {
+  mini.k++;
+  if (mini.k >= mini.qs.length) return tqEnd();
+  const Q = mini.qs[mini.k];
+  mini.sub = 'q'; mini.st = 0; mini.wait = Q.multi ? 18 : 12; mini.votes = {}; mini.n++; mini.left = mini.wait;
+  TQ.line = Q.multi ? 'One last chance to escape my dungeon… 🗝️' : mini.sd ? 'SUDDEN DEATH! Only one of you leaves…' : tqPick(TQ_LINES.ask);
+  tone('square', 220, 330, 0.25, 0.08); tqDraw(); renderUI(); hostPublish();
+}
+function tqAnswer(pid, a) {
+  if (!mini || mini.type !== 'trivia' || mini.sub !== 'q') return;
+  const p = pById(pid); if (!p || mini.votes[p.id] != null || !(p.id in mini.lives)) return;
+  if (mini.sd && !mini.sdIds.includes(p.id)) return;
+  const Q = mini.qs[mini.k];
+  if (Q.multi) { if (!Array.isArray(a)) return; a = [...new Set(a.map(Number).filter(i => i >= 0 && i < Q.opts.length))]; } else { a = +a; if (!(a >= 0 && a < Q.opts.length)) return; }
+  mini.votes[p.id] = a; tone('triangle', 700, 820, 0.06, 0.05); tqDraw(); hostPublishSoon();
+  if (tqPlayers().every(q => mini.votes[q.id] != null || (Q.multi && !hasPhone(q)))) mini.st = Math.max(mini.st, mini.wait - 0.6);
+}
+const tqPlayers = () => miniPlayers().filter(p => p.id in mini.lives && (!mini.sd || mini.sdIds.includes(p.id)));
+function tqCorrect(Q, a) { if (a == null) return false; if (Q.multi) { const s = new Set(a); return s.size === Q.ans.length && Q.ans.every(i => s.has(i)); } return Q.ans.includes(a); }
+function tqReveal() {
+  const Q = mini.qs[mini.k]; mini.sub = 'reveal'; mini.st = 0; mini.n++;
+  const lost = []; tqPlayers().forEach(p => { if (Q.multi && !hasPhone(p) && mini.votes[p.id] == null) return; if (!tqCorrect(Q, mini.votes[p.id])) { lost.push(p); if (!mini.sd) mini.lives[p.id] = Math.max(0, mini.lives[p.id] - 1); } });
+  mini.lastLost = lost.map(p => p.id);
+  TQ.line = !lost.length ? tqPick(TQ_LINES.safe) : `${lost.map(p => p.name).join(', ')}… ${tqPick(TQ_LINES.bad)}`;
+  if (lost.length) { tone('sawtooth', 260, 110, 0.5, 0.1); } else dingSfx();
+  tqDraw(); renderUI(); hostPublish();
+}
+function tqEnd() {
+  const ps = miniPlayers().filter(p => p.id in mini.lives);
+  if (mini.sd) { // sudden death result
+    const Q = mini.qs[mini.k], right = mini.sdIds.filter(id => tqCorrect(Q, mini.votes[id]));
+    if (right.length && right.length < mini.sdIds.length) mini.sdIds = mini.sdIds.filter(id => !right.includes(id));
+    if (mini.sdIds.length > 1 && (mini.sdRounds || 0) < 2) return tqSudden();
+    return tqResults(mini.sdIds.map(id => pById(id)).filter(Boolean));
+  }
+  const min = Math.min(...ps.map(p => mini.lives[p.id])), worst = ps.filter(p => mini.lives[p.id] === min);
+  if (worst.length > 1 && worst.length < ps.length) { mini.sdIds = worst.map(p => p.id); return tqSudden(); }
+  if (worst.length === ps.length && ps.length > 1) { mini.sdIds = worst.map(p => p.id); return tqSudden(); }
+  tqResults(worst);
+}
+function tqSudden() {
+  mini.sd = true; mini.sdRounds = (mini.sdRounds || 0) + 1;
+  const used = new Set(state.tqUsed || []); let i = Math.floor(Math.random() * TRIVIA_Q.length); for (let t = 0; t < 40 && used.has(i); t++) i = Math.floor(Math.random() * TRIVIA_Q.length);
+  const [cat, q, right, ...wrong] = TRIVIA_Q[i], opts = shuffle([right, ...wrong]); state.tqUsed.push(i);
+  mini.qs.push({ cat, q, opts, ans: [opts.indexOf(right)] });
+  mini.k = mini.qs.length - 2; tqNext();
+}
+function tqResults(losers) {
+  mini.sub = 'results'; mini.st = 0; mini.n++;
+  const ps = miniPlayers().filter(p => p.id in mini.lives), max = Math.max(...ps.map(p => mini.lives[p.id]));
+  const esc1 = ps.filter(p => mini.lives[p.id] === max && !losers.includes(p));
+  mini.losers = losers.map(p => p.id); mini.escaped = esc1.map(p => p.id);
+  losers.forEach(p => drink(p));
+  TQ.line = losers.length ? 'Mwahaha! You stay in my dungeon forever! 🦇' : 'Bah! You all escaped…';
+  showResult(`🦇 ${losers.map(p => p.name).join(' & ') || 'Nobody'} ${losers.length === 1 ? 'is' : 'are'} trapped — drink!`, esc1.length ? `🗝️ ${esc1.map(p => p.name).join(', ')} escaped the dungeon` : 'The quiz dungeon has spoken', '#ff4f6a');
+  addLog(`🦇 Quiz Dungeon — ${losers.map(p => p.name).join(' & ') || 'nobody'} drank`);
+  tqDraw(); renderUI(); hostPublish();
+}
+function stepTQ(dt) {
+  mini.st += dt;
+  if (mini.sub === 'q') { const l = Math.max(0, Math.ceil(mini.wait - mini.st)); if (l !== mini.left) { mini.left = l; const t = $('#tqT'); if (t) { t.textContent = l; t.parentNode.style.background = `conic-gradient(#ff4f6a 0 ${l / mini.wait * 100}%, rgba(255,255,255,.12) 0)`; } if (l <= 3 && l > 0) tone('square', 880, 880, 0.05, 0.05); hostPublishSoon(); } if (mini.st > mini.wait) tqReveal(); }
+  else if (mini.sub === 'reveal' && mini.st > 4.2) { if (mini.sd) tqEnd(); else tqNext(); }
+  else if (mini.sub === 'results' && mini.st > 6 && mini.stage !== 'done') { mini.stage = 'done'; mini.t = 0; renderUI(); hostPublish(); }
+}
+function tqDraw() {
+  const el = $('#tqHud'); if (!el || !mini) return;
+  const ps = miniPlayers().filter(p => p.id in mini.lives), Q = mini.qs[Math.min(mini.k, mini.qs.length - 1)];
+  const candles = p => `<div class="tq-c">${[0, 1, 2].map(i => `<i class="${i < mini.lives[p.id] ? '' : 'out'}"></i>`).join('')}</div>`;
+  const host = `<img class="tq-host" src="${TQ.img}"><div class="tq-bub">${esc(TQ.line)}</div>`;
+  if (mini.sub === 'results') {
+    el.innerHTML = `<div class="tq-bg"></div>${host}<div class="tq-res">${mini.escaped.length ? `<div class="g">🗝️ ${mini.escaped.map(id => esc((pById(id) || {}).name || '')).join(', ')} escaped!</div>` : ''}<div class="b">🦇 ${mini.losers.map(id => esc((pById(id) || {}).name || '')).join(' & ')} ${mini.losers.length === 1 ? 'is' : 'are'} trapped — drink!</div>
+      <div class="tq-row">${ps.map(p => `<div class="tq-p"><b style="color:${lighten(p.color)}">${esc(p.name)}</b>${candles(p)}</div>`).join('')}</div></div>`;
+    return;
+  }
+  const rev = mini.sub === 'reveal', voters = tqPlayers();
+  const who = i => ps.filter(p => { const v = mini.votes[p.id]; return Q.multi ? Array.isArray(v) && v.includes(i) : v === i; }).map(p => `<b style="background:${p.color}">${esc(p.name[0].toUpperCase())}</b>`).join('');
+  const noPhone = voters.filter(p => !hasPhone(p) && mini.votes[p.id] == null && !rev);
+  el.innerHTML = `<div class="tq-bg"></div>${host}
+    <div class="tq-q"><div class="n">${mini.sd ? 'SUDDEN DEATH' : Q.multi ? 'FINAL ROUND' : `QUESTION ${mini.k + 1} OF 5`} · ${esc(Q.cat)}</div><h2>${esc(Q.q)}</h2></div>
+    <div class="tq-opts ${Q.opts.length > 4 ? 'six' : ''}">${Q.opts.map((o, i) => `<div class="tq-o ${rev ? (Q.ans.includes(i) ? 'right' : 'wrong') : ''}"><i style="background:${TQ_COLS[i]}">${'ABCDEF'[i]}</i><span>${esc(o)}</span>${rev ? `<div class="who">${who(i)}</div>` : ''}</div>`).join('')}</div>
+    <div class="tq-bot">${ps.map(p => { const inSd = !mini.sd || mini.sdIds.includes(p.id), v = mini.votes[p.id]; const st = rev ? (mini.lastLost.includes(p.id) ? 'lost' : inSd ? 'ok' : '') : (v != null ? 'in' : ''); return `<div class="tq-p ${st} ${inSd ? '' : 'dim'}"><b style="color:${lighten(p.color)}">${esc(p.name)}</b>${candles(p)}<small>${rev ? (mini.lastLost.includes(p.id) ? '🕯️ snuffed!' : inSd ? '✅' : '') : v != null ? '🔒 locked in' : inSd ? '…' : ''}</small></div>`; }).join('')}</div>
+    ${rev ? '' : `<div class="tq-tmr" style="background:conic-gradient(#ff4f6a 0 ${mini.left / mini.wait * 100}%, rgba(255,255,255,.12) 0)"><span id="tqT">${mini.left}</span></div>`}
+    ${noPhone.length && !Q.multi ? `<div class="tq-np">${noPhone.map(p => `<div><b>${esc(p.name)}</b> ${Q.opts.map((o, i) => `<button data-gp="tqa" data-p="${p.id}" data-v="${i}" style="background:${TQ_COLS[i]}">${'ABCDEF'[i]}</button>`).join('')}</div>`).join('')}</div>` : ''}`;
+}
+function tqCleanup() { document.body.classList.remove('tqShow'); const el = $('#tqHud'); if (el) el.remove(); TQ = null; }
+
 function endMini() {
   if (!mini) return; musicStyle('jazz');
   if (cupsWasTop) { cupsWasTop = false; if (!topView) setTimeout(() => { if (!topView && !mini) $('#viewBtn').click(); }, 600); }
@@ -7601,6 +7913,7 @@ function endMini() {
   if (mini.type === 'cups') cupsCleanup();
   if (mini.type === 'fieldgoal') fgCleanup();
   if (mini.type === 'runway') rwCleanup();
+  if (mini.type === 'trivia') tqCleanup();
   gpOff();
   if (mini.type === 'boss') restoreWorld();
   if (mini.G) scene.remove(mini.G.root);
@@ -7668,6 +7981,7 @@ function stepMini(dt) {
   if (mini.type === 'cups') { stepCups(dt); if (mini.stage === 'done' && mini.t > 4.2) endMini(); return; }
   if (mini.type === 'hilo') { if (mini.stage === 'done') { if (mini.t > 4) endMini(); } else stepHL(dt); return; }
   if (mini.type === 'runway') { if (mini.stage === 'done') { if (mini.t > 2) endMini(); } else stepRW(dt); return; }
+  if (mini.type === 'trivia') { if (mini.stage === 'done') { if (mini.t > 1.5) endMini(); } else stepTQ(dt); return; }
   if (mini.type === 'tos') { if (mini.stage === 'done') { if (mini.t > 2.5) endMini(); } else stepTOS(dt); return; }
   if (mini.type === 'fieldgoal') { stepFG(dt); if (mini && mini.stage === 'done' && mini.t > 2.6) endMini(); return; }
   if (mini.type === 'hot') {
@@ -7902,10 +8216,11 @@ $('#jackList').onclick = () => {
 $('#jackActs').onclick = e => { const b = e.target.closest('[data-act]'); if (b) watchJack(b.dataset.act); };
 if (WATCH) setTimeout(watchBoot, 700);
 ['Hilo:hilo', 'Tos:tos', 'Fg:fieldgoal'].forEach(x => { const [id, t] = x.split(':'); $('#try' + id).onclick = () => { if (!canAim() && !mini) return toast('Start a game with 2+ players first (and wait for the turn to finish)'); startMini(t); if (mini && t === 'fieldgoal') mini.who = current().id; }; });
-document.addEventListener('click', e => { const b = e.target.closest('[data-gp]'); if (!b || !mini) return; const k = b.dataset.gp; if (k === 'rwgo') { rwStartShow(); return; } if (k === 'rwv') { rwVote(b.dataset.p, b.dataset.v); return; } if (k === 'hl') hlGuess(b.dataset.p, b.dataset.v); else if (k === 'tos') tosChoose(null, b.dataset.v); else if (k === 'vote') tosVote(null, b.dataset.v); else if (k === 'tosq') tosAsk(null, b.dataset.v); else if (k === 'kick') fgPress(null); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-gp]'); if (!b || !mini) return; const k = b.dataset.gp; if (k === 'rwgo') { rwStartShow(); return; } if (k === 'rwv') { rwVote(b.dataset.p, b.dataset.v); return; } if (k === 'tqa') { tqAnswer(b.dataset.p, +b.dataset.v); return; } if (k === 'hl') hlGuess(b.dataset.p, b.dataset.v); else if (k === 'tos') tosChoose(null, b.dataset.v); else if (k === 'vote') tosVote(null, b.dataset.v); else if (k === 'tosq') tosAsk(null, b.dataset.v); else if (k === 'kick') fgPress(null); });
 $('#tryCups').onclick = () => { if (!canAim() && !mini) return toast('Start a game with 2+ players first (and wait for the turn to finish)'); startMini('cups'); };
 $('#tryRoul').onclick = () => { if (!canAim() && !mini) return toast('Start a game with 2+ players first (and wait for the turn to finish)'); startMini('roulette'); };
-$('#mgPlay').onclick = () => { const t = $('#mgSel').value; if (mini) return toast('A mini-game is already on'); if (!canAim()) return toast('Start a game with 2+ players first (and wait for the turn to finish)'); $('#try' + { runway: 'Runway', hot: 'Hot', boss: 'Boss', roulette: 'Roul', cups: 'Cups', hilo: 'Hilo', tos: 'Tos', fieldgoal: 'Fg' }[t]).click(); if (document.body.classList.contains('hudE')) { const pc = $('#panelClose'); if (pc) pc.click(); } };
+$('#mgPlay').onclick = () => { const t = $('#mgSel').value; if (mini) return toast('A mini-game is already on'); if (!canAim()) return toast('Start a game with 2+ players first (and wait for the turn to finish)'); $('#try' + { trivia: 'Trivia', runway: 'Runway', hot: 'Hot', boss: 'Boss', roulette: 'Roul', cups: 'Cups', hilo: 'Hilo', tos: 'Tos', fieldgoal: 'Fg' }[t]).click(); if (document.body.classList.contains('hudE')) { const pc = $('#panelClose'); if (pc) pc.click(); } };
+$('#tryTrivia').onclick = () => { if (!canAim() && !mini) return toast('Start a game with 2+ players first (and wait for the turn to finish)'); startMini('trivia'); };
 $('#tryRunway').onclick = () => { if (!canAim() && !mini) return toast('Start a game with 2+ players first (and wait for the turn to finish)'); startMini('runway'); };
 $('#tryBoss').onclick = () => { if (!canAim() && !mini) return toast('Start a game with 2+ players first (and wait for the turn to finish)'); startMini('boss'); };
 $('#obeyBtn').onclick = e => { e.stopPropagation(); finishObey(); };
@@ -8192,7 +8507,7 @@ function hostPublish() {
   const g = {
     role: 'host', since: hostSince, phase: gamePhase(), turn: cur ? cur.id : null, obey: obey ? { pid: obey.pid, name: obey.name, text: obey.text } : null,
     ruleFor: pendingRule ? pendingRule.tosser.id : null, trip: TRIP ? 1 : 0, gift: GIFT ? { pid: GIFT.pid } : null, qte: QTE ? { pid: QTE.pid, z: +QTE.z.toFixed(3), w: QTE.w, sp: QTE.sp, done: QTE.done, hit: QTE.hit, lbl: QTE.lbl, btn: QTE.btn, ok: QTE.okLbl } : null, started: !!state.started, tl: turnClock && turnClock.on ? turnClock.shown : null, fr: +fairR().toFixed(2), fm: +maxDrawR().toFixed(2), owners, roundRule: state.roundRule ? [String(state.roundRule.text).slice(0, 80), state.roundRule.left] : null,
-    mini: mini ? { type: mini.type, stage: mini.stage, holder: mini.holder ? mini.holder.id : null, hp: mini.hp, max: mini.max, left: Math.ceil(mini.type === 'cups' ? (mini.pickLeft || 0) : mini.left), sub: mini.sub || null, who: mini.who != null ? mini.who : null, n: mini.n || 0, card: mini.card ? cardTxt(mini.card) : null, cardS: mini.card ? mini.card.s : null, next: mini.next ? cardTxt(mini.next) : null, q: mini.q || null, asker: mini.asker != null ? mini.asker : null, verdict: mini.verdict || null, vb: mini.vb || 0, vl: mini.vl || 0, voted: mini.votes ? Object.keys(mini.votes) : [], ...(mini.type === 'runway' ? { th: mini.theme, rn: mini.rid, lk: mini.sub === 'dress' ? mini.looks : undefined, wk: mini.walker, wo: mini.walker != null && mini.sub !== 'dress' ? mini.outfits[mini.walker] : undefined, wl: mini.walker != null ? mini.looks[mini.walker] : undefined, rank: mini.rank } : {}) } : null,
+    mini: mini ? { type: mini.type, stage: mini.stage, holder: mini.holder ? mini.holder.id : null, hp: mini.hp, max: mini.max, left: Math.ceil(mini.type === 'cups' ? (mini.pickLeft || 0) : mini.left), sub: mini.sub || null, who: mini.who != null ? mini.who : null, n: mini.n || 0, card: mini.card ? cardTxt(mini.card) : null, cardS: mini.card ? mini.card.s : null, next: mini.next ? cardTxt(mini.next) : null, q: mini.q || null, asker: mini.asker != null ? mini.asker : null, verdict: mini.verdict || null, vb: mini.vb || 0, vl: mini.vl || 0, voted: mini.votes ? Object.keys(mini.votes) : [], ...(mini.type === 'runway' ? { th: mini.theme, rn: mini.rid, lk: mini.sub === 'dress' ? mini.looks : undefined, wk: mini.walker, wo: mini.walker != null && mini.sub !== 'dress' ? mini.outfits[mini.walker] : undefined, wl: mini.walker != null ? mini.looks[mini.walker] : undefined, rank: mini.rank } : {}), ...(mini.type === 'trivia' && mini.qs ? (() => { const Q = mini.qs[Math.min(mini.k, mini.qs.length - 1)] || {}; return { q: Q.q, cat: Q.cat, opts: Q.opts, multi: Q.multi ? 1 : 0, ans: mini.sub === 'reveal' ? Q.ans : undefined, lv: mini.lives, lost: mini.sub === 'reveal' ? mini.lastLost : undefined, sd: mini.sd ? mini.sdIds : undefined, losers: mini.losers, escaped: mini.escaped }; })() : {}) } : null,
     vote: state.started ? null : votePublic(),
     lobby: state.lobby.map(p => ({ id: p.id, name: p.name, color: p.color })), drawer: drawerId(),
     players: state.players.map(p => ({ id: p.id, name: p.name, color: p.color, x: +p.x.toFixed(2), z: +p.z.toFixed(2), r: +p.r.toFixed(2) })),
@@ -8211,6 +8526,7 @@ function handleCmd(c, cmd) {
   if (cmd.type === 'hl') { hlGuess(pid, cmd.v === 'h' ? 'h' : 'l'); return; }
   if (cmd.type === 'rw') { rwOutfit(pid, cmd.o, !!cmd.done); return; }
   if (cmd.type === 'rwv') { rwVote(pid, cmd.s); return; }
+  if (cmd.type === 'tqa') { tqAnswer(pid, cmd.a); return; }
   if (cmd.type === 'tos') { tosChoose(pid, ['truth', 'shot', 'done'].includes(cmd.v) ? cmd.v : null); return; }
   if (cmd.type === 'kick') { fgPress(pid); return; }
   if (cmd.type === 'gift') { giftPick(+cmd.i, pid); return; }
@@ -8421,11 +8737,36 @@ function rwpRender(body, M, mine, players) {
   rwpView($('#rwCv'), M.wl || '0.0.0.0.0', M.wo || '', true);
 }
 
+// ===================== GOBLIN QUIZ DUNGEON (phone) =====================
+const TQP = { sel: [], key: '' };
+function tqpRender(body, M, mine, players) {
+  const me = String(mine.id), lv = (M.lv || {})[mine.id], cand = n => `<span class="tqp-c">${[0, 1, 2].map(i => `<i class="${i < n ? '' : 'out'}"></i>`).join('')}</span>`;
+  if (M.stage === 'intro') { body.innerHTML = `<div class="c-card" id="cMini" style="text-align:center"><h3>🦇 THE GOBLIN'S QUIZ DUNGEON</h3><p>5 questions + an escape round. Everyone answers at once. Wrong or too slow blows out one of your 3 candles 🕯️ — fewest candles at the end drinks!</p></div>`; return; }
+  if (M.stage === 'done' || M.sub === 'results') { const lost = (M.losers || []).map(String).includes(me), esc2 = (M.escaped || []).map(String).includes(me);
+    body.innerHTML = `<div class="c-card" id="cMini" style="text-align:center"><div style="font-size:56px">${lost ? '🦇' : esc2 ? '🗝️' : '😮‍💨'}</div><h3>${lost ? 'Trapped in the dungeon — drink!' : esc2 ? 'You escaped!' : 'You survived'}</h3>${lv != null ? cand(lv) : ''}</div>`; return; }
+  const inSd = !M.sd || (M.sd || []).map(String).includes(me);
+  if (M.sub === 'reveal') { const ok = !(M.lost || []).map(String).includes(me);
+    body.innerHTML = `<div class="c-card" id="cMini" style="text-align:center"><div style="font-size:54px">${!inSd ? '👀' : ok ? '✅' : '🕯️'}</div><h3>${!inSd ? 'Watching the sudden death…' : ok ? 'Correct!' : 'Wrong — candle snuffed!'}</h3><p>Answer: <b>${(M.ans || []).map(i => esc((M.opts || [])[i] || '')).join(', ')}</b></p>${lv != null ? cand(lv) : ''}</div>`; return; }
+  if (!inSd) { body.innerHTML = `<div class="c-card" id="cMini" style="text-align:center"><h3>💀 Sudden death</h3><p>You're safe — watch the others sweat 😈</p></div>`; return; }
+  const locked = (M.voted || []).map(String).includes(me);
+  if (locked) { body.innerHTML = `<div class="c-card" id="cMini" style="text-align:center"><div style="font-size:54px">🔒</div><h3>Locked in!</h3><p>Waiting for the others… <b id="cTqT">${M.left}s</b></p>${lv != null ? cand(lv) : ''}</div>`; return; }
+  const cols = ['#c81e1e', '#1d4ed8', '#15803d', '#b07a00', '#7c3aed', '#d9480f'];
+  if (TQP.key !== M.n + '|' + M.q) { TQP.key = M.n + '|' + M.q; TQP.sel = []; }
+  body.innerHTML = `<div id="cMini" class="tqp"><div class="tqp-top"><span>${esc(M.cat || '')}</span><b id="cTqT">${M.left}s</b></div><div class="tqp-q">${esc(M.q || '')}</div>
+    <div class="tqp-opts ${M.multi ? 'multi' : ''}">${(M.opts || []).map((o, i) => `<button data-tqa="${i}" class="${TQP.sel.includes(i) ? 'on' : ''}" style="background:${cols[i]}"><b>${'ABCDEF'[i]}</b>${esc(o)}</button>`).join('')}</div>
+    ${M.multi ? `<button class="c-big" id="tqLock">🔒 Lock in (${TQP.sel.length} picked)</button>` : ''}<div class="tqp-lv">${lv != null ? cand(lv) : ''}</div></div>`;
+  body.querySelectorAll('[data-tqa]').forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); const i = +b.dataset.tqa;
+    if (M.multi) { TQP.sel = TQP.sel.includes(i) ? TQP.sel.filter(x => x !== i) : [...TQP.sel, i]; b.classList.toggle('on'); const l = $('#tqLock'); if (l) l.textContent = `🔒 Lock in (${TQP.sel.length} picked)`; }
+    else { cSend('tqa', { a: i }); body.querySelectorAll('[data-tqa]').forEach(x => x.disabled = true); b.classList.add('on'); } }));
+  const lk = $('#tqLock'); if (lk) lk.onclick = () => { cSend('tqa', { a: TQP.sel }); lk.disabled = true; };
+}
+
 function renderMiniCtrl(body, mine, players) {
   const M = H.mini, key = [M.type, M.stage, M.sub, M.holder, mine.id, M.who, M.n, (M.voted || []).map(String).includes(String(mine.id))].join('|');
   if (body.dataset.mk === key && $('#cMini')) { updateMiniCtrl(M); return; }
   body.dataset.mk = key;
   if (M.type === 'runway') { rwpRender(body, M, mine, players); return; }
+  if (M.type === 'trivia') { tqpRender(body, M, mine, players); return; }
   const holder = players.find(p => String(p.id) === String(M.holder));
   let html = '';
   const myTurn = M.who != null && String(M.who) === String(mine.id), whoP = players.find(p => String(p.id) === String(M.who)), whoN = whoP ? esc(whoP.name) : 'Someone';
@@ -8492,6 +8833,7 @@ function updateMiniCtrl(M) {
   const t = $('#cBossT'); if (t) t.textContent = M.left + 's';
   const ct = $('#cCupT'); if (ct) ct.textContent = M.left + 's';
   const hl = $('#cHlT'); if (hl) hl.textContent = M.left + 's';
+  const tt = $('#cTqT'); if (tt && M.sub === 'q') tt.textContent = M.left + 's';
   const rt = $('#cRwT'); if (rt && (M.sub === 'dress' || M.sub === 'vote')) rt.textContent = M.left + 's';
 }
 
@@ -8817,7 +9159,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1795845613';
+const BUILD = '1796047062';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
