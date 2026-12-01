@@ -7854,6 +7854,13 @@ function tqPortrait() {
     return url;
   } catch (e) { console.warn('tq portrait', e); return ''; }
 }
+// Count Gobula reads everything out loud; the question timer only starts once he has finished reading
+function tqSay(text, onEnd) {
+  const clean = String(text).replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F…]/gu, ' ').replace(/\s+/g, ' ').trim();
+  let done = false; const fin = () => { if (done) return; done = true; if (onEnd) onEnd(); };
+  const words = clean.split(' ').length; setTimeout(fin, 1500 + words * 430); // fallback if the device has no voice / never fires onend
+  try { if (window.__mute || !window.speechSynthesis) return; speechSynthesis.cancel(); const ut = new SpeechSynthesisUtterance(clean); ut.lang = 'en-US'; ut.pitch = 0.55; ut.rate = 1.02; const v = pickVoice('coin'); if (v) { ut.voice = v; ut.lang = v.lang; } ut.onend = ut.onerror = () => setTimeout(fin, 250); speechSynthesis.speak(ut); } catch (e) {}
+}
 function tqBegin() {
   const ps = miniPlayers();
   state.tqUsed = state.tqUsed || [];
@@ -7874,9 +7881,11 @@ function tqNext() {
   mini.k++;
   if (mini.k >= mini.qs.length) return tqEnd();
   const Q = mini.qs[mini.k];
-  mini.sub = 'q'; mini.st = 0; mini.wait = Q.multi ? 18 : 12; mini.votes = {}; mini.n++; mini.left = mini.wait;
+  mini.sub = 'q'; mini.st = 0; mini.wait = Q.multi ? 18 : 12; mini.votes = {}; mini.n++; mini.left = mini.wait; mini.reading = true;
   TQ.line = Q.multi ? 'One last chance to escape my dungeon… 🗝️' : mini.sd ? 'SUDDEN DEATH! Only one of you leaves…' : tqPick(TQ_LINES.ask);
   tone('square', 220, 330, 0.25, 0.08); tqDraw(); renderUI(); hostPublish();
+  const k = mini.k, mref = mini, L = 'ABCDEF';
+  tqSay(`${mini.sd ? 'Sudden death.' : Q.multi ? 'Final round.' : 'Question ' + (mini.k + 1) + '.'} ${Q.q} ${Q.opts.map((o, i) => L[i] + ': ' + o + '.').join(' ')}`, () => { if (mini === mref && mini.k === k) mini.reading = false; });
 }
 function tqAnswer(pid, a) {
   if (!mini || mini.type !== 'trivia' || mini.sub !== 'q') return;
@@ -7885,7 +7894,7 @@ function tqAnswer(pid, a) {
   const Q = mini.qs[mini.k];
   if (Q.multi) { if (!Array.isArray(a)) return; a = [...new Set(a.map(Number).filter(i => i >= 0 && i < Q.opts.length))]; } else { a = +a; if (!(a >= 0 && a < Q.opts.length)) return; }
   mini.votes[p.id] = a; tone('triangle', 700, 820, 0.06, 0.05); tqDraw(); hostPublishSoon();
-  if (tqPlayers().every(q => mini.votes[q.id] != null || (Q.multi && !hasPhone(q)))) mini.st = Math.max(mini.st, mini.wait - 0.6);
+  if (tqPlayers().every(q => mini.votes[q.id] != null || (Q.multi && !hasPhone(q)))) { mini.reading = false; mini.st = Math.max(mini.st, mini.wait - 0.6); }
 }
 const tqPlayers = () => miniPlayers().filter(p => p.id in mini.lives && (!mini.sd || mini.sdIds.includes(p.id)));
 function tqCorrect(Q, a) { if (a == null) return false; if (Q.multi) { const s = new Set(a); return s.size === Q.ans.length && Q.ans.every(i => s.has(i)); } return Q.ans.includes(a); }
@@ -7896,6 +7905,8 @@ function tqReveal() {
   TQ.line = !lost.length ? tqPick(TQ_LINES.safe) : `${lost.map(p => p.name).join(', ')}… ${tqPick(TQ_LINES.bad)}`;
   if (lost.length) { tone('sawtooth', 260, 110, 0.5, 0.1); } else dingSfx();
   tqDraw(); renderUI(); hostPublish();
+  mini.reading = true; const k = mini.k, mref = mini;
+  tqSay(`The answer${Q.ans.length > 1 ? 's were' : ' was'} ${Q.ans.map(i => Q.opts[i]).join(', ')}. ${TQ.line}`, () => { if (mini === mref && mini.k === k && mini.sub === 'reveal') mini.reading = false; });
 }
 function tqEnd() {
   const ps = miniPlayers().filter(p => p.id in mini.lives);
@@ -7927,9 +7938,12 @@ function tqResults(losers) {
   showResult(`🦇 ${losers.map(p => p.name).join(' & ') || 'Nobody'} ${losers.length === 1 ? 'is' : 'are'} trapped — drink!`, esc1.length ? `🗝️ ${esc1.map(p => p.name).join(', ')} escaped the dungeon` : 'The quiz dungeon has spoken', '#ff4f6a');
   addLog(`🦇 Quiz Dungeon — ${losers.map(p => p.name).join(' & ') || 'nobody'} drank`);
   tqDraw(); renderUI(); hostPublish();
+  tqSay((losers.length ? losers.map(p => p.name).join(' and ') + ', drink! ' : '') + TQ.line);
 }
 function stepTQ(dt) {
+  if (mini.sub === 'q' && mini.reading) { mini.readT = (mini.readT || 0) + dt; if (mini.readT < 25) return; mini.reading = false; } mini.readT = 0;
   mini.st += dt;
+  if (mini.sub === 'reveal' && mini.reading && mini.st > 4.2 && mini.st < 12) return; // let him finish the sentence
   if (mini.sub === 'q') { const l = Math.max(0, Math.ceil(mini.wait - mini.st)); if (l !== mini.left) { mini.left = l; const t = $('#tqT'); if (t) { t.textContent = l; t.parentNode.style.background = `conic-gradient(#ff4f6a 0 ${l / mini.wait * 100}%, rgba(255,255,255,.12) 0)`; } if (l <= 3 && l > 0) tone('square', 880, 880, 0.05, 0.05); hostPublishSoon(); } if (mini.st > mini.wait) tqReveal(); }
   else if (mini.sub === 'reveal' && mini.st > 4.2) { if (mini.sd) tqEnd(); else tqNext(); }
   else if (mini.sub === 'results' && mini.st > 6 && mini.stage !== 'done') { mini.stage = 'done'; mini.t = 0; renderUI(); hostPublish(); }
@@ -7954,7 +7968,7 @@ function tqDraw() {
     ${rev ? '' : `<div class="tq-tmr" style="background:conic-gradient(#ff4f6a 0 ${mini.left / mini.wait * 100}%, rgba(255,255,255,.12) 0)"><span id="tqT">${mini.left}</span></div>`}
     ${noPhone.length && !Q.multi ? `<div class="tq-np">${noPhone.map(p => `<div><b>${esc(p.name)}</b> ${Q.opts.map((o, i) => `<button data-gp="tqa" data-p="${p.id}" data-v="${i}" style="background:${TQ_COLS[i]}">${'ABCDEF'[i]}</button>`).join('')}</div>`).join('')}</div>` : ''}`;
 }
-function tqCleanup() { document.body.classList.remove('tqShow'); const el = $('#tqHud'); if (el) el.remove(); TQ = null; }
+function tqCleanup() { try { speechSynthesis.cancel(); } catch (e) {} document.body.classList.remove('tqShow'); const el = $('#tqHud'); if (el) el.remove(); TQ = null; }
 
 function endMini() {
   if (!mini) return; musicStyle('jazz');
@@ -9306,7 +9320,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796136533';
+const BUILD = '1796136707';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
