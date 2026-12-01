@@ -6602,8 +6602,8 @@ function grooveBeat(b, t) {
   if ((sec >= 4 && sec <= 7) || (sec >= 12 && sec <= 14)) { const ph = GROOVE.hook[sec % 4]; for (let k = 0; k < 4; k++) { const m = ph[beat * 4 + k]; if (m) leadNote(t + k * q, m, q * 1.6); } }
 }
 // ---------- extra music styles (jazz is the default; others follow what's happening) ----------
-const STYLE_BPM = { horror: 66, jazz: 124, metal: 176, boss: 150, gameshow: 134, tension: 112, sneaky: 126 };
-const STYLE_NAME = { horror: '👻 Horror', jazz: '🎵 Groove', metal: '🤘 Metal', boss: '⚔️ Battle', gameshow: '🎉 Party', tension: '😰 Tension', sneaky: '👺 Sneaky' };
+const STYLE_BPM = { horror: 66, jazz: 124, metal: 176, boss: 150, gameshow: 134, tension: 112, sneaky: 126, dungeon: 104 };
+const STYLE_NAME = { horror: '👻 Horror', jazz: '🎵 Groove', metal: '🤘 Metal', boss: '⚔️ Battle', gameshow: '🎉 Party', tension: '😰 Tension', sneaky: '👺 Sneaky', dungeon: '🦇 Dungeon' };
 let distCurve = null;
 function getDist() { if (distCurve) return distCurve; const n = 2048, c = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / n * 2 - 1; c[i] = Math.tanh(x * 9) * 0.9; } return (distCurve = c); }
 function mBus() { if (!jazz.gtr) { jazz.gtr = actx.createGain(); jazz.gtr.connect(jazz.out); jazz.syn = actx.createGain(); jazz.syn.connect(jazz.out); } }
@@ -6627,6 +6627,33 @@ function clap(t) { [0, 0.012, 0.025].forEach(d => hitNoise(t + d, 'bandpass', 15
 function taiko(t, v = 1) { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.25); g.gain.setValueAtTime(0.55 * v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6); o.connect(g).connect(jazz.drum); o.start(t); o.stop(t + 0.65); hitNoise(t, 'lowpass', 400, 0.7, 0.2 * v, 0.25); }
 function block(t, m) { synNote(t, m, 0.08, 'sine', 0.12, 6000); }
 const STYLES = {
+  // Quiz Dungeon: spooky harpsichord + organ + finger snaps; follows the quiz (quiet while Gobula talks, ticking clock, wilder in the final round)
+  dungeon(b, t) {
+    mBus(); const bar = Math.floor(b / 4), beat = b % 4, M = mini && mini.type === 'trivia' ? mini : null;
+    const sub = M ? M.sub : 'q', Q = M && M.qs ? M.qs[Math.min(M.k, M.qs.length - 1)] : null, hot = !!(M && (M.sd || (Q && Q.multi)));
+    const talk = !!(M && M.reading), late = !!(M && sub === 'q' && !talk && M.left <= 4);
+    const P = [[50, [62, 65, 69]], [46, [62, 65, 70]], [43, [62, 67, 70]], [45, [61, 64, 69]]], c = P[bar % 4], r = c[0], quiet = talk ? 0.45 : 1;
+    if (sub === 'results') { // slow evil organ cadence + bells
+      if (beat === 0) { pad(t, r - 12, SPB * 4, 0.05, 'sawtooth', 500, 0.05, jazz.bassBus); c[1].forEach(m => pad(t, m, SPB * 4, 0.022, 'square', 1500, 0.05)); }
+      if (beat === 0 || beat === 2) bell(t, c[1][0] + 12, 0.035, 2.2); if (beat === 3 && bar % 2) [74, 73, 72].forEach((m, k) => synNote(t + k * SPB / 3, m, SPB / 3, 'square', 0.03, 1800));
+      return;
+    }
+    // walking pizzicato bass
+    pluck(t, (beat % 2 ? r + 7 : r) - 12, SPB * 0.5, 0.13 * quiet, 900, jazz.bassBus);
+    if (beat === 0) c[1].forEach(m => pad(t, m, SPB * 4, 0.014 * quiet, 'square', 1300, 0.2));
+    // the snaps on 2 and 4
+    if (beat % 2) { hitNoise(t, 'bandpass', 2600, 2, 0.14 * quiet, 0.05); hitNoise(t + 0.03, 'bandpass', 2900, 2, 0.08 * quiet, 0.04); }
+    if (sub === 'reveal') { if (beat === 0) bell(t, c[1][2] + 12, 0.04, 1.6); return; }
+    // harpsichord arpeggio (softer while he reads the question)
+    const arp = [c[1][0], c[1][1], c[1][2], c[1][1] + 12, c[1][2], c[1][1], c[1][0] + 12, c[1][2]];
+    for (let k = 0; k < 2; k++) pluck(t + k * SPB / 2, arp[(beat * 2 + k) % 8] + 12, SPB * 0.45, (talk ? 0.025 : 0.05), 5200);
+    // creepy theremin-ish melody, only once he stops talking
+    if (!talk && beat === 0 && bar % 2 === 0) { const mel = [[74, 77, 76, 74], [73, 76, 74, 70]][bar / 2 % 2]; mel.forEach((m, k) => flute(t + k * SPB, m + 12, SPB * 0.95, 0.03)); }
+    // the clock: ticks every beat, every half-beat near the end
+    if (sub === 'q' && !talk) { block(t, beat % 2 ? 79 : 84); if (late) { block(t + SPB / 2, 91); if (beat === 0) bell(t, 86, 0.03, 0.6); } }
+    // final round / sudden death: war drums
+    if (hot) { if (beat === 0 || beat === 2) taiko(t, 0.8 * quiet); if (beat === 3) taiko(t + SPB / 2, 0.5 * quiet); if (beat === 0 && bar % 4 === 0) crash(t); }
+  },
   horror(b, t) {
     mBus(); const bar = Math.floor(b / 4), beat = b % 4;
     if (beat === 0) { bigKick(t, 0.6); bigKick(t + 0.22, 0.42); }                       // heartbeat: lub-dub
@@ -7874,7 +7901,7 @@ function tqBegin() {
   TQ = { img: tqPortrait(), line: tqPick(TQ_LINES.ask) };
   document.body.classList.add('tqShow');
   let el = $('#tqHud'); if (!el) { el = document.createElement('div'); el.id = 'tqHud'; document.body.appendChild(el); }
-  $('#mini').classList.remove('on'); musicStyle('tension');
+  $('#mini').classList.remove('on'); musicStyle('dungeon');
   tqNext();
 }
 function tqNext() {
@@ -7885,7 +7912,7 @@ function tqNext() {
   TQ.line = Q.multi ? 'One last chance to escape my dungeon… 🗝️' : mini.sd ? 'SUDDEN DEATH! Only one of you leaves…' : tqPick(TQ_LINES.ask);
   tone('square', 220, 330, 0.25, 0.08); tqDraw(); renderUI(); hostPublish();
   const k = mini.k, mref = mini, L = 'ABCDEF';
-  tqSay(`${mini.sd ? 'Sudden death.' : Q.multi ? 'Final round.' : 'Question ' + (mini.k + 1) + '.'} ${Q.q} ${Q.opts.map((o, i) => L[i] + ': ' + o + '.').join(' ')}`, () => { if (mini === mref && mini.k === k) mini.reading = false; });
+  tqSay(`${mini.sd ? 'Sudden death.' : Q.multi ? 'Final round.' : 'Question ' + (mini.k + 1) + '.'} ${Q.q.replace(/\s*\(pick ALL that apply\)/i, '. Pick all that apply.')}`, () => { if (mini === mref && mini.k === k) mini.reading = false; });
 }
 function tqAnswer(pid, a) {
   if (!mini || mini.type !== 'trivia' || mini.sub !== 'q') return;
@@ -9320,7 +9347,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796136707';
+const BUILD = '1796138074';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
