@@ -950,12 +950,49 @@ function makeBase() {
 const lidOutCanvas = makeCanvas(1024), lidOutTex = new THREE.CanvasTexture(lidOutCanvas);
 const lidInCanvas = makeCanvas(1024), lidInTex = new THREE.CanvasTexture(lidInCanvas);
 [lidOutTex, lidInTex].forEach(t => t.encoding = THREE.sRGBEncoding);
+// ===================== LID ART (host) =====================
+// every player doodles on their phone before the game; drawings appear on the inside of the lid once it opens
+const lidBuf = {}, lidAck = {}, lidImgs = {};
+let lidAckUntil = 0;
+function lidArtList() {
+  const art = state.lidArt || {}, ids = [...state.players, ...(state.lobby || [])].map(p => String(p.id));
+  return ids.filter(id => art[id]).map(id => ({ id, url: art[id] }));
+}
+function lidImg(id, url) {
+  let e = lidImgs[id]; if (e && e.url === url) return e.img.complete && e.img.naturalWidth ? e.img : null;
+  const img = new Image(); img.onload = () => { if (state.started) makeLid(); }; img.src = url; lidImgs[id] = { url, img }; return null;
+}
+function drawLidArt(g) {
+  if (!state.started) return; const L = lidArtList(); if (!L.length) return;
+  // only the half of the lid near the hinge is in view from the normal camera, so the drawings live there
+  const S = 1024, X0 = 40, X1 = S - 40, Y0 = 430, Y1 = 995, n = L.length, A = 3 / 4; let best = null;
+  for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), cw = (X1 - X0) / c, ch = (Y1 - Y0) / r, w = Math.min(cw * 0.94, ch * 0.94 * A); if (!best || w > best.w) best = { c, r, cw, ch, w }; }
+  const { c, r, cw, ch, w } = best, h = w / A;
+  L.forEach((e, i) => { const img = lidImg(e.id, e.url); if (!img) return; const row = Math.floor(i / c), inRow = row === r - 1 ? n - row * c : c, col = i - row * c;
+    const x0 = X0 + (X1 - X0 - inRow * cw) / 2 + col * cw + (cw - w) / 2, y0 = Y0 + row * ch + (ch - h) / 2;
+    g.save(); g.translate(x0 + w / 2, y0 + h / 2); g.rotate(LIDART_ROT); g.scale(LIDART_SX, 1); g.globalAlpha = 0.93; g.drawImage(img, -w / 2, -h / 2, w, h); g.restore(); });
+}
+const LIDART_ROT = 0, LIDART_SX = 1;
+function lidArtCmd(pid, cmd) {
+  const v = cmd.v | 0, i = cmd.i | 0, n = Math.min(cmd.of | 0, 80), d = typeof cmd.d === 'string' ? cmd.d.slice(0, 4000) : '';
+  if (n < 1 || i < 0 || i >= n) return;
+  let b = lidBuf[pid]; if (!b || b.v !== v) { if (b && b.v > v) return; b = lidBuf[pid] = { v, n, parts: [] }; }
+  b.parts[i] = d; lidAck[pid] = v + ':' + i; lidAckUntil = performance.now() + 30000;
+  if (b.parts.filter(x => x != null).length === b.n) {
+    const url = b.parts.join(''); delete lidBuf[pid];
+    if (/^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(url) && url.length < 240000) { state.lidArt = state.lidArt || {}; if (url.length > 2000) state.lidArt[pid] = url; else delete state.lidArt[pid]; save(); if (state.started) makeLid(); }
+  }
+  hostPublishSoon();
+}
+function lidArtPublic() { return (!state.started || performance.now() < lidAckUntil) && Object.keys(lidAck).length ? lidAck : null; }
+// ===================== /LID ART (host) =====================
 function makeLid() {
   const sk = curSkin(), sd = SKIN_DRAW[sk.id] || {};
   let g = lidOutCanvas.getContext('2d'); g.save(); cardboard(g, 1024, 1024, 31, sk.lid); if (sd.lid) sd.lid(g); g.restore(); lidOutTex.needsUpdate = true;
   g = lidInCanvas.getContext('2d'); g.save(); cardboard(g, 1024, 1024, 41, sk.lidIn); if (sd.lidIn) sd.lidIn(g); g.restore();
   const rnd = mulberry32(9);
   for (let i = 0; i < 4; i++) { const x = 150 + rnd() * 720, y = 150 + rnd() * 720, r = 30 + rnd() * 70; const gr = g.createRadialGradient(x, y, 0, x, y, r); gr.addColorStop(0, 'rgba(150,95,30,0.12)'); gr.addColorStop(1, 'rgba(150,95,30,0)'); g.fillStyle = gr; g.fillRect(x - r, y - r, 2 * r, 2 * r); }
+  drawLidArt(g);
   lidInTex.needsUpdate = true;
 }
 
@@ -1811,7 +1848,7 @@ function finishCountdown() {
   const mapId = resolveRandom('map', voteWinner('map')), skinId = resolveRandom('skin', voteWinner('skin'));
   setMap(mapId); applySkin(skinId); if (window.__fillLook) window.__fillLook();
   tone('triangle', 520, 1040, 0.35, 0.12);
-  state.started = true; state.seeded = false; state.gobPid = null; save(); goblinTargetId(); renderUI(); renderLobby(); ensureAudio();
+  state.started = true; state.seeded = false; state.gobPid = null; save(); goblinTargetId(); renderUI(); renderLobby(); ensureAudio(); makeLid(); lidAckUntil = performance.now() + 30000;
   showResult(`${vEmoji(mapById(mapId))} ${vName(mapById(mapId))}`, `${vEmoji(skinById(skinId))} ${vName(skinById(skinId))} box — let's go!`);
   LIDCTL.hold = true; LIDCTL.want = 0; setTimeout(() => { LIDCTL.hold = false; LIDCTL.want = 1; whooshSfx(0.8); setTimeout(() => thudSfx(0.6), 1000); }, 1500);
   setTimeout(() => startIntro(() => showResult('Game on! 🍕', state.lobby.length ? 'Everyone draw your circle — on your phone, or ✏️ / 🎲 next to your name here.' : 'Flip the coin!')), 3600);
@@ -2832,7 +2869,7 @@ function stepEvents(dt) {
   try { const e = list[Math.floor(Math.random() * list.length)](); e.t = 0; EV = e; } catch (er) { console.warn(er); evClear(); }
 }
 
-window.__look = { renderer, extMusic: () => [extKey, jazz.on, !!actx, state.map, jazz.style, extAud && extAud.src, extAud && extAud.paused, extAud && extAud.readyState, extAud && +extAud.currentTime.toFixed(1)], get WR() { return WR; }, get mini() { return mini; }, get RW() { return RW; }, proj: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return [+v.x.toFixed(2), +v.y.toFixed(2)]; }, landAt: (kind) => { const R0 = Math.random; Math.random = () => 0.95; try { let x, z; if (kind === 'person') { const p = state.players[1]; x = p.x + 0.1; z = p.z; } else { const r = state.rules.find(r => !state.players.some(p => Math.hypot(p.x - r.x, p.z - r.z) < p.r + r.r + 0.4)) || state.rules[0]; x = r.x; z = r.z; } coin.visible = true; coin.position.set(x, TOP + 0.03, z); coin.rotation.set(0, 0.4, 0); evaluate(x, z); renderUI(); } finally { Math.random = R0; } }, testObey: () => startObey(state.players[0], state.rules[2]), testMusic: () => { ensureAudio(); if (!jazz.out) jazzGraph(); mBus(); const errs = []; Object.entries(MAP_MUSIC).forEach(([k, tr]) => { try { for (let b = 0; b < 72; b++) tr.fn(b, actx.currentTime + 1 + b * 0.01); } catch (e) { errs.push(k + ': ' + e.message); } }); return errs.join(' | ') || 'all ok ' + Object.keys(MAP_MUSIC).length; }, testModels: () => { const K = ['pigeon', 'gull', 'dove', 'jay', 'vulture', 'stork']; K.forEach((k, i) => { const b = mkBirdPro(k, 1.6); b.position.set(-5 + i * 2, 2.5, 2); b.userData.wings.forEach(w => w.rotation.x = w.userData.s * 0.5); scene.add(b); }); const bt = mkBat(1.6); bt.position.set(7, 2.5, 2); scene.add(bt); const pg2 = mkPigeon(); pg2.position.set(-3, 1, 4.5); pg2.scale.setScalar(2); scene.add(pg2); const d = MAP_EVENTS.ucsc[0](); d.t = 0; d.tick(0.5, 1); return evGroup.children.length; }, MAP_EVENTS: () => MAP_EVENTS, evT: v => { if (EV) EV.t = v; }, EVS: () => [EV && EV.t, EV && EV.dur, evGroup.children.map(c => c.position.toArray().map(v => +v.toFixed(1)))], fireEvent: (k) => { evClear(); const l = MAP_EVENTS[state.map || 'party']; const e = l[k % l.length](); e.t = 0; EV = e; }, setMap, applySkin, LIDCTL, castVote, get goal() { return goal; }, get mapGroup() { return mapGroup; }, buildGoblin: o => buildGoblin(o), scene, get VOTE() { return VOTE; } };
+window.__look = { renderer, extMusic: () => [extKey, jazz.on, !!actx, state.map, jazz.style, extAud && extAud.src, extAud && extAud.paused, extAud && extAud.readyState, extAud && +extAud.currentTime.toFixed(1)], get WR() { return WR; }, get mini() { return mini; }, get RW() { return RW; }, proj: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return [+v.x.toFixed(2), +v.y.toFixed(2)]; }, landAt: (kind) => { const R0 = Math.random; Math.random = () => 0.95; try { let x, z; if (kind === 'person') { const p = state.players[1]; x = p.x + 0.1; z = p.z; } else { const r = state.rules.find(r => !state.players.some(p => Math.hypot(p.x - r.x, p.z - r.z) < p.r + r.r + 0.4)) || state.rules[0]; x = r.x; z = r.z; } coin.visible = true; coin.position.set(x, TOP + 0.03, z); coin.rotation.set(0, 0.4, 0); evaluate(x, z); renderUI(); } finally { Math.random = R0; } }, testObey: () => startObey(state.players[0], state.rules[2]), testMusic: () => { ensureAudio(); if (!jazz.out) jazzGraph(); mBus(); const errs = []; Object.entries(MAP_MUSIC).forEach(([k, tr]) => { try { for (let b = 0; b < 72; b++) tr.fn(b, actx.currentTime + 1 + b * 0.01); } catch (e) { errs.push(k + ': ' + e.message); } }); return errs.join(' | ') || 'all ok ' + Object.keys(MAP_MUSIC).length; }, testModels: () => { const K = ['pigeon', 'gull', 'dove', 'jay', 'vulture', 'stork']; K.forEach((k, i) => { const b = mkBirdPro(k, 1.6); b.position.set(-5 + i * 2, 2.5, 2); b.userData.wings.forEach(w => w.rotation.x = w.userData.s * 0.5); scene.add(b); }); const bt = mkBat(1.6); bt.position.set(7, 2.5, 2); scene.add(bt); const pg2 = mkPigeon(); pg2.position.set(-3, 1, 4.5); pg2.scale.setScalar(2); scene.add(pg2); const d = MAP_EVENTS.ucsc[0](); d.t = 0; d.tick(0.5, 1); return evGroup.children.length; }, MAP_EVENTS: () => MAP_EVENTS, evT: v => { if (EV) EV.t = v; }, EVS: () => [EV && EV.t, EV && EV.dur, evGroup.children.map(c => c.position.toArray().map(v => +v.toFixed(1)))], fireEvent: (k) => { evClear(); const l = MAP_EVENTS[state.map || 'party']; const e = l[k % l.length](); e.t = 0; EV = e; }, setMap, applySkin, LIDCTL, castVote, get goal() { return goal; }, get mapGroup() { return mapGroup; }, buildGoblin: o => buildGoblin(o), scene, get VOTE() { return VOTE; }, lidCmd: (pid, c) => lidArtCmd(String(pid), c), makeLid: () => makeLid() };
 LIDCTL.pos = LIDCTL.want = (CTRL || WATCH || state.started) ? 1 : 0; stepLid(0);
 if (!CTRL && state.map && state.map !== 'party') setTimeout(() => setMap(state.map), 0);
 if (state.skin && curSkin().photo) faceImg();
@@ -8524,7 +8561,7 @@ function hostPublish() {
     role: 'host', since: hostSince, phase: gamePhase(), turn: cur ? cur.id : null, obey: obey ? { pid: obey.pid, name: obey.name, text: obey.text } : null,
     ruleFor: pendingRule ? pendingRule.tosser.id : null, trip: TRIP ? 1 : 0, gift: GIFT ? { pid: GIFT.pid } : null, qte: QTE ? { pid: QTE.pid, z: +QTE.z.toFixed(3), w: QTE.w, sp: QTE.sp, done: QTE.done, hit: QTE.hit, lbl: QTE.lbl, btn: QTE.btn, ok: QTE.okLbl } : null, started: !!state.started, tl: turnClock && turnClock.on ? turnClock.shown : null, fr: +fairR().toFixed(2), fm: +maxDrawR().toFixed(2), owners, roundRule: state.roundRule ? [String(state.roundRule.text).slice(0, 80), state.roundRule.left] : null,
     mini: mini ? { type: mini.type, stage: mini.stage, holder: mini.holder ? mini.holder.id : null, hp: mini.hp, max: mini.max, left: Math.ceil(mini.type === 'cups' ? (mini.pickLeft || 0) : mini.left), sub: mini.sub || null, who: mini.who != null ? mini.who : null, n: mini.n || 0, card: mini.card ? cardTxt(mini.card) : null, cardS: mini.card ? mini.card.s : null, next: mini.next ? cardTxt(mini.next) : null, q: mini.q || null, asker: mini.asker != null ? mini.asker : null, verdict: mini.verdict || null, vb: mini.vb || 0, vl: mini.vl || 0, voted: mini.votes ? Object.keys(mini.votes) : [], ...(mini.type === 'runway' ? { th: mini.theme, rn: mini.rid, lk: mini.sub === 'dress' ? mini.looks : undefined, wk: mini.walker, wo: mini.walker != null && mini.sub !== 'dress' ? mini.outfits[mini.walker] : undefined, wl: mini.walker != null ? mini.looks[mini.walker] : undefined, rank: mini.rank } : {}), ...(mini.type === 'trivia' && mini.qs ? (() => { const Q = mini.qs[Math.min(mini.k, mini.qs.length - 1)] || {}; return { q: Q.q, cat: Q.cat, opts: Q.opts, multi: Q.multi ? 1 : 0, ans: mini.sub === 'reveal' ? Q.ans : undefined, lv: mini.lives, lost: mini.sub === 'reveal' ? mini.lastLost : undefined, sd: mini.sd ? mini.sdIds : undefined, losers: mini.losers, escaped: mini.escaped }; })() : {}) } : null,
-    vote: state.started ? null : votePublic(),
+    started: state.started ? 1 : 0, vote: state.started ? null : votePublic(), lidAck: lidArtPublic(),
     lobby: state.lobby.map(p => ({ id: p.id, name: p.name, color: p.color })), drawer: drawerId(),
     players: state.players.map(p => ({ id: p.id, name: p.name, color: p.color, x: +p.x.toFixed(2), z: +p.z.toFixed(2), r: +p.r.toFixed(2) })),
     spots: state.rules.map(r => [+r.x.toFixed(2), +r.z.toFixed(2), +r.r.toFixed(2)]).slice(-30), half: HALF, out: OUT,
@@ -8536,6 +8573,7 @@ function hostPublish() {
 function handleCmd(c, cmd) {
   const pid = String(c.pid);
   if (cmd.type !== 'join' && owners[pid] !== String(c.cid)) return; // not this phone's player
+  if (cmd.type === 'lid') { lidArtCmd(pid, cmd); return; }
   if (cmd.type === 'mvote') { castVote(pid, cmd.k === 'skin' ? 'skin' : 'map', String(cmd.v || '')); return; }
   if (cmd.type === 'obeyDone') { finishObey(); return; }
   if (cmd.type === 'cup') { cupPick(pid, cmd.i); return; }
@@ -8978,7 +9016,100 @@ function fitCtrl() {
   if (need > avail + 1) c.style.zoom = Math.max(0.55, (avail - 2) / need).toFixed(3);
 }
 addEventListener('resize', () => fitCtrl());
-function renderCtrl() { renderCtrl0(); fitCtrl(); }
+// ===================== LID ART (phone) =====================
+const LIDP = { open: false, W: 300, H: 400, col: '#111111', size: 8, erase: false, undo: [], v: 0, sentV: -1, sending: null, dirty: false, key: '', locked: false, saveT: 0 };
+const LIDP_COLS = ['#111111', '#ffffff', '#e23b3b', '#ff8a1e', '#ffd23a', '#3cc35a', '#2f7bff', '#a24bff', '#ff4fa3', '#8a4b12'];
+function lidpKey() { return 'pizzabox-lid-' + (ROOM_CODE || 'r') + '-' + me.pid; }
+function lidpCanvas() {
+  if (LIDP.cv && LIDP.key === lidpKey()) return LIDP.cv;
+  const cv = document.createElement('canvas'); cv.width = LIDP.W * 2; cv.height = LIDP.H * 2; LIDP.cv = cv; LIDP.key = lidpKey(); LIDP.undo = []; LIDP.v = Date.now() % 1e7 | 0; LIDP.sentV = -1;
+  try { const s = localStorage.getItem(LIDP.key); if (s) { const im = new Image(); im.onload = () => { cv.getContext('2d').drawImage(im, 0, 0, cv.width, cv.height); LIDP.has = true; }; im.src = s; } } catch (e) {}
+  return cv;
+}
+function lidpExport() { const o = document.createElement('canvas'); o.width = LIDP.W; o.height = LIDP.H; o.getContext('2d').drawImage(LIDP.cv, 0, 0, LIDP.W, LIDP.H); return o.toDataURL('image/png'); }
+function lidpSave() {
+  if (!LIDP.cv) return; const url = lidpExport(); try { localStorage.setItem(LIDP.key, url); } catch (e) {}
+  LIDP.v++; LIDP.sending = { v: LIDP.v, parts: url.match(/[\s\S]{1,3000}/g), i: 0, t: 0 }; LIDP.dirty = false; lidpPump(true); lidpStatus();
+}
+function lidpPump(force) {
+  const s = LIDP.sending; if (!s || !H) return;
+  const ack = H.lidAck && H.lidAck[String(me.pid)];
+  if (ack === s.v + ':' + s.i) { s.i++; s.t = 0; if (s.i >= s.parts.length) { LIDP.sentV = s.v; LIDP.sending = null; lidpStatus(); return; } force = true; }
+  const now = performance.now(); if (!force && now - s.t < 1200) return;
+  s.t = now; cSend('lid', { v: s.v, i: s.i, of: s.parts.length, d: s.parts[s.i] }); lidpStatus();
+}
+setInterval(() => { if (CTRL) lidpPump(false); }, 400); window.__lidp = LIDP;
+function lidpStatus() {
+  const t = LIDP.sending ? `Saving… ${Math.round(LIDP.sending.i / LIDP.sending.parts.length * 100)}%` : LIDP.dirty ? 'Saving…' : LIDP.sentV >= 0 ? '✓ Saved' : '✓ Auto-saves as you draw';
+  document.querySelectorAll('.lidp-st').forEach(e => e.textContent = t);
+}
+function lidpOpen() {
+  ensureLidpCss(); lidpCanvas(); LIDP.open = true;
+  let ov = document.getElementById('lidPad'); if (!ov) { ov = document.createElement('div'); ov.id = 'lidPad'; document.body.appendChild(ov); }
+  ov.innerHTML = `<div class="lidp-top"><b>🎨 Draw on the lid</b><button class="lidp-done">Done</button></div>
+    <div class="lidp-sub">Only you can see this · <span style="color:#ff9a9a;font-weight:800">revealed when the lid opens 👀</span></div>
+    <div class="lidp-wrap"><div class="lidp-board"></div></div>
+    <div class="lidp-cols">${LIDP_COLS.map(c => `<button data-c="${c}" style="background:${c}"></button>`).join('')}</div>
+    <div class="lidp-tools"><div class="lidp-sz">${[4, 8, 16].map(s => `<button data-s="${s}"><i style="width:${s + 4}px;height:${s + 4}px"></i></button>`).join('')}</div>
+      <button class="lidp-er">🧽 Eraser</button><button class="lidp-un">↶ Undo</button><button class="lidp-cl">🗑️</button></div>
+    <div class="lidp-st"></div>`;
+  ov.classList.add('on'); const board = ov.querySelector('.lidp-board'), cv = LIDP.cv; board.appendChild(cv);
+  const fit = () => { const wr = ov.querySelector('.lidp-wrap').getBoundingClientRect(); const w = Math.min(wr.width - 8, (wr.height - 8) * 0.75); board.style.width = w + 'px'; board.style.height = w / 0.75 + 'px'; };
+  fit(); setTimeout(fit, 50); addEventListener('resize', fit);
+  const sync = () => { ov.querySelectorAll('[data-c]').forEach(b => b.classList.toggle('sel', !LIDP.erase && b.dataset.c === LIDP.col)); ov.querySelectorAll('[data-s]').forEach(b => b.classList.toggle('sel', +b.dataset.s === LIDP.size)); ov.querySelector('.lidp-er').classList.toggle('sel', LIDP.erase); lidpStatus(); };
+  ov.querySelectorAll('[data-c]').forEach(b => b.onclick = () => { LIDP.col = b.dataset.c; LIDP.erase = false; sync(); });
+  ov.querySelectorAll('[data-s]').forEach(b => b.onclick = () => { LIDP.size = +b.dataset.s; sync(); });
+  ov.querySelector('.lidp-er').onclick = () => { LIDP.erase = !LIDP.erase; sync(); };
+  const x = cv.getContext('2d');
+  const snap = () => { LIDP.undo.push(x.getImageData(0, 0, cv.width, cv.height)); if (LIDP.undo.length > 20) LIDP.undo.shift(); };
+  const changed = () => { LIDP.dirty = true; LIDP.has = true; lidpStatus(); clearTimeout(LIDP.saveT); LIDP.saveT = setTimeout(lidpSave, 1200); };
+  ov.querySelector('.lidp-un').onclick = () => { const d = LIDP.undo.pop(); if (d) { x.putImageData(d, 0, 0); changed(); } };
+  ov.querySelector('.lidp-cl').onclick = () => { snap(); x.clearRect(0, 0, cv.width, cv.height); changed(); };
+  ov.querySelector('.lidp-done').onclick = () => lidpClose();
+  let last = null; const pt = e => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * cv.width, (e.clientY - b.top) / b.height * cv.height]; };
+  const dot = (a, b) => { x.globalCompositeOperation = LIDP.erase ? 'destination-out' : 'source-over'; x.strokeStyle = x.fillStyle = LIDP.col; x.lineWidth = (LIDP.erase ? LIDP.size * 2.2 : LIDP.size) * cv.width / LIDP.W / 1; x.lineCap = x.lineJoin = 'round';
+    x.beginPath(); if (a) { x.moveTo(a[0], a[1]); x.lineTo(b[0], b[1]); x.stroke(); } else { x.arc(b[0], b[1], x.lineWidth / 2, 0, 7); x.fill(); } x.globalCompositeOperation = 'source-over'; };
+  cv.onpointerdown = e => { if (LIDP.locked) return; e.preventDefault(); cv.setPointerCapture(e.pointerId); snap(); last = pt(e); dot(null, last); clearTimeout(LIDP.saveT); };
+  cv.onpointermove = e => { if (!last) return; e.preventDefault(); const p = pt(e); dot(last, p); last = p; };
+  cv.onpointerup = cv.onpointercancel = () => { if (!last) return; last = null; changed(); };
+  sync();
+}
+function lidpClose(final) {
+  const ov = document.getElementById('lidPad'); if (ov) ov.classList.remove('on'); LIDP.open = false;
+  if (LIDP.dirty || final && LIDP.has && LIDP.sentV < 0 && !LIDP.sending) { clearTimeout(LIDP.saveT); lidpSave(); }
+  renderCtrl();
+}
+function lidpSync() { // called after every phone render
+  if (!CTRL || !H || !me.pid) return;
+  if (H.started && LIDP.open) { LIDP.locked = true; lidpClose(true); try { navigator.vibrate && navigator.vibrate(80); } catch (e) {} }
+  if (H.started && LIDP.dirty) { clearTimeout(LIDP.saveT); lidpSave(); }
+  const slot = document.getElementById('cLidSlot'); if (!slot) return;
+  lidpCanvas();
+  slot.innerHTML = `<button class="c-btn" id="cLidBtn" style="width:100%">🎨 ${LIDP.has ? 'Edit your lid drawing' : 'Draw on the pizza box lid'}</button><div class="lidp-st" style="text-align:center;font-size:12px;opacity:.7;margin-top:5px"></div>`;
+  slot.querySelector('#cLidBtn').onclick = lidpOpen; lidpStatus();
+}
+let lidpCssDone = false;
+function ensureLidpCss() { if (lidpCssDone) return; lidpCssDone = true; const st = document.createElement('style'); st.textContent = `
+#lidPad{position:fixed;inset:0;z-index:9000;background:#120c1e;color:#fff;display:none;flex-direction:column;font-family:Inter,system-ui,sans-serif;padding:max(10px,env(safe-area-inset-top)) 12px max(10px,env(safe-area-inset-bottom));touch-action:none;user-select:none;-webkit-user-select:none}
+#lidPad.on{display:flex}
+.lidp-top{display:flex;align-items:center;justify-content:space-between;font-size:20px}
+.lidp-top button{background:#ffd23a;color:#3a1a00;border:0;border-radius:12px;font:900 16px Inter,system-ui;padding:9px 18px}
+.lidp-sub{font-size:12.5px;opacity:.8;margin:4px 0 8px}
+.lidp-wrap{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.lidp-board{background:#e9cfa0 repeating-linear-gradient(90deg,rgba(0,0,0,.03) 0 3px,transparent 3px 9px);border-radius:10px;box-shadow:0 0 0 3px #ffffff33,0 8px 20px #000;overflow:hidden}
+.lidp-board canvas{width:100%;height:100%;display:block;touch-action:none}
+.lidp-cols{display:flex;justify-content:center;gap:7px;margin-top:12px;flex-wrap:wrap}
+.lidp-cols button{width:30px;height:30px;border-radius:50%;border:0;box-shadow:0 0 0 2px #ffffff40}
+.lidp-cols button.sel{box-shadow:0 0 0 3px #120c1e,0 0 0 6px #fff}
+.lidp-tools{display:flex;justify-content:center;gap:8px;margin-top:12px}
+.lidp-tools>button,.lidp-sz{background:#2a2140;color:#fff;border:0;border-radius:12px;padding:9px 12px;font:800 14px Inter,system-ui}
+.lidp-tools>button.sel{background:#ffd23a;color:#3a1a00}
+.lidp-sz{display:flex;gap:4px;align-items:center;padding:4px 8px}
+.lidp-sz button{background:none;border:0;width:30px;height:30px;display:flex;align-items:center;justify-content:center;border-radius:8px}
+.lidp-sz button.sel{background:#ffffff22}.lidp-sz i{display:block;border-radius:50%;background:#fff}
+#lidPad>.lidp-st{text-align:center;font-size:12.5px;opacity:.7;margin-top:9px}`; document.head.appendChild(st); }
+// ===================== /LID ART (phone) =====================
+function renderCtrl() { renderCtrl0(); fitCtrl(); lidpSync(); }
 function renderCtrl0() {
   if (!CTRL) return;
   if (cPlace && cPlace.lobbyId && H && !(H.lobby || []).some(p => String(p.id) === String(cPlace.lobbyId))) cPlace = null; // got drawn already
@@ -9015,7 +9146,7 @@ function renderCtrl0() {
       $('#cLive').classList.remove('on');
       const all = [...lobbyL, ...players];
       const V = H.vote, myV = window.__myVote || (window.__myVote = {}), vrow = (k, list) => list.map(([id, nm, em, n]) => `<button class="c-vt ${myV[k] === id ? 'sel' : ''}" data-k="${k}" data-id="${esc(id)}"><span style="font-size:26px">${em}</span><span>${esc(nm)}</span><b>${n || ''}</b></button>`).join('');
-      body.innerHTML = (V && V.cd != null ? `<div class="c-card c-cd"><h3>Starting in ${V.cd}…</h3><p>Last chance to vote!</p></div>` : `<div class="c-card" style="text-align:center;padding:10px 14px"><h3>You're in! 🎉</h3><p>Waiting for the host to start the game…</p></div>`)
+      body.innerHTML = (V && V.cd != null ? `<div class="c-card c-cd"><h3>Starting in ${V.cd}…</h3><p>Last chance to vote!</p></div>` : `<div class="c-card" style="text-align:center;padding:10px 14px"><h3>You're in! 🎉</h3><p>Waiting for the host to start the game…</p></div>`) + `<div class="c-card" id="cLidSlot"></div>`
         + (V ? `<div class="c-card"><h3>🗺️ Vote the map</h3><div class="c-vts">${vrow('map', V.m)}</div><h3 style="margin-top:10px">🍕 Vote the box</h3><div class="c-vts">${vrow('skin', V.s)}</div></div>` : '') + `
         <div class="c-card"><h3>Who's playing</h3><div style="display:flex;flex-wrap:wrap;gap:6px">${all.map(p => `<span style="background:${p.color};color:#fff;border-radius:999px;padding:3px 11px;font-family:'Permanent Marker',cursive;font-size:15px">${esc(p.name)}</span>`).join('')}</div></div>`;
       body.querySelectorAll('.c-vt').forEach(b => b.onclick = () => { myV[b.dataset.k] = b.dataset.id; cSend('mvote', { k: b.dataset.k, v: b.dataset.id }); body.querySelectorAll(`.c-vt[data-k="${b.dataset.k}"]`).forEach(x => x.classList.toggle('sel', x === b)); });
@@ -9175,7 +9306,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796115275';
+const BUILD = '1796116391';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
