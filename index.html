@@ -6489,13 +6489,12 @@ function ride(t, vel) {
 }
 function kick(t) { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.setValueAtTime(70, t); o.frequency.exponentialRampToValueAtTime(42, t + 0.12); g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18); o.connect(g).connect(jazz.drum); o.start(t); o.stop(t + 0.2); }
 function nearest(pc, prev, lo = 31, hi = 50) { let best = null; for (let m = lo; m <= hi; m++) if (((m % 12) + 12) % 12 === ((pc % 12) + 12) % 12 && (best === null || Math.abs(m - prev) < Math.abs(best - prev))) best = m; return best; }
-// ---- recorded background tracks (debate map + the coin's campus-debate cut-scene) ----
+// ---- recorded background track for the debate map ----
 const EXT_MUSIC = { debate: 'debate-music.mp3' };
 let extAud = null, extKey = '';
 function syncExtMusic() {
   if (CTRL || WATCH) return;
-  const act = goblin && goblin.plan && goblin.plan.act === 'debate';
-  const want = jazz.on && actx && ((state.map === 'debate' && jazz.style === 'jazz') || act) ? 'debate' : '';
+  const want = jazz.on && actx && state.map === 'debate' && jazz.style === 'jazz' ? 'debate' : '';
   if (want === extKey) return; extKey = want;
   if (!want) { if (extAud) extAud.pause(); return; }
   if (!extAud) { extAud = new Audio(EXT_MUSIC.debate); extAud.loop = true; extAud.volume = 0.55; extAud.preload = 'auto'; }
@@ -9171,7 +9170,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796114546';
+const BUILD = '1796114677';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
