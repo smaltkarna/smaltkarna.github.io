@@ -1755,6 +1755,8 @@ function setMap(id) {
   const env = MAP_BUILD[m.id](mapGroup);
   mapGroup.traverse(o => { if (o.isMesh && o.position.lengthSq() < 900 && !(o.material && o.material.transparent)) o.castShadow = true; });
   scene.add(mapGroup);
+  // far-away scenery doesn't need to cast shadows (each caster is drawn a second time for the shadow map)
+  { mapGroup.updateMatrixWorld(true); const v = new THREE.Vector3(); mapGroup.traverse(o => { if (o.isMesh && o.castShadow) { o.getWorldPosition(v); if (Math.hypot(v.x, v.z) > 13) o.castShadow = false; } }); }
   setTimeout(() => { try { if (state.map === m.id) { renderer.compile(scene, camera); warmMapEvents(m.id); } } catch (e) {} }, 400);
   scene.background = scene.background && scene.background.isColor ? scene.background : new THREE.Color();
   scene.background.set(env.bg); scene.fog.color.set(env.bg); scene.fog.near = env.fog[0]; scene.fog.far = env.fog[1];
@@ -8447,8 +8449,11 @@ function adaptRes(raw) {
   if (perf.acc < 1) return;
   const avg = perf.acc / perf.n; perf.acc = 0; perf.n = 0;
   if (document.hidden) return;
-  if (avg > 1 / 45) { perf.fast = 0; if (++perf.slow >= 2 && perf.pr > 1) { perf.pr = Math.max(1, perf.pr - 0.25); renderer.setPixelRatio(perf.pr); perf.slow = 0; } }
-  else if (avg < 1 / 57) { perf.slow = 0; if (++perf.fast >= 8 && perf.pr < perf.max) { perf.pr = Math.min(perf.max, perf.pr + 0.25); renderer.setPixelRatio(perf.pr); perf.fast = 0; } }
+  // every resolution change rebuilds the frame buffers (a visible hitch), so change rarely: drop after 3 slow seconds,
+  // only climb back after 30 smooth seconds, never within 2 minutes of a drop, and at most 6 changes per session
+  const now = performance.now(); perf.changes = perf.changes || 0;
+  if (avg > 1 / 45) { perf.fast = 0; if (++perf.slow >= 3 && perf.pr > 1 && perf.changes < 6) { perf.pr = Math.max(1, perf.pr - 0.25); renderer.setPixelRatio(perf.pr); perf.slow = 0; perf.dropAt = now; perf.changes++; } }
+  else if (avg < 1 / 57) { perf.slow = 0; if (++perf.fast >= 30 && perf.pr < perf.max && now - (perf.dropAt || -1e9) > 120000 && perf.changes < 6) { perf.pr = Math.min(perf.max, perf.pr + 0.25); renderer.setPixelRatio(perf.pr); perf.fast = 0; perf.changes++; } }
   else { perf.slow = 0; perf.fast = 0; }
 }
 // unpack every goblin part + prop and compile their shaders up front, so nothing stutters when a goblin shows up
@@ -8494,7 +8499,7 @@ function loop() {
 let liveT = 0, liveLast = '';
 function hostLive(dt) {
   if (CTRL || !room) return;
-  if (WATCH) return; liveT += dt; if (liveT < 0.066) return; liveT = 0;
+  if (WATCH) return; liveT += dt; if (liveT < (Object.keys(owners).length ? 0.066 : 0.5)) return; liveT = 0; // nobody on a phone yet -> publish slowly
   const r2 = v => Math.round(v * 100) / 100;
   const a = { h: crosshair.visible ? 1 : 0, x: r2(aim.x), z: r2(aim.z), r: aimRing.visible ? r2(aim.r) : 0, m: aim.mode === 'lock' ? 'l' : 'w', t: +aim.t.toFixed(3), lt: +aim.lockT.toFixed(3), ph: aim.ph.map(v => +v.toFixed(3)),
     c: coin.visible ? 1 : 0, cx: r2(coin.position.x), cz: r2(coin.position.z), cy: r2(coin.position.y) };
@@ -9170,7 +9175,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796114677';
+const BUILD = '1796115275';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
