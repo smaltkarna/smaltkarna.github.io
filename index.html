@@ -272,6 +272,7 @@
   #rwHud .rw-top .l3{font:800 clamp(16px,1.6vw,22px) Inter,sans-serif;color:#e6d8f0;margin-top:.6vh}
   /* ---- end runway ---- */
   /* ---- Quiz Dungeon ---- */
+  body.cutscene #eTicket,body.cutscene #eRules,body.cutscene #eTurn,body.cutscene #eBtns,body.cutscene #gamePanel,body.cutscene #result,body.cutscene #hud{display:none!important}
   body.tqShow #eTicket,body.tqShow #eRules,body.tqShow #eTurn,body.tqShow #gamePanel,body.tqShow #mini,body.tqShow #result,body.tqShow #hud{display:none!important}
   #tqHud{position:fixed;inset:0;z-index:30;font-family:Inter,system-ui,sans-serif;color:#fff;overflow:hidden}
   #tqHud .tq-bg{position:absolute;inset:0;background:radial-gradient(ellipse at 30% 20%,#3a1a2a,#0d0608 70%)}
@@ -2774,6 +2775,47 @@ SKIN_DRAW.santa = {
   base(g, S) { g.globalAlpha = 0.15; for (let y = 40; y < S; y += 120) for (let x = 40; x < S; x += 120) { g.fillStyle = (x / 120 + y / 120) % 2 ? '#c41d24' : '#1e6a3a'; g.fillRect(x, y, 60, 60); } g.globalAlpha = 1; },
 };
 // ===================== /HOLIDAY MAPS + BOXES =====================
+// ---------- Hanukkah cut-scene set: the Temple of the Pizza Box ----------
+const MACP = new THREE.Vector3(-300, 0, 0); let MACSET = null;
+function macHeadband(X) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.07, 8, 24), mstd('#2a5ab8', { roughness: 0.6 })); t.rotation.x = Math.PI / 2; t.position.set(0, -0.26, 0.02); X.headTop.add(t); return t; }
+function macHammer(X) { const h = new THREE.Group(); X.arms[1].hand.add(h); const a = addM(h, new THREE.CylinderGeometry(0.05, 0.05, 1.1, 8), mstd('#6a4a2a'), 0, -0.3, 0.2); a.rotation.x = 1.2; addM(h, new THREE.BoxGeometry(0.42, 0.26, 0.26), mstd('#8a8f98', { metalness: 0.5, roughness: 0.3 }), 0, -0.1, 0.7); return h; }
+function buildMaccabees(G) {
+  const g = new THREE.Group(); g.position.copy(MACP);
+  const marble = mstd('#e0d6bc', { roughness: 0.5 }), stone = mstd('#8a7a62', { roughness: 0.9 });
+  addM(g, new THREE.CylinderGeometry(16, 17, 0.4, 48), stone, 0, -0.2, 0);
+  addM(g, new THREE.CylinderGeometry(60, 60, 0.1, 32), mstd('#2a2440'), 0, -0.45, 0);
+  // the temple front
+  [-4.2, -2.1, 2.1, 4.2].forEach(x => addM(g, new THREE.CylinderGeometry(0.32, 0.36, 5, 16), marble, x, 2.5, -3.2));
+  addM(g, new THREE.BoxGeometry(9.6, 0.5, 1.2), marble, 0, 5.25, -3.2);
+  const tri = new THREE.Shape(); tri.moveTo(-5, 0); tri.lineTo(5, 0); tri.lineTo(0, 1.5); tri.closePath(); addM(g, new THREE.ExtrudeGeometry(tri, { depth: 1, bevelEnabled: false }), marble, 0, 5.5, -3.7);
+  addM(g, new THREE.BoxGeometry(10, 5, 0.3), mstd('#b8ae98', { roughness: 0.9 }), 0, 2.5, -4);
+  // stars in the sky
+  const sp = new Float32Array(600 * 3), r = mulberry32(9); for (let i = 0; i < 600; i++) { const a = r() * Math.PI * 2, e = 0.15 + r() * 1.2; sp.set([Math.cos(a) * Math.cos(e) * 90, Math.sin(e) * 90, Math.sin(a) * Math.cos(e) * 90], i * 3); }
+  const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(sp, 3)); g.add(new THREE.Points(sg, new THREE.PointsMaterial({ color: '#ffffff', size: 0.5, sizeAttenuation: true })));
+  // pedestal + a stand-in coin
+  addM(g, new THREE.CylinderGeometry(0.5, 0.6, 1.45, 16), marble, 0, 0.72, -0.4);
+  const coinR = addM(g, new THREE.CylinderGeometry(0.55, 0.55, 0.12, 32), mstd('#f2c230', { metalness: 0.5, roughness: 0.25, emissive: '#5a3a00' }), 0, 2.05, -0.4); coinR.rotation.x = Math.PI / 2;
+  // menorah
+  const men = new THREE.Group(); men.position.set(2.4, 0.15, -1.2); men.scale.setScalar(0.55); g.add(men); const gm = mstd('#e8c040', { metalness: 0.45, roughness: 0.3, emissive: '#3a2800' });
+  addM(men, new THREE.CylinderGeometry(0.8, 1, 0.25, 24), gm, 0, 0.12, 0); addM(men, new THREE.CylinderGeometry(0.12, 0.16, 2.2, 10), gm, 0, 1.3, 0); addM(men, new THREE.BoxGeometry(5.2, 0.14, 0.14), gm, 0, 2.4, 0);
+  const flames = []; for (let k = -4; k <= 4; k++) { const top = k === 0 ? 3.1 : 2.6; addM(men, new THREE.CylinderGeometry(0.07, 0.07, top - 2.4, 8), gm, k * 0.62, 2.4 + (top - 2.4) / 2, 0); addM(men, new THREE.CylinderGeometry(0.09, 0.09, 0.45, 8), mstd(k % 2 ? '#4a86ff' : '#ffffff'), k * 0.62, top + 0.22, 0);
+    const f = addM(men, new THREE.ConeGeometry(0.17, 0.55, 8), new THREE.MeshBasicMaterial({ color: '#ffa010' }), k * 0.62, top + 0.72, 0); flames.push(f); }
+  const light = new THREE.PointLight('#ffb060', 1.6, 12, 1.5); light.position.set(2.4, 2.6, 0); g.add(light);
+  g.add(new THREE.HemisphereLight('#8a9aff', '#2a2440', 0.5));
+  // the king + his army
+  const gob = (o, x, z, ry) => { const X = buildGoblin(Object.assign({ eye: '#ffe14d', hat: 'none', outfit: 'none', size: 1.3 }, o)); X.root.position.set(x, 0, z); X.root.rotation.y = ry; X.root.traverse(q => { if (q.isMesh) q.castShadow = true; }); g.add(X.root); return X; };
+  const army = [];
+  const king = gob({ skin: '#3c6a2a', eye: '#ff2020', hat: 'crown', size: 1.8 }, 9, 0.4, -Math.PI / 2); army.push({ G: king, from: new THREE.Vector3(9, 0, 0.4), to: new THREE.Vector3(1.2, 0, 0.5) });
+  [[11, -0.8], [11.5, 1.6], [12.5, 0.4]].forEach(([x, z], i) => { const S = gob({ skin: '#4c7a3a', eye: '#ff6020', size: 1.2 }, x, z, -Math.PI / 2);
+    addM(S.headTop, new THREE.SphereGeometry(0.42, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), mstd('#9aa0aa', { metalness: 0.5, roughness: 0.3 }), 0, -0.28, 0); addM(S.headTop, new THREE.BoxGeometry(0.06, 0.5, 0.5), mstd('#c8202a'), 0, 0.1, 0);
+    addM(S.arms[1].hand, new THREE.CylinderGeometry(0.03, 0.03, 2.2, 6), mstd('#6a4a2a'), 0, 0, 0); addM(S.arms[1].hand, new THREE.ConeGeometry(0.08, 0.3, 6), mstd('#aaaaaa', { metalness: 0.5 }), 0, 1.2, 0);
+    army.push({ G: S, from: new THREE.Vector3(x, 0, z), to: new THREE.Vector3(x - 7.6, 0, z) }); });
+  // the Maccabees (the main goblin is Judah)
+  const mac = [[-9.6, 2.8, '#5fb88a'], [-10.2, 5.2, '#8fd06a'], [-8.4, 5.8, '#7ac25a']].map(([x, z, sk]) => { const M = gob({ skin: sk, size: 1.25 }, x, z, Math.PI / 2); macHeadband(M); macHammer(M); return M; });
+  macHeadband(G); macHammer(G);
+  const jug = new THREE.Group(); addM(jug, new THREE.SphereGeometry(0.16, 12, 10), mstd('#c8803a'), 0, 0, 0.3); addM(jug, new THREE.CylinderGeometry(0.05, 0.07, 0.16, 8), mstd('#c8803a'), 0, 0.18, 0.3); jug.visible = false; G.arms[0].hand.add(jug);
+  return { g, coinR, men, flames, light, army, mac, jug };
+}
 // ---------- random live events on every map (one every ~40-80 s, never during cutscenes) ----------
 // ---------- better bird + animal models ----------
 const BIRD_PRESETS = {
@@ -3086,7 +3128,7 @@ push('xmas',
     const f = coinFlipDir(); return evAcross(s, [f ? 40 : -40, 14, -22], [f ? -40 : 40, 18, -10], 8, { bob: 2, bobA: 0.6, yaw: Math.PI }); },
   () => evBurst(30, ['#ffffff', '#e8f0ff'], [0, 6, -2], { geo: new THREE.SphereGeometry(0.22, 8, 6), sp: 6, dur: 4 }),
 );
-window.__look = { renderer, extMusic: () => [extKey, jazz.on, !!actx, state.map, jazz.style, extAud && extAud.src, extAud && extAud.paused, extAud && extAud.readyState, extAud && +extAud.currentTime.toFixed(1)], get WR() { return WR; }, get mini() { return mini; }, get RW() { return RW; }, proj: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return [+v.x.toFixed(2), +v.y.toFixed(2)]; }, landAt: (kind) => { const R0 = Math.random; Math.random = () => 0.95; try { let x, z; if (kind === 'person') { const p = state.players[1]; x = p.x + 0.1; z = p.z; } else { const r = state.rules.find(r => !state.players.some(p => Math.hypot(p.x - r.x, p.z - r.z) < p.r + r.r + 0.4)) || state.rules[0]; x = r.x; z = r.z; } coin.visible = true; coin.position.set(x, TOP + 0.03, z); coin.rotation.set(0, 0.4, 0); evaluate(x, z); renderUI(); } finally { Math.random = R0; } }, testObey: () => startObey(state.players[0], state.rules[2]), testMusic: () => { ensureAudio(); if (!jazz.out) jazzGraph(); mBus(); const errs = []; Object.entries(MAP_MUSIC).forEach(([k, tr]) => { try { for (let b = 0; b < 72; b++) tr.fn(b, actx.currentTime + 1 + b * 0.01); } catch (e) { errs.push(k + ': ' + e.message); } }); return errs.join(' | ') || 'all ok ' + Object.keys(MAP_MUSIC).length; }, testModels: () => { const K = ['pigeon', 'gull', 'dove', 'jay', 'vulture', 'stork']; K.forEach((k, i) => { const b = mkBirdPro(k, 1.6); b.position.set(-5 + i * 2, 2.5, 2); b.userData.wings.forEach(w => w.rotation.x = w.userData.s * 0.5); scene.add(b); }); const bt = mkBat(1.6); bt.position.set(7, 2.5, 2); scene.add(bt); const pg2 = mkPigeon(); pg2.position.set(-3, 1, 4.5); pg2.scale.setScalar(2); scene.add(pg2); const d = MAP_EVENTS.ucsc[0](); d.t = 0; d.tick(0.5, 1); return evGroup.children.length; }, MAP_EVENTS: () => MAP_EVENTS, evT: v => { if (EV) EV.t = v; }, EVS: () => [EV && EV.t, EV && EV.dur, evGroup.children.map(c => c.position.toArray().map(v => +v.toFixed(1)))], fireEvent: (k) => { evClear(); const l = MAP_EVENTS[state.map || 'party']; const e = l[k % l.length](); e.t = 0; EV = e; }, setMap, applySkin, LIDCTL, castVote, get goal() { return goal; }, get mapGroup() { return mapGroup; }, buildGoblin: o => buildGoblin(o), scene, get VOTE() { return VOTE; }, lidCmd: (pid, c) => lidArtCmd(String(pid), c), makeLid: () => makeLid() };
+window.__look = { renderer, extMusic: () => [extKey, jazz.on, !!actx, state.map, jazz.style, extAud && extAud.src, extAud && extAud.paused, extAud && extAud.readyState, extAud && +extAud.currentTime.toFixed(1)], get WR() { return WR; }, get mini() { return mini; }, get RW() { return RW; }, proj: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return [+v.x.toFixed(2), +v.y.toFixed(2)]; }, landAt: (kind) => { const R0 = Math.random; Math.random = () => 0.95; try { let x, z; if (kind === 'person') { const p = state.players[1]; x = p.x + 0.1; z = p.z; } else { const r = state.rules.find(r => !state.players.some(p => Math.hypot(p.x - r.x, p.z - r.z) < p.r + r.r + 0.4)) || state.rules[0]; x = r.x; z = r.z; } coin.visible = true; coin.position.set(x, TOP + 0.03, z); coin.rotation.set(0, 0.4, 0); evaluate(x, z); renderUI(); } finally { Math.random = R0; } }, testObey: () => startObey(state.players[0], state.rules[2]), testMusic: () => { ensureAudio(); if (!jazz.out) jazzGraph(); mBus(); const errs = []; Object.entries(MAP_MUSIC).forEach(([k, tr]) => { try { for (let b = 0; b < 72; b++) tr.fn(b, actx.currentTime + 1 + b * 0.01); } catch (e) { errs.push(k + ': ' + e.message); } }); return errs.join(' | ') || 'all ok ' + Object.keys(MAP_MUSIC).length; }, testModels: () => { const K = ['pigeon', 'gull', 'dove', 'jay', 'vulture', 'stork']; K.forEach((k, i) => { const b = mkBirdPro(k, 1.6); b.position.set(-5 + i * 2, 2.5, 2); b.userData.wings.forEach(w => w.rotation.x = w.userData.s * 0.5); scene.add(b); }); const bt = mkBat(1.6); bt.position.set(7, 2.5, 2); scene.add(bt); const pg2 = mkPigeon(); pg2.position.set(-3, 1, 4.5); pg2.scale.setScalar(2); scene.add(pg2); const d = MAP_EVENTS.ucsc[0](); d.t = 0; d.tick(0.5, 1); return evGroup.children.length; }, MAP_EVENTS: () => MAP_EVENTS, evT: v => { if (EV) EV.t = v; }, EVS: () => [EV && EV.t, EV && EV.dur, evGroup.children.map(c => c.position.toArray().map(v => +v.toFixed(1)))], fireEvent: (k) => { evClear(); const l = MAP_EVENTS[state.map || 'party']; const e = l[k % l.length](); e.t = 0; EV = e; }, setMap, applySkin, LIDCTL, castVote, get goal() { return goal; }, get mapGroup() { return mapGroup; }, buildGoblin: o => buildGoblin(o), scene, get VOTE() { return VOTE; }, lidCmd: (pid, c) => lidArtCmd(String(pid), c), gob: a => { if (!goblin) startGoblin(coin.position.clone(), a); }, makeLid: () => makeLid() };
 LIDCTL.pos = LIDCTL.want = (CTRL || WATCH || state.started) ? 1 : 0; stepLid(0);
 if (!CTRL && state.map && state.map !== 'party') setTimeout(() => setMap(state.map), 0);
 if (state.skin && curSkin().photo) faceImg();
@@ -5046,7 +5088,7 @@ const OUTFITS = ['reaper', 'arrow', 'cone', 'prisoner', 'tinfoil', 'clown', 'bab
 const HEAD_OUTFITS = new Set(['reaper', 'arrow', 'cone', 'tinfoil', 'clown', 'angel', 'viking', 'chef', 'plunger', 'mummy', 'astronaut', 'pirate', 'wizard', 'cowboy', 'ninja', 'disco', 'knight', 'tourist']);
 function startGoblin(coinPos, forceAct) {
   musicStyle('sneaky');
-  const plan = { entr: pickOther(['walk', 'sky', 'lid', 'burrow'], lastGob.entr), act: forceAct || bagPick('act', ['eat', 'burp', 'juggle', 'bite', 'hat', 'polish', 'casino', 'surf', 'golf', 'wedding', 'summon', 'sneeze', 'booger', 'fartcannon', 'rockstar', 'ballet', 'breakdance', 'opera', 'thief', 'insult', 'clones', 'giant', 'plane', 'neptune', 'sting', 'smite', 'duel', 'swipe', 'debate', 'vip', 'xmas', 'acid', 'stream', 'cold', 'acid2', 'love', 'crash', 'floss', 'sick']), exit: pickOther(['jump', 'rocket', 'burrow', 'run'], lastGob.exit) };
+  const plan = { entr: pickOther(['walk', 'sky', 'lid', 'burrow'], lastGob.entr), act: forceAct || (state.map === 'hanukkah' && Math.random() < 0.3 ? 'maccabees' : null) || bagPick('act', ['eat', 'burp', 'juggle', 'bite', 'hat', 'polish', 'casino', 'surf', 'golf', 'wedding', 'summon', 'sneeze', 'booger', 'fartcannon', 'rockstar', 'ballet', 'breakdance', 'opera', 'thief', 'insult', 'clones', 'giant', 'plane', 'neptune', 'sting', 'smite', 'duel', 'swipe', 'debate', 'vip', 'xmas', 'acid', 'stream', 'cold', 'acid2', 'love', 'crash', 'floss', 'sick', 'maccabees']), exit: pickOther(['jump', 'rocket', 'burrow', 'run'], lastGob.exit) };
   if (plan.entr === 'burrow' && plan.exit === 'burrow') plan.exit = 'rocket';
   if (plan.act === 'plane') plan.exit = 'run';
   if (plan.act === 'sting') { plan.entr = 'walk'; plan.exit = 'run'; }
@@ -5134,6 +5176,70 @@ function startGoblin(coinPos, forceAct) {
     // drops back into the pizza box, trident in hand
     S2(1.15, u => { G.root.position.set(stand.x, THREE.MathUtils.lerp(16, TOP, u * u), stand.z); G.root.rotation.y = faceYaw + (1 - u) * 14; G.arms[0].rotation.x = -2.8; G.legs.forEach((l, i) => l.rotation.x = Math.sin(u * 30 + i * 3) * 0.6); }, wheeSfx);
     S2(0.01, () => neutral()); squash(); cackle();
+  } else if (plan.act === 'maccabees') {
+    // ---- cut-scene: the story of Hanukkah, goblin edition ----
+    let SET = null, env = null; const Q = (x, y, z) => MACP.clone().add(new THREE.Vector3(x, y, z));
+    const camAt = (p, t) => { goblin.cam = goblin.cam || { pos: new THREE.Vector3(), tgt: new THREE.Vector3() }; goblin.cam.pos.copy(p); goblin.cam.tgt.copy(t); };
+    const fade = v => { $('#fade').style.opacity = v; };
+    const cap = h => { const c = $('#cutCap'); if (h) { c.innerHTML = h; c.classList.add('on'); } else c.classList.remove('on'); };
+    const walkPose = (X, ph, amt) => { X.legs[0].rotation.x = Math.sin(ph) * 0.65 * amt; X.legs[1].rotation.x = -Math.sin(ph) * 0.65 * amt; X.arms[0].rotation.x = -Math.sin(ph) * 0.5 * amt; };
+    S2(0.5, u => fade(u), () => { goblin.camR = 7.5; cleanups.push(() => { fade(0); cap(null); document.body.classList.remove('cutscene'); if (SET && SET.g.parent) scene.remove(SET.g); if (SET) disposeTree(SET.g, false); MACSET = null; if (env) { scene.background.copy(env.bg); scene.fog.color.copy(env.fc); scene.fog.near = env.fn; scene.fog.far = env.ff; } goblin.cam = null; }); });
+    S2(0.01, () => {}, () => {
+      SET = buildMaccabees(G); scene.add(SET.g); MACSET = SET;
+      env = { bg: scene.background.clone(), fc: scene.fog.color.clone(), fn: scene.fog.near, ff: scene.fog.far };
+      scene.background.set('#1a1a3a'); scene.fog.color.set('#1a1a3a'); scene.fog.near = 40; scene.fog.far = 140;
+      G.root.position.copy(Q(-9, 0, 4)); G.root.rotation.y = Math.PI / 2; neutral();
+      document.body.classList.add('cutscene'); camAt(Q(0, 4.5, 22), Q(0, 2.8, 0)); cap('Long ago… in the <b>Temple of the Pizza Box</b> 🕎'); musicStyle('klezmer');
+    });
+    S2(0.6, u => fade(1 - u));
+    S2(3.2, u => { camAt(Q(0, 4.5 - 0.8 * u, 22 - 6 * u), Q(0, 2.6, 0)); SET.coinR.rotation.z = u * 3; });
+    // the evil king marches in
+    S2(0.01, () => {}, () => { cap('Then came the evil <b>King Antiochus Goblin</b> 👑'); evilLaugh(6, 160); });
+    S2(2.4, u => { SET.army.forEach((A, i) => { A.G.root.position.lerpVectors(A.from, A.to, ease(u)); walkPose(A.G, u * 16 + i, u < 1 ? 1 : 0); }); camAt(Q(9, 4.5, 16), Q(3, 1.8, 0)); });
+    S2(0.01, () => {}, () => SET.army.forEach(A => walkPose(A.G, 0, 0)));
+    // knocks over the menorah, grabs the coin
+    const K = () => SET.army[0].G;
+    S2(0.6, u => { K().arms[0].rotation.x = -1.6 * Math.sin(Math.PI * u); camAt(Q(6, 3.8, 12), Q(0.5, 1.8, -0.5)); }, () => {});
+    S2(0.7, u => { SET.men.rotation.z = 1.4 * ease(u); SET.men.position.y = 0.15 + 0.1 * Math.sin(Math.PI * u); SET.flames.forEach(f => f.visible = u < 0.5); if (u > 0.5) SET.light.intensity = 0; }, () => { thudSfx(1); tone('square', 900, 600, 0.12, 0.1); });
+    S2(0.01, () => {}, () => { thudSfx(1); shake = Math.max(shake, 0.4); });
+    S2(0.6, u => { K().arms[1].rotation.x = -1.4 * ease(u); }, () => {});
+    S2(0.01, () => {}, () => { K().arms[1].hand.attach(SET.coinR); SET.coinR.position.set(0, -0.1, 0.25); K().arms[1].rotation.x = -2.6; });
+    S2(1.2, u => { K().jaw.scale.y = 0.32 + 0.6 * Math.abs(Math.sin(u * 22)); camAt(Q(4, 3.2, 10), Q(1, 2.4, 0)); }, () => { evilLaugh(9, 140); speak('The coin is MINE!', 0.4, 0.9); });
+    // the Maccabees
+    S2(0.01, () => {}, () => { cap('But a tiny band of <b>Maccabee goblins</b> said… NOPE. 🔨'); });
+    S2(2.2, u => { camAt(Q(-3 + u, 3, 15), Q(-8.5, 1.6, 4.5)); G.root.rotation.y = Math.PI / 2; G.arms[1].rotation.x = -2.8 * ease(Math.min(1, u * 2)); SET.mac.forEach((M, i) => { M.arms[1].rotation.x = -2.8 * ease(Math.min(1, Math.max(0, u * 2 - 0.2 * i))); M.jaw.scale.y = 0.32 + (u > 0.5 ? 0.5 : 0); }); },
+      () => speak('For the coin!', 1.0, 1.15));
+    // charge! soldiers go flying
+    S2(0.01, () => {}, () => { cap(null); cheerSfx(); });
+    const mac0 = []; S2(0.01, () => {}, () => { mac0.length = 0; [G, ...SET.mac].forEach(M => mac0.push(M.root.position.clone())); });
+    S2(1.6, u => { [G, ...SET.mac].forEach((M, i) => { M.root.position.lerpVectors(mac0[i], mac0[i].clone().add(new THREE.Vector3(7, 0, -2.5 - i * 0.3)), u); M.root.rotation.y = Math.PI / 2 - 0.3; walkPose(M, u * 22 + i, 1.3); M.arms[1].rotation.x = -2.8 + 2.2 * Math.max(0, Math.sin(u * 18 + i)); }); camAt(Q(-2 + 5 * u, 3.6, 15), Q(1 + 3 * u, 1.5, 0)); });
+    const fly0 = []; S2(0.01, () => {}, () => { fly0.length = 0; SET.army.slice(1).forEach(A => fly0.push(A.G.root.position.clone())); boingSfx(); thudSfx(1); shake = Math.max(shake, 0.5); });
+    S2(1.8, u => { SET.army.slice(1).forEach((A, i) => { const p = fly0[i]; A.G.root.position.set(p.x + u * (6 + i * 2), p.y + 9 * u * (1 - u) * 1.6 + u * 2, p.z - u * (4 + i)); A.G.root.rotation.set(u * 9, u * 5, u * 7); }); if (u > 0.15 && u < 0.2) boingSfx();
+      const k = K().root; k.position.x += 0.12; k.rotation.y = -Math.PI / 2; walkPose(K(), u * 30, 1.5); K().jaw.scale.y = 0.9; camAt(Q(2, 4.2, 16), Q(4, 2.5, 0)); }, () => { speak('Nooo! My coin!', 1.4, 1.4); });
+    // the coin is dropped, Judah puts it back
+    S2(0.01, () => {}, () => { SET.g.attach(SET.coinR); SET.army.forEach(A => A.G.root.visible = false); });
+    S2(0.7, u => { SET.coinR.position.lerp(new THREE.Vector3(0, 2.05, -0.4), 0.25); SET.coinR.rotation.set(Math.PI / 2, 0, u * 8); }, () => clink(0.6, false));
+    S2(0.9, u => { SET.men.rotation.z = 1.4 * (1 - ease(u)); SET.men.position.y = 0.15; camAt(Q(0.5, 3.4, 11), Q(0.8, 2.2, -1)); }, () => {});
+    // only one drop of oil
+    S2(0.01, () => {}, () => { cap('They found only enough oil for <b>ONE</b> night… 😬'); SET.jug.visible = true; });
+    S2(2.0, u => { G.root.position.copy(Q(-1.6, 0, 1.2)); G.root.rotation.y = 0.4; G.head.rotation.x = 0.4; G.arms[0].rotation.x = -1.3; camAt(Q(-0.2, 2.8, 7.5), Q(-1.2, 1.6, 0.5)); });
+    S2(0.01, () => {}, () => { G.head.rotation.x = 0; SET.flames[4].visible = true; SET.light.intensity = 0.6; dingSfx(); });
+    // …but it lasts 8 nights
+    for (let n = 1; n <= 8; n++) { const idx = n <= 4 ? n - 1 : n; S2(0.42, u => { camAt(Q(1.2, 3.2, 9), Q(1.6, 2.2, -1.2)); }, () => { SET.flames[idx].visible = true; SET.light.intensity = 0.6 + n * 0.15; cap(`Night <b>${n}</b>${n === 8 ? '!!! 🕎✨' : '…'}`); tone('sine', 520 + n * 70, 520 + n * 70, 0.15, 0.12); }); }
+    S2(0.6, () => {}, () => { cheerSfx(); });
+    // hora!
+    S2(0.01, () => {}, () => { cap('A miracle! The coin is back. <b>Hora time!</b> 🎉'); SET.jug.visible = false; spawnParts(Q(0, 4, 0), 60, { colors: ['#2a5ab8', '#ffffff', '#f2c230'], size: 0.08, shape: 'box', speed: 5, up: 5, life: 2.4, gravity: 6 }); });
+    S2(3.6, u => { [G, ...SET.mac].forEach((M, i) => { const a = u * Math.PI * 2 * 1.2 + i * Math.PI / 2; M.root.position.copy(Q(Math.sin(a) * 2.2, 0.35 * Math.abs(Math.sin(u * 30 + i)), Math.cos(a) * 2.2 + 0.6)); if (M !== G) M.root.position.sub(MACP); M.root.rotation.y = a + Math.PI / 2; M.arms.forEach(A => { A.rotation.x = -2.4; A.rotation.z = (A === M.arms[0] ? -1 : 1) * 0.9; }); M.legs[0].rotation.x = Math.sin(u * 30 + i) * 0.7; M.legs[1].rotation.x = -Math.sin(u * 30 + i) * 0.7; M.jaw.scale.y = 0.8; });
+      camAt(Q(Math.sin(u * 1.5) * 11, 5, Math.cos(u * 1.5) * 11 + 1), Q(0, 1.6, 0.4)); });
+    S2(0.5, u => fade(u));
+    S2(0.01, () => {}, () => {
+      cap(null); document.body.classList.remove('cutscene'); scene.remove(SET.g); disposeTree(SET.g, false); MACSET = null; scene.background.copy(env.bg); scene.fog.color.copy(env.fc); scene.fog.near = env.fn; scene.fog.far = env.ff; goblin.cam = null; goblin.camR = 7.5; musicStyle('sneaky');
+      neutral(); G.root.position.set(stand.x, 16, stand.z);
+    });
+    S2(0.5, u => fade(1 - u));
+    // Judah drops back into the pizza box, hammer in hand
+    S2(1.15, u => { G.root.position.set(stand.x, THREE.MathUtils.lerp(16, TOP, u * u), stand.z); G.root.rotation.y = faceYaw + (1 - u) * 14; G.arms[1].rotation.x = -2.8; G.legs.forEach((l, i) => l.rotation.x = Math.sin(u * 30 + i * 3) * 0.6); }, wheeSfx);
+    S2(0.01, () => neutral()); squash();
   } else if (plan.act === 'debate') {
     // ---- cut-scene: the coin's campus debate booth… and a goblin sniper on the roof ----
     let SET = null, env = null, rifle = null, bullet = null, stars = null; const Q = (x, y, z) => CAMP.clone().add(new THREE.Vector3(x, y, z));
@@ -5921,7 +6027,7 @@ function startGoblin(coinPos, forceAct) {
   const unhide = () => { coin.visible = true; coin.scale.set(1, 1, 1); };
 
   const cleanups = []; let stomps = -1;
-  const NOGRAB = new Set(['sick', 'floss', 'crash', 'love', 'acid2', 'cold', 'stream', 'acid', 'xmas', 'vip', 'debate', 'swipe', 'duel', 'plane', 'neptune', 'sting', 'surf', 'golf', 'wedding', 'summon', 'sneeze', 'booger', 'fartcannon', 'rockstar', 'ballet', 'breakdance', 'insult', 'clones', 'giant']);
+  const NOGRAB = new Set(['maccabees', 'sick', 'floss', 'crash', 'love', 'acid2', 'cold', 'stream', 'acid', 'xmas', 'vip', 'debate', 'swipe', 'duel', 'plane', 'neptune', 'sting', 'surf', 'golf', 'wedding', 'summon', 'sneeze', 'booger', 'fartcannon', 'rockstar', 'ballet', 'breakdance', 'insult', 'clones', 'giant']);
   if (plan.act === 'casino') plan.exit = 'run';
   if (!NOGRAB.has(plan.act)) grab();
   if (plan.act === 'sting') {
@@ -6000,6 +6106,11 @@ function startGoblin(coinPos, forceAct) {
       () => { [HO, CA, BO].forEach(g => e0[g.root.uuid] = g.root.position.clone()); });
     S2(0.01, () => {}, () => { [HO.root, CA.root, BO.root, spot, sl].forEach(o => scene.remove(o)); });
     cleanups.push(() => { extras.forEach(o => scene.remove(o)); if (NEP.pbox) scene.remove(NEP.pbox); if (NEP.carry && NEP.carry.parent) NEP.carry.parent.remove(NEP.carry); ['#cutCap', '#lowerThird', '#tvRec'].forEach(s => $(s).classList.remove('on')); $('#subs').classList.remove('on'); document.body.classList.remove('goblinsub'); });
+  } else
+ if (plan.act === 'maccabees') {
+    // back in the box: Judah does a victory hora next to the coin
+    S2(2.2, u => { G.root.rotation.y = faceYaw + u * Math.PI * 4; G.root.position.y = TOP + 0.3 * Math.abs(Math.sin(u * 20)); G.arms.forEach((A, i) => { A.rotation.x = -2.4; A.rotation.z = (i ? 1 : -1) * 0.9; }); G.legs[0].rotation.x = Math.sin(u * 26) * 0.7; G.legs[1].rotation.x = -Math.sin(u * 26) * 0.7; G.jaw.scale.y = 0.8; }, () => speak('Happy Hanukkah!', 1.0, 1.1));
+    S2(0.01, () => { neutral(); G.root.position.y = TOP; });
   } else
  if (plan.act === 'neptune') {
     // stabs the coin with Neptune's trident… until it snaps in two
@@ -6829,8 +6940,8 @@ function grooveBeat(b, t) {
   if ((sec >= 4 && sec <= 7) || (sec >= 12 && sec <= 14)) { const ph = GROOVE.hook[sec % 4]; for (let k = 0; k < 4; k++) { const m = ph[beat * 4 + k]; if (m) leadNote(t + k * q, m, q * 1.6); } }
 }
 // ---------- extra music styles (jazz is the default; others follow what's happening) ----------
-const STYLE_BPM = { horror: 66, jazz: 124, metal: 176, boss: 150, gameshow: 134, tension: 112, sneaky: 126, dungeon: 104 };
-const STYLE_NAME = { horror: '👻 Horror', jazz: '🎵 Groove', metal: '🤘 Metal', boss: '⚔️ Battle', gameshow: '🎉 Party', tension: '😰 Tension', sneaky: '👺 Sneaky', dungeon: '🦇 Dungeon' };
+const STYLE_BPM = { horror: 66, jazz: 124, metal: 176, boss: 150, gameshow: 134, tension: 112, sneaky: 126, dungeon: 104, klezmer: 150 };
+const STYLE_NAME = { horror: '👻 Horror', jazz: '🎵 Groove', metal: '🤘 Metal', boss: '⚔️ Battle', gameshow: '🎉 Party', tension: '😰 Tension', sneaky: '👺 Sneaky', dungeon: '🦇 Dungeon', klezmer: '🕎 Klezmer' };
 let distCurve = null;
 function getDist() { if (distCurve) return distCurve; const n = 2048, c = new Float32Array(n); for (let i = 0; i < n; i++) { const x = i / n * 2 - 1; c[i] = Math.tanh(x * 9) * 0.9; } return (distCurve = c); }
 function mBus() { if (!jazz.gtr) { jazz.gtr = actx.createGain(); jazz.gtr.connect(jazz.out); jazz.syn = actx.createGain(); jazz.syn.connect(jazz.out); } }
@@ -6854,6 +6965,7 @@ function clap(t) { [0, 0.012, 0.025].forEach(d => hitNoise(t + d, 'bandpass', 15
 function taiko(t, v = 1) { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.setValueAtTime(95, t); o.frequency.exponentialRampToValueAtTime(55, t + 0.25); g.gain.setValueAtTime(0.55 * v, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.6); o.connect(g).connect(jazz.drum); o.start(t); o.stop(t + 0.65); hitNoise(t, 'lowpass', 400, 0.7, 0.2 * v, 0.25); }
 function block(t, m) { synNote(t, m, 0.08, 'sine', 0.12, 6000); }
 const STYLES = {
+  klezmer(b, t) { mBus(); MAP_MUSIC.hanukkah.fn(b, t); },
   // Quiz Dungeon: spooky harpsichord + organ + finger snaps; follows the quiz (quiet while Gobula talks, ticking clock, wilder in the final round)
   dungeon(b, t) {
     mBus(); const bar = Math.floor(b / 4), beat = b % 4, M = mini && mini.type === 'trivia' ? mini : null;
@@ -9628,7 +9740,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796200929';
+const BUILD = '1796201640';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
