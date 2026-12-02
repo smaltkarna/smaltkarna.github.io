@@ -3308,6 +3308,18 @@ push('xmas',
     const f = coinFlipDir(); return evAcross(s, [f ? 40 : -40, 14, -22], [f ? -40 : 40, 18, -10], 8, { bob: 2, bobA: 0.6, yaw: Math.PI }); },
   () => evBurst(30, ['#ffffff', '#e8f0ff'], [0, 6, -2], { geo: new THREE.SphereGeometry(0.22, 8, 6), sp: 6, dur: 4 }),
 );
+
+push('desert',
+  () => { const v = new THREE.Group(); const body = mkVehicle(6.5, '#efe6cc', 2.6, '#2a3a4a'); v.add(body); const st = new THREE.Mesh(new THREE.BoxGeometry(6.6, 0.25, 1.85), mstd('#7a4a2a')); st.position.y = 1.6; v.add(st);
+    const f = coinFlipDir(); return evAcross(v, [f ? 45 : -45, 0, -28], [f ? -45 : 45, 0, -28], 8, { each: (o, u, t) => { if (Math.abs(u - 0.5) < 0.01) tone('square', 330, 330, 0.25, 0.08); } }); },
+  () => { const d = new THREE.Group(); for (let i = 0; i < 40; i++) { const m = new THREE.Mesh(new THREE.SphereGeometry(0.25 + i * 0.012, 6, 5), new THREE.MeshStandardMaterial({ color: '#d8b080', transparent: true, opacity: 0.35, depthWrite: false })); m.userData.i = i; d.add(m); }
+    const f = coinFlipDir(); return evAcross(d, [f ? 26 : -26, 0, -6], [f ? -26 : 26, 0, -2], 9, { each: (o, u, t) => o.children.forEach(m => { const i = m.userData.i, a = t * 9 + i * 0.7; m.position.set(Math.cos(a) * (0.2 + i * 0.05), i * 0.15, Math.sin(a) * (0.2 + i * 0.05)); }) }); },
+  () => { const s = LR(); return evWalker({ add: G => { try { WR.dress(G, { top: { id: 'puffer', c: 3 }, bottom: { id: 'cargo', c: 1 }, shoes: { id: 'combat', c: 0 } }); } catch (e) {} const t = new THREE.Mesh(new THREE.BoxGeometry(0.7, 0.06, 0.5), mstd('#c8ccd4', { metalness: 0.8, roughness: 0.25 })); t.position.set(0, 0.25, 0.3); G.arms[1].hand.add(t); for (let i = 0; i < 6; i++) { const c = new THREE.Mesh(new THREE.OctahedronGeometry(0.06), new THREE.MeshStandardMaterial({ color: '#5ac8ff', emissive: '#1a5a8a' })); c.position.set((i % 3 - 1) * 0.18, 0.31, 0.25 + Math.floor(i / 3) * 0.12); G.arms[1].hand.add(c); } } }, [s * 22, 0, 9], [-s * 22, 0, 7], 13, G => G.arms[1].rotation.x = -1.3); },
+);
+push('jazz',
+  () => { const s = LR(); return evWalker({ hat: 'none', add: G => { try { WR.dress(G, { top: { id: 'tux', c: 1 }, bottom: { id: 'suit', c: 0 }, shoes: { id: 'loafers', c: 0 }, acc: { id: 'bowtie', c: 1 } }); } catch (e) {} const tr = new THREE.Group(); tr.position.set(0, 0.3, 0.1); G.arms[1].hand.add(tr); tr.add(new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.03, 18), mstd('#c8a040', { metalness: 0.8, roughness: 0.25 }))); [-0.15, 0.15].forEach(x => { const gl = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.16, 12, 1, true), new THREE.MeshStandardMaterial({ color: '#e8f4ff', transparent: true, opacity: 0.6, side: THREE.DoubleSide })); gl.rotation.x = Math.PI; gl.position.set(x, 0.18, 0); tr.add(gl); }); } }, [s * 22, 0, 9], [-s * 22, 0, 7], 14, G => { G.arms[1].rotation.x = -2.9; }); },
+  () => evBurst(30, ['#c8202a', '#e8303a', '#2a8a3a'], [10, 8, -2], { geo: new THREE.SphereGeometry(0.12, 8, 6), sp: 5, dur: 5 }),
+);
 window.__look = { renderer, extMusic: () => [extKey, jazz.on, !!actx, state.map, jazz.style, extAud && extAud.src, extAud && extAud.paused, extAud && extAud.readyState, extAud && +extAud.currentTime.toFixed(1)], get WR() { return WR; }, get mini() { return mini; }, get RW() { return RW; }, proj: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return [+v.x.toFixed(2), +v.y.toFixed(2)]; }, landAt: (kind) => { const R0 = Math.random; Math.random = () => 0.95; try { let x, z; if (kind === 'person') { const p = state.players[1]; x = p.x + 0.1; z = p.z; } else { const r = state.rules.find(r => !state.players.some(p => Math.hypot(p.x - r.x, p.z - r.z) < p.r + r.r + 0.4)) || state.rules[0]; x = r.x; z = r.z; } coin.visible = true; coin.position.set(x, TOP + 0.03, z); coin.rotation.set(0, 0.4, 0); evaluate(x, z); renderUI(); } finally { Math.random = R0; } }, testObey: () => startObey(state.players[0], state.rules[2]), testMusic: () => { ensureAudio(); if (!jazz.out) jazzGraph(); mBus(); const errs = []; Object.entries(MAP_MUSIC).forEach(([k, tr]) => { try { for (let b = 0; b < 72; b++) tr.fn(b, actx.currentTime + 1 + b * 0.01); } catch (e) { errs.push(k + ': ' + e.message); } }); return errs.join(' | ') || 'all ok ' + Object.keys(MAP_MUSIC).length; }, testModels: () => { const K = ['pigeon', 'gull', 'dove', 'jay', 'vulture', 'stork']; K.forEach((k, i) => { const b = mkBirdPro(k, 1.6); b.position.set(-5 + i * 2, 2.5, 2); b.userData.wings.forEach(w => w.rotation.x = w.userData.s * 0.5); scene.add(b); }); const bt = mkBat(1.6); bt.position.set(7, 2.5, 2); scene.add(bt); const pg2 = mkPigeon(); pg2.position.set(-3, 1, 4.5); pg2.scale.setScalar(2); scene.add(pg2); const d = MAP_EVENTS.ucsc[0](); d.t = 0; d.tick(0.5, 1); return evGroup.children.length; }, MAP_EVENTS: () => MAP_EVENTS, evT: v => { if (EV) EV.t = v; }, EVS: () => [EV && EV.t, EV && EV.dur, evGroup.children.map(c => c.position.toArray().map(v => +v.toFixed(1)))], fireEvent: (k) => { evClear(); const l = MAP_EVENTS[state.map || 'party']; const e = l[k % l.length](); e.t = 0; EV = e; }, setMap, applySkin, LIDCTL, castVote, get goal() { return goal; }, get mapGroup() { return mapGroup; }, buildGoblin: o => buildGoblin(o), scene, get VOTE() { return VOTE; }, lidCmd: (pid, c) => lidArtCmd(String(pid), c), gob: a => { if (!goblin) startGoblin(coin.position.clone(), a); }, rescue: k => { if (goblin) return; coin.visible = true; coin.position.set(7.5, COIN_T / 2, 2); startRescue(coin.position.clone(), state.players[0], k); }, makeLid: () => makeLid() };
 LIDCTL.pos = LIDCTL.want = (CTRL || WATCH || state.started) ? 1 : 0; stepLid(0);
 if (!CTRL && state.map && state.map !== 'party') setTimeout(() => setMap(state.map), 0);
@@ -7721,13 +7733,14 @@ Object.assign(MAP_MUSIC, {
     const mel = [[76, 0, 74, 72, 69, 0, 72, 0], [74, 0, 71, 67, 65, 0, 0, 0], [72, 74, 76, 79, 76, 0, 74, 0], [73, 0, 70, 67, 64, 0, 0, 0], [76, 77, 79, 0, 81, 0, 79, 76], [77, 0, 74, 71, 67, 0, 0, 0], [76, 0, 74, 0, 71, 72, 74, 0], [72, 0, 0, 0, 0, 0, 0, 0]][bar % 8];
     for (let k = 0; k < 2; k++) { const m = mel[beat * 2 + k]; if (m) brass(t + (k ? sw : 0), m, SPB * (k ? 0.3 : 0.6), 0.04); }
   } },
-  desert: { bpm: 96, name: '🌵 Desert Twang', fn(b, t) {   // spaghetti-western: twangy guitar, whistle, castanet clicks, big slow drums
-    const bar = Math.floor(b / 4), beat = b % 4, prog = [[45, [57, 60, 64]], [45, [57, 60, 64]], [43, [55, 59, 62]], [41, [53, 57, 60]], [45, [57, 60, 64]], [40, [56, 59, 64]], [41, [53, 57, 60]], [40, [56, 59, 64]]], c = prog[bar % 8];
-    if (beat === 0 || beat === 2) { bass(t, c[0] - 12, SPB * 1.6, 0.16, 'triangle', 500); doum(t, beat ? 0.5 : 0.9); }
-    [0, 0.5].forEach(o => pluck(t + o * SPB, c[1][(beat * 2 + o * 2) % 3] + 12, SPB * 0.45, 0.06, 3600)); if (beat === 3) tek(t + SPB / 2, 0.6); if (beat % 2) tek(t, 0.8);
-    const mel = [[69, 0, 0, 72, 76, 0, 0, 0], [74, 0, 72, 0, 69, 0, 0, 0], [67, 0, 0, 71, 74, 0, 0, 0], [72, 0, 69, 0, 65, 0, 0, 0], [69, 0, 0, 72, 76, 0, 81, 0], [80, 0, 76, 0, 71, 0, 0, 0], [72, 0, 74, 0, 72, 0, 69, 0], [68, 0, 0, 0, 64, 0, 0, 0]][bar % 8];
-    for (let k = 0; k < 2; k++) { const m = mel[beat * 2 + k]; if (m) flute(t + k * SPB / 2, m + 12, SPB * 1.4, 0.05); }
-    if (bar % 8 === 7 && beat === 3) bell(t, 88, 0.04, 2.5);
+  desert: { bpm: 84, name: '🌵 Blue Sky Desert', fn(b, t) {   // dusty, tense desert noir: low drone, resonator-guitar stabs with long slides, sparse hand drums, eerie high harmonics (original tune)
+    const bar = Math.floor(b / 4), beat = b % 4, root = [40, 40, 38, 41][Math.floor(bar / 2) % 4];
+    if (beat === 0 && bar % 2 === 0) { pad(t, root - 12, SPB * 8.2, 0.05, 'sawtooth', 380, 0.8, jazz.bassBus); pad(t, root + 7 - 12, SPB * 8.2, 0.025, 'triangle', 600, 1.2); }
+    const stab = [[0, 0], [0, 0], [3, 7], [0, 0], [0, 10], [0, 0], [3, 5], [0, 0]][bar % 8];
+    if (beat === 0) { pluck(t, root + 12, SPB * 1.8, 0.09, 2600); pluck(t + 0.012, root + 19, SPB * 1.8, 0.05, 2600); }
+    if (beat === 2 && stab[0]) { const o = actx.createOscillator(), g2 = actx.createGain(), lp = actx.createBiquadFilter(); o.type = 'sawtooth'; o.frequency.setValueAtTime(mtof(root + 12 + stab[0]), t); o.frequency.exponentialRampToValueAtTime(mtof(root + 12 + stab[1]), t + SPB * 1.2); lp.type = 'lowpass'; lp.frequency.value = 1800; g2.gain.setValueAtTime(0.0001, t); g2.gain.exponentialRampToValueAtTime(0.06, t + 0.02); g2.gain.exponentialRampToValueAtTime(0.0001, t + SPB * 1.8); o.connect(lp).connect(g2).connect(jazz.syn); o.start(t); o.stop(t + SPB * 2); }
+    if (beat === 1 || beat === 3) doum(t, 0.45); if (beat === 3) tek(t + SPB / 2, 0.5); shaker(t + SPB / 2, 0.6);
+    if (bar % 4 === 3 && beat === 2) [0, 0.25, 0.5].forEach((o, k) => bell(t + o * SPB, 88 - k * 5, 0.03, 1.8));
   } },
   hanukkah: { bpm: 150, name: '🕎 Klezmer Party', fn(b, t) {   // oom-pah + a wailing clarinet in freygish (D Eb F# G A Bb C)
     const bar = Math.floor(b / 4), beat = b % 4, D = [38, [62, 66, 69]], G = [43, [62, 67, 70]], C = [36, [60, 64, 67]], prog = [D, D, G, D, C, C, D, D], c = prog[bar % 8];
@@ -10285,7 +10298,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796206841';
+const BUILD = '1796207019';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
