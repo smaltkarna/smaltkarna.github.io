@@ -8229,6 +8229,18 @@ const TRIVIA_FINAL = [
 const TQ_COLS = ['#c81e1e', '#1d4ed8', '#15803d', '#b07a00', '#7c3aed', '#d9480f'];
 const TQ_LINES = { ask: ['Mwahaha… answer quickly, my little snacks 🦇', 'Tick tock… the torches are burning 🔥', 'Think carefully… or don\'t 😈', 'My dungeon, my rules. Answer!', 'Even my pet rat knows this one 🐀'], safe: ['Hmph. Lucky guess.', 'Fine… you live. For now.', 'Impressive… for a snack.'], bad: ['Your candle grows cold… 🕯️', 'Wrong! Delicious. 😈', 'Ooh, that one hurt.'] };
 const tqPick = a => a[Math.floor(Math.random() * a.length)];
+// Count Gobula's roasts: aimed at specific players, using what's actually happening in the game
+const TQ_ROAST = {
+  ask: ['{n}, try not to embarrass yourself this time.', 'This one goes out to {n}… who clearly needs the practice.', '{n}, I\'ve seen smarter pizza crusts.', '{n} has had {d} drinks tonight. It shows.', 'Let\'s see if {n}\'s brain cell is awake.', '{n}, blink twice if you need help.', 'Everyone look at {n}. Now look away. Sad.', '{n}, your circle is ugly and so is your answer history.'],
+  low: ['{n} is down to one candle. How tragic. How delicious.', '{n}, one more wrong and you\'re MINE.', 'Careful, {n}… my dungeon has a room with your name on it.'],
+  wrong1: ['{n}. Really? REALLY?', 'Wrong, {n}! I\'m not even surprised.', '{n}, did you pick that with your eyes closed?', 'Oh {n}… bless your little heart.', '{n}, that was so wrong it was almost impressive.', 'Somebody take {n}\'s phone away.'],
+  wrongMany: ['{n}, and {m}… all wrong. A matching set of disappointments.', '{n} and friends: confidently wrong, as usual.'],
+  fast: ['{n} answered in a blink… and still got it wrong. Speed is not a strategy.'],
+  noAns: ['{n} didn\'t even answer. Asleep? Or scared of me? 🦇', 'Hello? {n}? Your phone works, I checked.'],
+  perfect: ['Everyone got it right. Who leaked the answers? Was it {n}? It was {n}.'],
+  loser: ['{n}, you\'ll make a lovely dungeon ornament.', 'Drink up, {n}. You earned it. Barely.', '{n}, I\'ve had smarter prisoners. They were rats.'],
+};
+const tqRoast = (k, p, extra) => tqPick(TQ_ROAST[k]).replace(/\{n\}/g, p.name).replace(/\{d\}/g, (state.drinks[p.id] || 0)).replace(/\{m\}/g, extra || '');
 let TQ = null; // host-side visuals
 function tqPortrait() {
   // render the quizmaster once into an image (own tiny renderer, transparent background)
@@ -8272,10 +8284,12 @@ function tqNext() {
   if (mini.k >= mini.qs.length) return tqEnd();
   const Q = mini.qs[mini.k];
   mini.sub = 'q'; mini.st = 0; mini.wait = Q.multi ? 18 : 12; mini.votes = {}; mini.n++; mini.left = mini.wait; mini.reading = true;
-  TQ.line = Q.multi ? 'One last chance to escape my dungeon… 🗝️' : mini.sd ? 'SUDDEN DEATH! Only one of you leaves…' : tqPick(TQ_LINES.ask);
+  let roast = '';
+  if (!Q.multi && !mini.sd && mini.k > 0 && Math.random() < 0.7) { const ps = tqPlayers(), low = ps.filter(p => mini.lives[p.id] === 1), tgt = low.length && Math.random() < 0.6 ? low[Math.floor(Math.random() * low.length)] : ps[Math.floor(Math.random() * ps.length)]; if (tgt) roast = tqRoast(low.includes(tgt) ? 'low' : 'ask', tgt); }
+  TQ.line = Q.multi ? 'One last chance to escape my dungeon… 🗝️' : mini.sd ? 'SUDDEN DEATH! Only one of you leaves…' : roast || tqPick(TQ_LINES.ask); mini.roast = roast;
   tone('square', 220, 330, 0.25, 0.08); tqDraw(); renderUI(); hostPublish();
   const k = mini.k, mref = mini, L = 'ABCDEF';
-  tqSay(`${mini.sd ? 'Sudden death.' : Q.multi ? 'Final round.' : 'Question ' + (mini.k + 1) + '.'} ${Q.q.replace(/\s*\(pick ALL that apply\)/i, '. Pick all that apply.')}`, () => { if (mini === mref && mini.k === k) mini.reading = false; });
+  tqSay(`${mini.roast ? mini.roast + ' ' : ''}${mini.sd ? 'Sudden death.' : Q.multi ? 'Final round.' : 'Question ' + (mini.k + 1) + '.'} ${Q.q.replace(/\s*\(pick ALL that apply\)/i, '. Pick all that apply.')}`, () => { if (mini === mref && mini.k === k) mini.reading = false; });
 }
 function tqAnswer(pid, a) {
   if (!mini || mini.type !== 'trivia' || mini.sub !== 'q') return;
@@ -8292,7 +8306,11 @@ function tqReveal() {
   const Q = mini.qs[mini.k]; mini.sub = 'reveal'; mini.st = 0; mini.n++;
   const lost = []; tqPlayers().forEach(p => { if (Q.multi && !hasPhone(p) && mini.votes[p.id] == null) return; if (!tqCorrect(Q, mini.votes[p.id])) { lost.push(p); if (!mini.sd) mini.lives[p.id] = Math.max(0, mini.lives[p.id] - 1); } });
   mini.lastLost = lost.map(p => p.id);
-  TQ.line = !lost.length ? tqPick(TQ_LINES.safe) : `${lost.map(p => p.name).join(', ')}… ${tqPick(TQ_LINES.bad)}`;
+  const noAns = lost.filter(p => mini.votes[p.id] == null), allPs = tqPlayers();
+  TQ.line = !lost.length ? (allPs.length > 1 && Math.random() < 0.5 ? tqRoast('perfect', allPs[Math.floor(Math.random() * allPs.length)]) : tqPick(TQ_LINES.safe))
+    : noAns.length && Math.random() < 0.6 ? tqRoast('noAns', noAns[0])
+    : lost.length === 1 ? tqRoast('wrong1', lost[0])
+    : tqRoast('wrongMany', lost[0], lost.slice(1).map(p => p.name).join(' and '));
   if (lost.length) { tone('sawtooth', 260, 110, 0.5, 0.1); } else dingSfx();
   tqDraw(); renderUI(); hostPublish();
   mini.reading = true; const k = mini.k, mref = mini;
@@ -8324,7 +8342,7 @@ function tqResults(losers) {
   const esc1 = ps.filter(p => mini.lives[p.id] === max && !losers.includes(p));
   mini.losers = losers.map(p => p.id); mini.escaped = esc1.map(p => p.id);
   losers.forEach(p => drink(p));
-  TQ.line = losers.length ? 'Mwahaha! You stay in my dungeon forever! 🦇' : 'Bah! You all escaped…';
+  TQ.line = losers.length ? (losers.length === 1 ? tqRoast('loser', losers[0]) + ' Mwahaha! 🦇' : 'Mwahaha! You stay in my dungeon forever! 🦇') : 'Bah! You all escaped…';
   showResult(`🦇 ${losers.map(p => p.name).join(' & ') || 'Nobody'} ${losers.length === 1 ? 'is' : 'are'} trapped — drink!`, esc1.length ? `🗝️ ${esc1.map(p => p.name).join(', ')} escaped the dungeon` : 'The quiz dungeon has spoken', '#ff4f6a');
   addLog(`🦇 Quiz Dungeon — ${losers.map(p => p.name).join(' & ') || 'nobody'} drank`);
   tqDraw(); renderUI(); hostPublish();
@@ -9740,7 +9758,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796201640';
+const BUILD = '1796202068';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
