@@ -7728,7 +7728,7 @@ function beginMiniPlay() {
     const G = buildGoblin({ skin: '#3f7a2a', eye: '#ff2020', hat: 'crown', size: 3.3 }); scene.add(G.root); mini.G = G;
     mini.mats = []; G.root.traverse(o => { if (o.isMesh && o.material.emissive) mini.mats.push(o.material); });
     G.root.position.set(0, TOP, -0.6); G.root.rotation.y = Math.atan2(camera.position.x, camera.position.z + 0.6);
-    mini.max = mini.hp = 70 * Math.max(2, ps.length); mini.left = 12; mini.nextAct = 1.6; mini.flying = []; mini.wrecked = [];
+    { const n = Math.max(2, ps.length); mini.max = mini.hp = Math.round(75 * n * (1 + 0.06 * (n - 2)) / 10) * 10; }   // more players = tougher boss per player, not just more HP mini.left = 12; mini.nextAct = 1.6; mini.flying = []; mini.wrecked = [];
     $('#bossBar').classList.add('on'); evilLaugh(7, 120); thudSfx(1); shake = 0.5;
     miniBanner('👊 HIT HIM! 👊', 'Mash <b>HIT</b> on your phone · <b>Space</b> on the computer — before he wrecks the place!');
   }
@@ -9628,7 +9628,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796200694';
+const BUILD = '1796200929';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
