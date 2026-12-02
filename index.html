@@ -114,6 +114,7 @@
   #goStats .nm{font-family:"Permanent Marker",cursive;font-size:18px}
   .go-btns{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
   .go-btns button{padding:13px 20px;font-weight:800;font-size:15px}
+  #goCont{background:linear-gradient(180deg,#ffd84a,#e0a000);color:#2a1a00}
   #goAgain{background:linear-gradient(180deg,#9be15d,#4f9a2a);color:#10230a}
   #goNew{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.3)}
   #ctrl{display:none}
@@ -718,7 +719,7 @@
     <h1>GAME OVER</h1>
     <p class="go-sub">The goblin ate the coin… and then he exploded.</p>
     <div id="goStats"></div>
-    <div class="go-btns"><button id="goAgain">Play again — same crew</button><button id="goNew">New game</button></div>
+    <div class="go-btns"><button id="goCont">▶ Keep playing</button><button id="goAgain">Play again — same crew</button><button id="goNew">New game</button></div>
   </div>
 </div>
 <div id="lobby"><button id="lbAddBtn" title="Add a player without a phone">➕</button><div id="lbAddPop">➕ Add a player without a phone<form id="lbAdd" autocomplete="off"><input id="lbName" maxlength="16" placeholder="Their name"><button type="submit">Add to game</button></form></div><div class="lb-card">
@@ -3471,7 +3472,7 @@ function stepToss(dt) {
   if (toss.rest > 0.25 || toss.t > 6) {
     const f = P.clone(); toss = null;
     coin.rotation.set(Math.round(coin.rotation.x / Math.PI) * Math.PI, coin.rotation.y, 0, 'YXZ');
-    if (state.playTime >= DOOM_AFTER && Math.random() < 0.1) startDoom(); else evaluate(f.x, f.z);
+    if (state.playTime - (state.contAt || 0) >= DOOM_AFTER && Math.random() < 0.1) startDoom(); else evaluate(f.x, f.z);
   }
 }
 function evaluate(x, z) {
@@ -7243,10 +7244,12 @@ function showGameOverCard() {
 }
 function resetAfterDoom(full) {
   $('#gameover').classList.remove('on', 'card'); clearGuts(); gameOver = false; shake = 0; musicStyle('jazz'); jazzDuck(false);
+  if (full === 'cont') { state.contAt = state.playTime; coin.visible = false; coin.scale.set(1, 1, 1); addLog('▶ The game goes on…'); advance(); save(); renderUI(); hostPublish(); return; }   // keep everything, another 30 min before the goblin can strike again
   if (full) state = { players: [], rules: [], turn: 0, log: [], playTime: 0, rounds: 0, drinks: {}, clockV2: true, lobby: [], started: false };
-  else Object.assign(state, { rules: [], turn: 0, log: [], playTime: 0, rounds: 0, drinks: {}, clockV2: true, lastRule: null });
+  else Object.assign(state, { contAt: 0, rules: [], turn: 0, log: [], playTime: 0, rounds: 0, drinks: {}, clockV2: true, lastRule: null });
   coin.visible = false; coin.scale.set(1, 1, 1); state.yugoWelcomed = false; state.seeded = false; if (!full) seedRules(); drawTop(); save(); renderUI();
 }
+$('#goCont').onclick = () => resetAfterDoom('cont');
 $('#goAgain').onclick = () => resetAfterDoom(false);
 $('#goNew').onclick = () => resetAfterDoom(true);
 
@@ -8803,7 +8806,8 @@ function loop() {
   if (CTRL) return;
   const raw = clock.getDelta(), dt = Math.min(raw, 0.05); adaptRes(raw);
   syncExtMusic(); stepToss(dt); stepAim(dt); stepGoblin(dt); stepBurgers(dt); stepGuts(dt); stepParts(dt); stepHolo(dt); stepMini(dt); if (BOLSET) BOLSET.tick(dt); stepLid(dt); stepMap(dt); stepEvents(dt); hostLive(dt);
-  if (!gameOver && state.players.length >= 2) { state.playTime += dt; saveClock += dt; if (saveClock > 5) { saveClock = 0; save(); } } updateCamera(); stepTrip(dt); placeBubble();
+  if (!gameOver && !mini && state.players.length >= 2) { state.playTime += dt;   // mini-games don't count toward the end-of-game clock
+    saveClock += dt; if (saveClock > 5) { saveClock = 0; save(); } } updateCamera(); stepTrip(dt); placeBubble();
   for (let i = pulses.length - 1; i >= 0; i--) {
     const p = pulses[i]; p.t += dt; const u = clamp(p.t / 0.9, 0, 1);
     p.m.visible = p.t >= 0; const s = p.r * (1 + u * 0.35); p.m.scale.set(s, s, s); p.m.material.opacity = 0.9 * (1 - u);
@@ -9591,7 +9595,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796199803';
+const BUILD = '1796199911';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
