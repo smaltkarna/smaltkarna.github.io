@@ -5113,6 +5113,7 @@ function startGoblin(coinPos, forceAct) {
   if (plan.act === 'sting') { plan.entr = 'walk'; plan.exit = 'run'; }
   if (plan.act === 'smite') plan.entr = pickOther(['walk', 'lid', 'burrow'], lastGob.entr);
   lastGob = plan;
+  if (plan.act === 'chair') { musicStyle('hava'); SPB = 60 / 132; }
   let outfit = Math.random() < 0.8 ? bagPick('outfit', OUTFITS) : 'none';
   if (plan.act === 'sting' && ['reaper', 'hospital', 'clown', 'angel'].includes(outfit)) outfit = 'none';
   if (plan.act === 'smite') outfit = 'none';
@@ -5270,7 +5271,7 @@ function startGoblin(coinPos, forceAct) {
     const ROOF = Q(9.7, 7, 13.7), HEAD = Q(0, 2.32, -0.75), HIT = Q(0.12, 2.38, -0.66);
     let dir = new THREE.Vector3(), perp = new THREE.Vector3(), muzzle = new THREE.Vector3(), chest = new THREE.Vector3();
     const C = () => SET.CO, talkC = t => { C().mouth.scale.y = 1 + 3.2 * Math.abs(Math.sin(t * 13)); }, shutC = () => { C().mouth.scale.y = 1; };
-    const aimPose = () => { G.body.rotation.x = 0.28; G.head.rotation.x = 0.12; G.arms[0].rotation.set(-1.45, 0, 0.35); G.arms[1].rotation.set(-1.45, 0, -0.35); G.legs[0].rotation.x = -0.35; G.legs[1].rotation.x = 0.25; };
+    const aimPose = () => { G.body.rotation.x = 0.28; G.head.rotation.x = 0.12; G.arms[0].rotation.set(-2.4, 0, 0.35); G.arms[1].rotation.set(-2.4, 0, -0.35); G.legs[0].rotation.x = -0.35; G.legs[1].rotation.x = 0.25; };
     const mkRifle = () => {
       const r = new THREE.Group(), gm = new THREE.MeshStandardMaterial({ color: '#2b2b2e', metalness: 0.6, roughness: 0.4 }), wd = new THREE.MeshStandardMaterial({ color: '#5a3a1e', roughness: 0.7 });
       const bx = (w, h, d, m, x, y, z) => { const k = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); k.position.set(x, y, z); k.castShadow = true; r.add(k); };
@@ -5345,7 +5346,7 @@ function startGoblin(coinPos, forceAct) {
       () => { say('Coin', 'Next question.', CV.p, CV.r, 'coin'); setTimeout(() => noiseSfx('bandpass', 1300, 900, 1.8, 0.22, 0.8), 700); });
     // ❌ TOO SLOW — CLANG. the coin gets knocked flat behind the table
     S2if(() => !saved, 0.06, u => { sideCam(); bullet.position.lerpVectors(P2, HIT, u); });
-    S2if(() => !saved, 1.0, u => { sideCam(); const e = ease(Math.min(1, u * 1.6)); C().root.rotation.x = -1.45 * e; C().head.rotation.y = u * 34; SET.st.duck = Math.min(1, u * 4); },
+    S2if(() => !saved, 1.0, u => { sideCam(); const e = ease(Math.min(1, u * 1.6)); C().root.rotation.x = -2.4 * e; C().head.rotation.y = u * 34; SET.st.duck = Math.min(1, u * 4); },
       () => { scene.remove(bullet); bullet = null; tone('square', 2100, 1300, 0.14, 0.12); tone('triangle', 3200, 2600, 0.4, 0.08); noiseSfx('highpass', 7000, 3000, 0.18, 0.45, 2); shake = Math.max(shake, 0.35);
         spawnParts(HIT, 30, { colors: ['#fff6c2', '#ffd84a', '#ffffff'], size: 0.035, shape: 'box', speed: 4, up: 3, life: 0.7, gravity: 9 }); setTimeout(() => thudSfx(0.7), 450); noiseSfx('bandpass', 900, 500, 1.0, 0.22, 2);
         $('#cutCap').innerHTML = QTE_LAST.pressed ? '❌ Missed!' : '⏰ Too slow!'; $('#cutCap').classList.add('on'); });
@@ -5545,7 +5546,7 @@ function startGoblin(coinPos, forceAct) {
     let AV = null, tag = null, fog0 = null, A = new THREE.Vector3(), P = new THREE.Vector3(), E = new THREE.Vector3(), from = new THREE.Vector3(), stolen = false, OFF = new THREE.Vector3(), dragFrom = new THREE.Vector3(), SET = null, headset = null, cur = null, wcam = null, chatT = 0, chatRate = 1.2, views = 1204, hype = 0, coin0 = new THREE.Vector3(), coinR0 = new THREE.Euler(), curPos = new THREE.Vector2(), mainL = [];
     const camAt = (p, t) => { goblin.cam = goblin.cam || { pos: new THREE.Vector3(), tgt: new THREE.Vector3() }; goblin.cam.pos.copy(p); goblin.cam.tgt.copy(t); };
     const R = (x, y, z) => GAMERP.clone().add(new THREE.Vector3(x, y, z));
-    const say = t => { document.body.classList.add('goblinsub'); $('#subs').classList.add('on'); $('#subsText').innerHTML = `<b>GoblinGamer:</b> ${t}`; speak(t.replace(/<[^>]+>/g, ''), 1.45, 1.2); }, subsOff = () => { $('#subs').classList.remove('on'); document.body.classList.remove('goblinsub'); };
+    const say = t => { document.body.classList.add('goblinsub'); $('#subs').classList.add('on'); $('#subsText').innerHTML = `<b>GoblinGamer:</b> ${t}`; speak(t.replace(/<[^>]+>/g, ''), 2.4, 1.2); }, subsOff = () => { $('#subs').classList.remove('on'); document.body.classList.remove('goblinsub'); };
     const CALM = ['first', 'is he gonna get it', 'bro is so locked in', 'chat is this real', 'W stream', 'grab the coin!!', 'lmao', '!coin', 'COIN COIN COIN', 'he has no idea', 'bunny hop king', 'go go go', 'clip it if he gets it', 'hi from Italy 🇮🇹'];
     const HYPE = ['LETS GOOOOO', 'W', 'WWWWWWW', '🐐🐐🐐', 'HE GOT IT', 'NO WAY', 'HE STOLE IT 💀', 'BRO TOOK THE COIN', '🖱️💨', 'its gone lmaooo', 'HYPE HYPE HYPE', '🔥🔥🔥', 'CLIP IT', 'INSANE', 'GOBLIN DIFF', 'W GOBLIN', '🍕🍕🍕', 'HOLY'];
     const screenOf = v => { const p = v.clone().project(camera); return new THREE.Vector2((p.x + 1) / 2 * innerWidth, (1 - p.y) / 2 * innerHeight); };
@@ -5906,7 +5907,7 @@ function startGoblin(coinPos, forceAct) {
     S2(4.0, u => { G.root.position.copy(g0); const e = ease(Math.min(1, u * 2)); G.body.rotation.x = 0.8 - 0.7 * e; G.arms[1].rotation.set(-1.3 - 0.5 * e, 0, -0.35); G.arms[0].rotation.set(-0.4, 0, 0.3); G.head.rotation.set(-0.05 * e, 0.06 * Math.sin(u * 3), 0.08 * e); G.jaw.scale.y = 0.32 + 0.55 * e; crying = 0;
         G.root.updateMatrixWorld(true); const hp = wpos(G.head); fwd.set(Math.sin(G.root.rotation.y), 0, Math.cos(G.root.rotation.y));
         faceAt.copy(hp).addScaledVector(fwd, 0.5).add(new THREE.Vector3(0, -0.1, 0)); found.position.lerp(faceAt, 0.12 + 0.88 * e); found.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), fwd.clone().negate()); found.rotateY(0.2 * Math.sin(goblin.t * 1.5)); glint(found.position);
-        camAt(hp.clone().addScaledVector(fwd, 1.45 - 0.35 * ease(u)).add(new THREE.Vector3(0.12, -0.08, 0)), hp.clone().addScaledVector(fwd, 0.25).add(new THREE.Vector3(0, -0.06, 0))); },
+        camAt(hp.clone().addScaledVector(fwd, 2.4 - 0.35 * ease(u)).add(new THREE.Vector3(0.12, -0.08, 0)), hp.clone().addScaledVector(fwd, 0.25).add(new THREE.Vector3(0, -0.06, 0))); },
       () => { subsOff(); tone('sine', 523, 523, 1.6, 0.05); tone('sine', 659, 659, 1.6, 0.04, 0.4); tone('sine', 784, 784, 2.2, 0.035, 0.8); setTimeout(() => speak('…the coin?', 0.75, 0.6), 1500); });
     S2(0.8, u => fade(u));
     S2(0.01, () => {}, () => {
@@ -6100,9 +6101,9 @@ function startGoblin(coinPos, forceAct) {
     line('Host', "Hi. I'm Hank Grimsby, with Dateline G.B.C.", 0.75, 0.9, 2.8, u => { talkH(u * 2.8); hostShot(); });
     line('Host', 'Why don’t you have a seat… right over there.', 0.75, 0.85, 2.6, u => { talkH(u * 2.6); HO.arms[0].rotation.set(-1.2, 0, -0.9); stool.position.y = THREE.MathUtils.lerp(TOP + 4, TOP, Math.min(1, u * 2)); if (u > 0.5 && !NEP.st) { NEP.st = 1; thudSfx(0.6); } if (u < 0.5) hostShot(); else twoShot(); });
     // thief shuffles over and sits
-    let s0; S2(1.2, u => { const k = ease(Math.min(1, u * 1.4)); G.root.position.lerpVectors(s0, stoolP, k); G.root.rotation.y = yawTo(stoolP, HO.root.position); pose(u * 12, 0.6 * (1 - k)); if (u > 0.7) { G.root.position.y = TOP + 0.08 * ease((u - 0.7) / 0.3); G.body.rotation.x = -0.1 * ease((u - 0.7) / 0.3); G.legs.forEach(l => l.rotation.x = -1.45 * ease((u - 0.7) / 0.3)); } twoShot(); },
+    let s0; S2(1.2, u => { const k = ease(Math.min(1, u * 1.4)); G.root.position.lerpVectors(s0, stoolP, k); G.root.rotation.y = yawTo(stoolP, HO.root.position); pose(u * 12, 0.6 * (1 - k)); if (u > 0.7) { G.root.position.y = TOP + 0.08 * ease((u - 0.7) / 0.3); G.body.rotation.x = -0.1 * ease((u - 0.7) / 0.3); G.legs.forEach(l => l.rotation.x = -2.4 * ease((u - 0.7) / 0.3)); } twoShot(); },
       () => { s0 = G.root.position.clone(); HO.arms[0].rotation.set(0, 0, -0.25); sl.target.position.copy(stoolP); });
-    const seated = () => { G.body.position.y = 0.45; G.root.position.y = TOP + 0.08; G.body.rotation.x = -0.1; G.legs.forEach(l => l.rotation.x = -1.45); };
+    const seated = () => { G.body.position.y = 0.45; G.root.position.y = TOP + 0.08; G.body.rotation.x = -0.1; G.legs.forEach(l => l.rotation.x = -2.4); };
     const talkT = (u) => { G.jaw.scale.y = 0.32 + 0.5 * Math.abs(Math.sin(u * 45)); };
     line('Host', 'So what are you doing here?', 0.75, 0.9, 2.0, u => { seated(); talkH(u * 2); hostShot(); });
     line('Goblin', 'I was just… uh… dropping off a pizza.', 1.5, 1.15, 2.4, u => { seated(); talkT(u * 2.4); G.head.rotation.y = 0.3 * Math.sin(u * 5); thiefShot(); });
@@ -6115,9 +6116,9 @@ function startGoblin(coinPos, forceAct) {
     // 3) he bolts… and faceplants
     let b0, b1; S2(0.5, u => { G.root.position.lerpVectors(b0, b1, u); G.body.position.y = 0.45; G.root.position.y = TOP + 0.08 * (1 - Math.min(1, u * 3)); G.legs.forEach((l, i) => l.rotation.x = Math.sin(u * 30 + i * 3) * 0.9); G.root.rotation.y = yawTo(b0, b1); camTV(G.root.position.clone().add(new THREE.Vector3(oth * 2.5, 2.8, 4)), G.root.position.clone().add(new THREE.Vector3(0, 1, 0))); },
       () => { b0 = G.root.position.clone(); b1 = new THREE.Vector3(cl(b0.x + side * 1.4), TOP, cl(b0.z - 0.4)); $('#subs').classList.remove('on'); whooshSfx(0.8); stool.rotation.z = 1.4; stool.position.y = TOP + 0.24; thudSfx(0.5); });
-    S2(0.45, u => { G.root.rotation.x = 1.45 * ease(u); G.root.position.y = TOP + 0.2 * Math.sin(Math.PI * u); camTV(G.root.position.clone().add(new THREE.Vector3(oth * 2.5, 2.8, 4)), G.root.position.clone().add(new THREE.Vector3(0, 0.6, 0))); }, () => boingSfx());
-    S2(0.6, u => { G.root.rotation.x = 1.45; camTV(G.root.position.clone().add(new THREE.Vector3(oth * 2.5, 2.8, 4)), G.root.position.clone().add(new THREE.Vector3(0, 0.4, 0))); }, () => { thudSfx(1); shake = Math.max(shake, 0.3); });
-    S2(0.5, u => { G.root.rotation.x = 1.45 * (1 - ease(u)); }, () => {});
+    S2(0.45, u => { G.root.rotation.x = 2.4 * ease(u); G.root.position.y = TOP + 0.2 * Math.sin(Math.PI * u); camTV(G.root.position.clone().add(new THREE.Vector3(oth * 2.5, 2.8, 4)), G.root.position.clone().add(new THREE.Vector3(0, 0.6, 0))); }, () => boingSfx());
+    S2(0.6, u => { G.root.rotation.x = 2.4; camTV(G.root.position.clone().add(new THREE.Vector3(oth * 2.5, 2.8, 4)), G.root.position.clone().add(new THREE.Vector3(0, 0.4, 0))); }, () => { thudSfx(1); shake = Math.max(shake, 0.3); });
+    S2(0.5, u => { G.root.rotation.x = 2.4 * (1 - ease(u)); }, () => {});
     // host signs off to camera
     S2(0.01, () => {}, () => { goblin.cam = null; $('#subs').classList.remove('on'); $('#lowerThird').classList.remove('on'); $('#tvRec').classList.remove('on'); sl.intensity = 0; G.root.rotation.x = 0; neutral(); });
     // crew packs up and leaves
@@ -6128,44 +6129,48 @@ function startGoblin(coinPos, forceAct) {
   } else
  if (plan.act === 'chair') {
     // the chair lift: goblins bring a chair, sit the coin on it and hoist it up for the hora
-    const C = coinRest.clone(), ctr = new THREE.Vector3(clamp((stand.x + C.x) / 2, -HALF + 1.4, HALF - 1.4), TOP, clamp((stand.z + C.z) / 2, -HALF + 1.4, HALF - 1.4));
-    const wood = mstd('#a8743a', { roughness: 0.7 }), chair = new THREE.Group();
+    const C = coinRest.clone(), R = 1.15, ctr = new THREE.Vector3(clamp((stand.x + C.x) / 2, -HALF + 1.6, HALF - 1.6), TOP, clamp((stand.z + C.z) / 2, -HALF + 1.6, HALF - 1.6));
+    const wood = mstd('#a8743a', { roughness: 0.7 }), chair = new THREE.Group(), rig = new THREE.Group();
     addM(chair, new THREE.BoxGeometry(0.7, 0.08, 0.7), wood, 0, 0.5, 0); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([x, z]) => addM(chair, new THREE.BoxGeometry(0.07, 0.5, 0.07), wood, x * 0.3, 0.25, z * 0.3));
     addM(chair, new THREE.BoxGeometry(0.7, 0.7, 0.07), wood, 0, 0.88, -0.32); addM(chair, new THREE.BoxGeometry(0.72, 0.08, 0.09), mstd('#c8202a'), 0, 1.24, -0.32);
-    const helpers = [], corners = [[-0.62, -0.62], [0.62, -0.62], [-0.62, 0.62]];
-    let hora = 0, lift = 0, spinA = 0;
-    const place = () => { helpers.forEach((H, i) => { const [ox, oz] = corners[i], a = spinA, rx = ox * Math.cos(a) - oz * Math.sin(a), rz = ox * Math.sin(a) + oz * Math.cos(a); H.root.position.set(ctr.x + rx, TOP + Math.abs(Math.sin(hora * 9 + i)) * 0.18 * (lift > 0.5 ? 1 : 0), ctr.z + rz); H.root.rotation.y = Math.atan2(-rx, -rz); }); };
+    rig.add(chair); chair.scale.setScalar(1.6);
+    const slots = [0, 1, 2, 3].map(i => i * Math.PI / 2 + Math.PI / 4), helpers = [];
+    const setSlot = (H, i) => { const a = slots[i]; H.root.position.set(Math.sin(a) * R, 0, Math.cos(a) * R); H.root.rotation.set(0, a + Math.PI, 0); };
+    const lifters = () => [...helpers, G];
+    const armsUp = k => lifters().forEach(H => H.arms.forEach((A, j) => { A.rotation.x = -0.3 - 2.6 * k; A.rotation.z = (j ? 1 : -1) * 0.15; }));
+    const step = (t, amt) => lifters().forEach((H, i) => { const ph = t * 9 + i * Math.PI / 2; H.legs[0].rotation.x = Math.max(0, Math.sin(ph)) * 0.9 * amt; H.legs[1].rotation.x = Math.max(0, -Math.sin(ph)) * 0.9 * amt; H.root.position.y = Math.abs(Math.sin(ph)) * 0.12 * amt; });
     S2(0.01, () => {}, () => {
-      for (let i = 0; i < 3; i++) { const H = buildGoblin({ skin: SKINS[(i + 2) % SKINS.length], eye: '#ffe14d', hat: ['party', 'tophat', 'none'][i], outfit: 'none', size: 1.1 }); scene.add(H.root); helpers.push(H); }
-      scene.add(chair); chair.position.set(ctr.x - side * 9, TOP + 1.9, ctr.z); musicStyle('hava'); SPB = 60 / 135; goblin.camR = 9;
-      cleanups.push(() => { helpers.forEach(H => scene.remove(H.root)); scene.remove(chair); musicStyle('sneaky'); });
+      for (let i = 0; i < 3; i++) { const H = buildGoblin({ skin: SKINS[(i + 2) % SKINS.length], eye: '#ffe14d', hat: ['party', 'tophat', 'none'][i], outfit: 'none', size: 0.95 }); rig.add(H.root); setSlot(H, i); helpers.push(H); }
+      scene.add(rig); rig.position.set(ctr.x - side * 10, TOP, ctr.z); chair.position.y = 2.4; armsUp(1);
+      musicStyle('hava'); SPB = 60 / 132; goblin.camR = 9.5;
+      cleanups.push(() => { goblin && (goblin.cam = null); scene.attach(coin); if (G.root.parent === rig) scene.attach(G.root); scene.remove(rig); disposeTree(rig, false); musicStyle('sneaky'); });
     });
-    // the crew marches in with the chair overhead
-    S2(2.2, u => { const off = (1 - ease(u)) * 9; chair.position.set(ctr.x - side * off, TOP + 1.9, ctr.z); chair.rotation.y = 0.1 * Math.sin(u * 20);
-      helpers.forEach((H, i) => { const [ox, oz] = corners[i]; H.root.position.set(ctr.x - side * off + ox, TOP, ctr.z + oz); H.root.rotation.y = side > 0 ? Math.PI / 2 : -Math.PI / 2; H.legs[0].rotation.x = Math.sin(u * 40 + i) * 0.6; H.legs[1].rotation.x = -Math.sin(u * 40 + i) * 0.6; H.arms.forEach(a => a.rotation.x = -2.9); }); },
-      () => speak('Chair time!', 1.1, 1.2));
-    S2(0.6, u => { chair.position.y = TOP + 1.9 * (1 - ease(u)); helpers.forEach(H => H.arms.forEach(a => a.rotation.x = -2.9 + 1.6 * ease(u))); }, () => thudSfx(0.6));
-    S2(0.01, () => {}, () => { chair.position.y = TOP; helpers.forEach(H => { H.legs.forEach(l => l.rotation.x = 0); H.arms.forEach(a => a.rotation.x = -0.4); }); place(); });
+    // the crew marches in with the chair held high
+    S2(2.4, u => { rig.position.set(ctr.x - side * 10 * (1 - ease(u)), TOP, ctr.z); rig.rotation.y = 0; step(u * 2.4, 1); chair.rotation.z = 0.06 * Math.sin(u * 30); }, () => speak('Chair time!', 1.1, 1.2));
+    S2(0.7, u => { chair.position.y = 2.4 * (1 - ease(u)); armsUp(1 - ease(u)); step(0, 0); }, () => {});
+    S2(0.01, () => {}, () => { thudSfx(0.6); chair.position.y = 0; chair.rotation.set(0, 0, 0); });
     // the coin takes its seat
     grab();
-    let s0; S2(0.9, u => { coin.position.lerpVectors(s0, ctr.clone().setY(TOP + 0.6), ease(u)); coin.position.y += Math.sin(Math.PI * u) * 0.8; coin.rotation.x = u * Math.PI * 2; G.arms[1].rotation.x = -1.6 * Math.sin(Math.PI * u); }, () => { goblin.hold = false; s0 = coin.position.clone(); });
-    S2(0.01, () => {}, () => { coin.rotation.set(0, 0, 0); clink(0.6, false); });
-    // G joins as the 4th lifter
-    let g0; S2(0.5, u => { G.root.position.lerpVectors(g0, new THREE.Vector3(ctr.x + 0.62, TOP, ctr.z + 0.62), ease(u)); G.root.rotation.y = Math.atan2(-0.62, -0.62); }, () => { g0 = G.root.position.clone(); });
+    let s0; const seat = () => ctr.clone().setY(TOP + 0.58 * 1.6);
+    S2(0.9, u => { coin.position.lerpVectors(s0, seat(), ease(u)); coin.position.y += Math.sin(Math.PI * u) * 0.8; coin.rotation.x = u * Math.PI * 2; G.arms[1].rotation.x = -1.6 * Math.sin(Math.PI * u); }, () => { goblin.hold = false; s0 = coin.position.clone(); });
+    S2(0.01, () => {}, () => { coin.position.copy(seat()); coin.rotation.set(0, 0, 0); chair.attach(coin); coin.position.set(0, 0.55 + COIN_R * 0.75, -0.05); coin.rotation.set(Math.PI / 2, 0, 0); coin.scale.setScalar(0.75); clink(0.6, false); });
+    // the main goblin takes the 4th corner
+    let g0, g1; S2(0.7, u => { G.root.position.lerpVectors(g0, g1, ease(u)); G.root.rotation.y = Math.atan2(g1.x - g0.x, g1.z - g0.z); pose(u * 6, 1); }, () => { g0 = G.root.position.clone(); const a = slots[3]; g1 = rig.position.clone().add(new THREE.Vector3(Math.sin(a) * R, 0, Math.cos(a) * R)); });
+    S2(0.01, () => {}, () => { neutral(); rig.attach(G.root); setSlot(G, 3); G.root.scale.copy(G.root.scale); });
     // UP!
-    S2(0.8, u => { lift = ease(u); chair.position.y = TOP + 1.9 * lift; coin.position.set(chair.position.x, chair.position.y + 0.58, chair.position.z); [...helpers, G].forEach(H => H.arms.forEach(a => a.rotation.x = -0.4 - 2.5 * lift)); }, () => { cheerSfx(); speak('Hava nagila!', 1.2, 1.2); });
-    S2(5.0, u => { hora += 0.016; spinA = u * Math.PI * 3; place(); const bob = Math.abs(Math.sin(u * 40)) * 0.25, tilt = 0.18 * Math.sin(u * 23);
-      chair.position.set(ctr.x, TOP + 1.9 + bob, ctr.z); chair.rotation.set(tilt, spinA, 0.15 * Math.sin(u * 17)); coin.position.set(chair.position.x, chair.position.y + 0.58, chair.position.z); coin.rotation.set(tilt, spinA, 0);
-      const a = spinA + Math.PI / 4, rx = 0.62 * Math.SQRT2 * Math.cos(a + Math.PI / 4 * 0), rz = 0.62 * Math.SQRT2 * Math.sin(a); G.root.position.set(ctr.x + 0.62 * Math.cos(spinA) - 0.62 * Math.sin(spinA), TOP + bob * 0.7, ctr.z + 0.62 * Math.sin(spinA) + 0.62 * Math.cos(spinA)); G.root.rotation.y = Math.atan2(ctr.x - G.root.position.x, ctr.z - G.root.position.z);
-      [...helpers, G].forEach((H, i) => { H.legs[0].rotation.x = Math.max(0, Math.sin(u * 40 + i)) * 0.9; H.legs[1].rotation.x = Math.max(0, -Math.sin(u * 40 + i)) * 0.9; H.jaw.scale.y = 0.8; });
-      if (Math.random() < 0.04) spawnParts(chair.position.clone().setY(chair.position.y + 0.8), 6, { colors: ['#2a5ab8', '#ffffff', '#f2c230', '#e63946'], size: 0.05, shape: 'box', speed: 2.5, up: 2, life: 1.2, gravity: 5 }); });
-    // down gently, coin back on the box
-    S2(0.8, u => { const k = 1 - ease(u); chair.position.y = TOP + 1.9 * k; chair.rotation.set(0, spinA, 0); coin.position.set(chair.position.x, chair.position.y + 0.58, chair.position.z); [...helpers, G].forEach(H => H.arms.forEach(a => a.rotation.x = -0.4 - 2.5 * k)); }, () => {});
-    S2(0.5, u => { coin.position.lerpVectors(ctr.clone().setY(TOP + 0.6), coinRest, ease(u)); coin.position.y += Math.sin(Math.PI * u) * 0.5; }, () => {});
+    const camAt = (p, t) => { goblin.cam = goblin.cam || { pos: new THREE.Vector3(), tgt: new THREE.Vector3() }; goblin.cam.pos.copy(p); goblin.cam.tgt.copy(t); };
+    const orbit = (a, r, h) => camAt(new THREE.Vector3(ctr.x + Math.sin(a) * r, TOP + h, ctr.z + Math.cos(a) * r), new THREE.Vector3(ctr.x, TOP + 1.25, ctr.z));
+    S2(0.9, u => { chair.position.y = 2.4 * ease(u); armsUp(ease(u)); orbit(0.3, 9.5 - 1.5 * u, 2.2 + 0.4 * u); }, () => { cheerSfx(); speak('Hava nagila!', 1.2, 1.2); });
+    S2(6.0, u => { const t = u * 6; rig.rotation.y = u * Math.PI * 2.2; step(t, 1); chair.position.y = 2.4 + Math.abs(Math.sin(t * 4.5)) * 0.22; chair.rotation.set(0.12 * Math.sin(t * 2.3), 0, 0.12 * Math.sin(t * 1.7));
+      lifters().forEach(H => { H.jaw.scale.y = 0.75; H.head.rotation.x = -0.35; }); orbit(0.3 - u * 2.4, 8 + Math.sin(u * 3) * 0.8, 2.6 + Math.sin(u * 2) * 0.5);
+      if (Math.random() < 0.05) { const p = new THREE.Vector3(); chair.getWorldPosition(p); spawnParts(p.setY(p.y + 1.2), 8, { colors: ['#2a5ab8', '#ffffff', '#f2c230', '#e63946'], size: 0.05, shape: 'box', speed: 2.5, up: 2.5, life: 1.3, gravity: 5 }); } });
+    // down gently; the coin goes back where it was
+    S2(0.9, u => { chair.position.y = 2.4 * (1 - ease(u)); chair.rotation.set(0, 0, 0); armsUp(1 - ease(u)); step(0, 0); lifters().forEach(H => { H.jaw.scale.y = 0.32; H.head.rotation.x = 0; }); }, () => { goblin.cam = null; });
+    let c0; S2(0.6, u => { coin.position.lerpVectors(c0, coinRest, ease(u)); coin.position.y += Math.sin(Math.PI * u) * 0.5; }, () => { scene.attach(coin); coin.scale.set(1, 1, 1); coin.rotation.set(0, 0, 0); c0 = coin.position.clone(); scene.attach(G.root); });
     S2(0.01, () => {}, () => { coin.position.copy(coinRest); coin.rotation.set(0, 0, 0); clink(0.5, false); });
-    // crew scatters with the chair
-    S2(1.4, u => { helpers.forEach((H, i) => { const d = new THREE.Vector3(Math.cos(i * 2.1), 0, Math.sin(i * 2.1)); H.root.position.addScaledVector(d, 0.16); H.root.rotation.y = Math.atan2(d.x, d.z); H.legs[0].rotation.x = Math.sin(u * 40 + i) * 0.7; H.legs[1].rotation.x = -Math.sin(u * 40 + i) * 0.7; }); chair.position.x += side * 0.15; chair.position.y = TOP + 1.2; },
-      () => speak('Mazel tov!', 1.1, 1.2));
+    // the crew carries the chair away
+    S2(0.5, u => { chair.position.y = 2.4 * ease(u); armsUp(ease(u)); }, () => speak('Mazel tov!', 1.1, 1.2));
+    let r0; S2(1.6, u => { rig.position.copy(r0).add(new THREE.Vector3(side * 11 * ease(u), 0, 0)); step(u * 1.6, 1); }, () => { r0 = rig.position.clone(); rig.rotation.y = 0; helpers.forEach((H, i) => setSlot(H, i)); });
     S2(0.01, () => { neutral(); });
   } else
  if (plan.act === 'gelt') {
@@ -7270,7 +7275,7 @@ const HAVA = (() => { const A = [[[64, 2], [64, 3], [68, 1], [65, 1], [64, 1]], 
   return { bars: [...A, ...A, ...B, ...B], ch: [40, 40, 45, 40, 40, 40, 45, 40, 50, 40, 50, 40, 50, 40, 50, 40] }; })();
 const STYLES = {
   hava(b, t) { mBus(); const bar = Math.floor(b / 4) % 16, beat = b % 4, e = SPB / 2, notes = HAVA.bars[bar], r = HAVA.ch[bar];
-    let pos = 0; notes.forEach(([m, l]) => { if (pos >= beat * 2 && pos < beat * 2 + 2) { flute(t + (pos - beat * 2) * e, m + 12, l * e * 0.92, 0.05); flute(t + (pos - beat * 2) * e, m, l * e * 0.92, 0.025); } pos += l; });
+    let pos = 0; notes.forEach(([m, l]) => { if (pos >= beat * 2 && pos < beat * 2 + 2) { flute(t + (pos - beat * 2) * e, m + 12, l * e * 0.92, 0.075); accord(t + (pos - beat * 2) * e, m, l * e * 0.85, 0.03); } pos += l; });
     if (beat % 2 === 0) bass(t, r - 12, SPB * 0.5, 0.16, 'triangle', 800); else (r === 40 ? [64, 68, 71] : r === 45 ? [60, 64, 69] : [62, 65, 69]).forEach(m => accord(t, m, SPB * 0.35, 0.02));
     kick(t); if (beat % 2) { snare(t, 0.3); tamb(t, 0.7); } hat(t + SPB / 2, 0.5); },
   klezmer(b, t) { mBus(); MAP_MUSIC.hanukkah.fn(b, t); },
@@ -8536,7 +8541,7 @@ const TRIVIA_FINAL = [
 
 const TQ_COLS = ['#c81e1e', '#1d4ed8', '#15803d', '#b07a00', '#7c3aed', '#d9480f'];
 const TQ_LINES = { ask: ['Mwahaha… answer quickly, my little snacks 🦇', 'Tick tock… the torches are burning 🔥', 'Think carefully… or don\'t 😈', 'My dungeon, my rules. Answer!', 'Even my pet rat knows this one 🐀'], safe: ['Hmph. Lucky guess.', 'Fine… you live. For now.', 'Impressive… for a snack.'], bad: ['Your candle grows cold… 🕯️', 'Wrong! Delicious. 😈', 'Ooh, that one hurt.'] };
-const tqPick = a => a[Math.floor(Math.random() * a.length)];
+const tqPick = a => (typeof tqFresh === 'function' ? tqFresh('p_' + a[0], a) : a[Math.floor(Math.random() * a.length)]);
 // Count Gobula's roasts: aimed at specific players, using what's actually happening in the game
 const TQ_ROAST = {
   ask: ['{n}, try not to embarrass yourself this time.', 'This one goes out to {n}… who clearly needs the practice.', '{n}, I\'ve seen smarter pizza crusts.', '{n} has had {d} drinks tonight. It shows.', 'Let\'s see if {n}\'s brain cell is awake.', '{n}, blink twice if you need help.', 'Everyone look at {n}. Now look away. Sad.', '{n}, your circle is ugly and so is your answer history.'],
@@ -8548,7 +8553,18 @@ const TQ_ROAST = {
   perfect: ['Everyone got it right. Who leaked the answers? Was it {n}? It was {n}.'],
   loser: ['{n}, you\'ll make a lovely dungeon ornament.', 'Drink up, {n}. You earned it. Barely.', '{n}, I\'ve had smarter prisoners. They were rats.'],
 };
-const tqRoast = (k, p, extra) => tqPick(TQ_ROAST[k]).replace(/\{n\}/g, p.name).replace(/\{d\}/g, (state.drinks[p.id] || 0)).replace(/\{m\}/g, extra || '');
+// never repeat a line until the whole list has been used
+const tqBag = {}; const tqFresh = (key, arr) => { let b = tqBag[key]; if (!b || !b.length) { b = tqBag[key] = arr.map((x, i) => i).sort(() => Math.random() - 0.5); const last = tqBag[key + '_last']; if (b.length > 1 && b[b.length - 1] === last) b.unshift(b.pop()); } const i = b.pop(); tqBag[key + '_last'] = i; return arr[i]; };
+Object.assign(TQ_ROAST, {
+  ask: [...TQ_ROAST.ask, '{n}, I can hear your brain buffering from here.', 'If {n} gets this right I\'ll eat my own cape.', '{n}\'s last answer is still haunting my dungeon.', 'Fun fact: {n} once lost a staring contest to a pizza.', '{n}, your phone is trying to answer for you. Let it.', 'Ah, {n}. My favourite disappointment.', 'I\'ve seen {n} try to push a pull door. Twice.', '{n}, this one\'s easy. So… good luck.', 'Whisper the answer to {n}. They need it.', '{n} looks nervous. Good. GOOD.', '{n}, you\'re the reason I added a kids\' menu to the dungeon.', 'Somebody hold {n}\'s hand. Not me. Gross.'],
+  wrong1: [...TQ_ROAST.wrong1, '{n}, that answer was so bad my bats left.', 'Incorrect, {n}! The dungeon thanks you for your donation.', '{n}, did you just guess? Be honest. You guessed.', 'Oh {n}… the confidence. The audacity. The WRONGNESS.', 'Even my pet rat got that one, {n}.', '{n}, I\'m framing that answer. For my wall of shame.', 'Wrong, {n}! Light one less candle for yourself.', '{n} chose… poorly.'],
+  wrongMany: [...TQ_ROAST.wrongMany, 'Wrong: {n}, {m}. A team effort in failure!', '{n} and {m} copied each other. Both wrong. Beautiful.', 'So many wrong answers! {n}, {m}… my dungeon is getting crowded.'],
+  noAns: [...TQ_ROAST.noAns, '{n} froze like a scared little goblin.', '{n} said nothing. Wise, actually. Still wrong.'],
+  perfect: [...TQ_ROAST.perfect, 'All correct?! Bah. Even {n}? Suspicious.', 'Everyone survived. I blame {n} for making it look easy.', 'Fine, you\'re all geniuses. Except {n}. {n} got lucky.'],
+  low: [...TQ_ROAST.low, '{n} has one candle left. I can smell the fear.', 'Last life, {n}. Don\'t blow it. Please blow it.'],
+  loser: [...TQ_ROAST.loser, '{n} stays in the dungeon! I\'ll find you a nice damp corner.', 'Welcome home, {n}. Your cell has a lovely view of a wall.'],
+});
+const tqRoast = (k, p, extra) => tqFresh('r_' + k, TQ_ROAST[k]).replace(/\{n\}/g, p.name).replace(/\{d\}/g, (state.drinks[p.id] || 0)).replace(/\{m\}/g, extra || '');
 let TQ = null; // host-side visuals
 function tqPortrait() {
   // render the quizmaster once into an image (own tiny renderer, transparent background)
@@ -10066,7 +10082,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796204586';
+const BUILD = '1796205415';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
