@@ -2580,75 +2580,92 @@ function glowSign(w, h, draw) { return neonTex(w, h, draw); }
 GROUND_MORE.hanukkah = () => canvasTex(1024, 1024, (g, w) => { // blue + white tile floor with little stars
   const n = 8, c = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { g.fillStyle = (i + j) % 2 ? '#e9eef8' : '#2a5ab8'; g.fillRect(i * c, j * c, c, c); if ((i + j) % 2) starOfDavid(g, i * c + c / 2, j * c + c / 2, c * 0.28, 'rgba(42,90,184,0.35)', 5); }
   const r = mulberry32(31); for (let i = 0; i < 4000; i++) { g.fillStyle = `rgba(${r() < .5 ? '0,0,0' : '255,255,255'},${r() * 0.06})`; g.fillRect(r() * w, r() * w, 3, 3); } }, 4);
+// shrink-to-fit text on sign canvases so nothing gets cut off
+function fitTxt(q, s, x, y, maxW, px, weight, fam, col) { let f = px; q.font = `${weight} ${f}px ${fam}`; while (q.measureText(s).width > maxW && f > 10) { f -= 2; q.font = `${weight} ${f}px ${fam}`; } q.fillStyle = col; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(s, x, y); }
+// a sign board: lines = [[text, sizeFrac, weight, family, color], ...]
+function boardMat(w, h, bg, border, lines) { return new THREE.MeshStandardMaterial({ roughness: 0.8, map: canvasTex(w, h, (q) => { q.fillStyle = bg; q.fillRect(0, 0, w, h); if (border) { q.strokeStyle = border; q.lineWidth = Math.max(6, w * 0.018); q.strokeRect(q.lineWidth, q.lineWidth, w - q.lineWidth * 2, h - q.lineWidth * 2); }
+  const tot = lines.reduce((a, l) => a + l[1], 0); let y = h * (1 - tot) / 2; lines.forEach(([t, f, wt, fam, col]) => { fitTxt(q, t, w / 2, y + h * f / 2, w * 0.86, Math.round(h * f * 0.78), wt, fam, col); y += h * f; }); }) }); }
+const SANS = 'Inter, sans-serif', SERIF = 'Georgia, serif';
 MAP_BUILD.hanukkah = g => {
-  const st = new THREE.Group(); g.add(st);   // static stuff, merged at the end
-  // ---- the giant menorah behind the box ----
-  const M = new THREE.Group(); M.position.set(0, 0, -17); M.scale.setScalar(0.62); g.add(M);
+  const st = new THREE.Group(); g.add(st);
+  const face = (x, z) => Math.atan2(-x, 17 - z);   // turn things toward the camera
   const gold = mstd(HK_GOLD, { metalness: 0.85, roughness: 0.3 });
+  // ---- the menorah: big, front-left, in view from the normal camera ----
+  const M = new THREE.Group(); M.position.set(10.1, 0, -1.4); M.rotation.y = face(10.1, -1.4); M.scale.setScalar(0.37); g.add(M);
   addM(M, new THREE.CylinderGeometry(2.4, 3, 0.8, 32), gold, 0, 0.4, 0); addM(M, new THREE.CylinderGeometry(0.45, 0.6, 7, 16), gold, 0, 4.2, 0);
-  const flames = [], candleCols = ['#ffffff', '#4a86ff'];
+  const flames = [];
   for (let k = -4; k <= 4; k++) {
     const x = k * 1.75, top = k === 0 ? 11.4 : 9.6;
     if (k) { const pts = [], R = Math.abs(x) / 2; for (let i = 0; i <= 16; i++) { const a = Math.PI * i / 16; pts.push(new THREE.Vector3(Math.sign(x) * (R - Math.cos(a) * R), 7.6 - Math.sin(a) * R * 1.1, 0)); } pts.push(new THREE.Vector3(x, top - 0.6, 0)); addM(M, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 32, 0.22, 8), gold, 0, 0, 0); }
     addM(M, new THREE.CylinderGeometry(0.45, 0.35, 0.4, 16), gold, x, top - 0.45, 0);
-    addM(M, new THREE.CylinderGeometry(0.26, 0.26, 1.6, 12), mstd(candleCols[(k + 4) % 2], { roughness: 0.5 }), x, top + 0.55, 0);
-    const f = addM(M, new THREE.ConeGeometry(0.22, 0.7, 10), new THREE.MeshBasicMaterial({ color: '#ffb020' }), x, top + 1.7, 0); addM(f, new THREE.SphereGeometry(0.16, 10, 8), new THREE.MeshBasicMaterial({ color: '#fff2a0' }), 0, -0.2, 0); f.userData.k = k; flames.push(f);
+    addM(M, new THREE.CylinderGeometry(0.26, 0.26, 1.6, 12), mstd(k % 2 ? '#4a86ff' : '#ffffff', { roughness: 0.5 }), x, top + 0.55, 0);
+    const f = addM(M, new THREE.ConeGeometry(0.3, 0.95, 10), new THREE.MeshBasicMaterial({ color: '#ffb020' }), x, top + 1.8, 0); addM(f, new THREE.SphereGeometry(0.22, 10, 8), new THREE.MeshBasicMaterial({ color: '#fff2a0' }), 0, -0.25, 0); flames.push(f);
   }
   addM(M, new THREE.CylinderGeometry(0.2, 0.2, 2.4, 8), gold, 0, 10.2, 0);
-  const halo = addM(M, new THREE.SphereGeometry(9, 24, 16), new THREE.MeshBasicMaterial({ color: '#ffb84a', transparent: true, opacity: 0.06, depthWrite: false }), 0, 10.5, 0);
-  const ml = new THREE.PointLight('#ffb060', 1.4, 40, 1.6); ml.position.set(0, 8, -14); g.add(ml);
-  // ---- big neon sign over the menorah ----
-  addM(g, new THREE.PlaneGeometry(22, 3.6), glowSign(1024, 168, (q, w, h) => { q.fillStyle = 'rgba(8,16,40,0.85)'; q.fillRect(0, 0, w, h); glow(q, HK_LT, 24); q.strokeStyle = HK_LT; q.lineWidth = 6; q.strokeRect(8, 8, w - 16, h - 16); q.fillStyle = '#ffffff'; q.font = '900 92px Inter, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('OY VEY, IT’S HANUKKAH!', w / 2, h / 2 + 4); }), 0, 10.5, -21);
-  // ---- giant spinning dreidels ----
+  const ml = new THREE.PointLight('#ffb060', 1.1, 22, 1.6); ml.position.set(10, 5, 0.5); g.add(ml);
+  // ---- latkes + the great applesauce vs sour cream debate (front-left) ----
+  const LX = -15, LZ = -9;
+  addM(st, new THREE.CylinderGeometry(1.7, 1.5, 0.15, 32), mstd('#f4f4f0', { roughness: 0.4 }), LX, 0.08, LZ);
+  const latke = mstd('#b8792e', { roughness: 0.95 }); for (let i = 0; i < 7; i++) { const l = addM(st, new THREE.CylinderGeometry(0.95, 1, 0.26, 12), latke, LX + Math.sin(i * 2.1) * 0.1, 0.26 + i * 0.24, LZ + Math.cos(i * 1.7) * 0.1); l.rotation.y = i; }
+  const jar = (x, z, col, label, lc) => { addM(st, new THREE.CylinderGeometry(0.8, 0.8, 2, 24), mstd(col, { roughness: 0.35 }), x, 1, z); addM(st, new THREE.CylinderGeometry(0.84, 0.84, 0.35, 24), mstd('#c8c8c8', { metalness: 0.7, roughness: 0.3 }), x, 2.15, z);
+    const lb = addM(st, new THREE.CylinderGeometry(0.81, 0.81, 0.9, 24, 1, true, -1.1, 2.2), boardMat(512, 160, '#fffdf4', null, [[label, 0.7, 900, SANS, lc]]), x, 1.05, z); lb.rotation.y = face(x, z) - Math.PI / 2 + Math.PI / 2; };
+  jar(LX - 1.6, LZ - 2.4, '#e8c07a', 'APPLESAUCE', '#b5651d'); jar(LX + 1.6, LZ - 2.4, '#f6f4ee', 'SOUR CREAM', '#2a5ab8');
+  const vs = addM(g, new THREE.PlaneGeometry(3.2, 1.2), boardMat(512, 192, '#ffffff', '#c8202a', [['THE GREAT DEBATE', 0.45, 900, SANS, '#111'], ['pick a side. choose wisely.', 0.28, 'italic 600', SERIF, '#c8202a']]), LX, 3.4, LZ - 2.6); vs.rotation.y = face(LX, LZ);
+  // ---- Mom is calling (front-left, a giant glowing phone) ----
+  const PX = -10.2, PZ = 5.8, phone = new THREE.Group(); phone.position.set(PX, 0, PZ); phone.rotation.y = face(PX, PZ); g.add(phone);
+  addM(phone, new THREE.BoxGeometry(1.7, 3.2, 0.22), mstd('#15151a', { roughness: 0.3, metalness: 0.4 }), 0, 1.75, 0).rotation.x = -0.25;
+  const scr = addM(phone, new THREE.PlaneGeometry(1.5, 2.95), neonTex(256, 512, (q, w, h) => { const gr = q.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#2a3a6a'); gr.addColorStop(1, '#0f1530'); q.fillStyle = gr; q.fillRect(0, 0, w, h);
+    fitTxt(q, 'incoming call', w / 2, 70, w * 0.8, 24, 600, SANS, '#9ab'); fitTxt(q, 'MOM ❤️', w / 2, 140, w * 0.85, 56, 900, SANS, '#fff'); fitTxt(q, '37 missed calls', w / 2, 200, w * 0.85, 26, 700, SANS, '#ff8a8a');
+    q.fillStyle = '#ffffff22'; rrect(q, 20, 250, w - 40, 110, 16); q.fill(); fitTxt(q, '"are you eating?"', w / 2, 285, w * 0.8, 24, 'italic 600', SERIF, '#fff'); fitTxt(q, '"call me back"', w / 2, 325, w * 0.8, 24, 'italic 600', SERIF, '#fff');
+    [['#e33', 80], ['#3c6', 176]].forEach(([c, x]) => { q.fillStyle = c; q.beginPath(); q.arc(x, 440, 36, 0, 7); q.fill(); }); fitTxt(q, '📞', 176, 442, 60, 34, 400, SANS, '#fff'); fitTxt(q, '✖', 80, 442, 60, 30, 900, SANS, '#fff'); }), 0, 1.78, 0.115); scr.rotation.x = -0.25;
+  // ---- Bubbe's matzo ball soup (front-right) ----
+  const SX = -10.9, SZ = 1;
+  const pot = mstd('#9aa0aa', { metalness: 0.8, roughness: 0.3 }); addM(st, new THREE.CylinderGeometry(1.7, 1.5, 2.2, 28), pot, SX, 1.1, SZ); addM(st, new THREE.TorusGeometry(1.72, 0.08, 6, 28), pot, SX, 2.2, SZ).rotation.x = Math.PI / 2;
+  addM(st, new THREE.CylinderGeometry(1.6, 1.6, 0.05, 28), mstd('#e8c44a', { roughness: 0.2 }), SX, 2.05, SZ);
+  [[0, 0], [0.7, 0.4], [-0.6, 0.5], [0.2, -0.8], [-0.7, -0.5]].forEach(([dx, dz], i) => addM(st, new THREE.SphereGeometry(i ? 0.5 : 0.7, 14, 10), mstd('#efe2c0', { roughness: 0.9 }), SX + dx, 2.15, SZ + dz));
+  const steam = []; for (let k = 0; k < 5; k++) { const pf = addM(g, new THREE.SphereGeometry(0.5, 10, 8), new THREE.MeshStandardMaterial({ color: '#ffffff', transparent: true, opacity: 0.2, depthWrite: false }), SX, 2.3, SZ); pf.userData.k = k; steam.push(pf); }
+  const sp = addM(g, new THREE.PlaneGeometry(3.0, 1.15), boardMat(512, 196, '#fff8e8', '#2a5ab8', [['BUBBE’S MATZO BALLS', 0.42, 900, SANS, '#2a5ab8'], ['floaters only. sinkers go to Aunt Ruth.', 0.28, 'italic 600', SERIF, '#1b2a50']]), SX + Math.sin(face(SX, SZ)) * 1.75, 1.15, SZ + Math.cos(face(SX, SZ)) * 1.75); sp.rotation.y = face(SX, SZ);
+  // ---- "my son, the doctor" diploma on an easel (front-right) ----
+  const DX = 13, DZ = -12, dip = new THREE.Group(); dip.position.set(DX, 0, DZ); dip.rotation.y = face(DX, DZ); g.add(dip);
+  [-0.8, 0.8].forEach(x => { const l = addM(dip, new THREE.CylinderGeometry(0.07, 0.07, 3.6, 6), mstd('#6a4a2a'), x, 1.7, -0.25); l.rotation.x = -0.12; });
+  addM(dip, new THREE.BoxGeometry(2.9, 2.2, 0.12), mstd('#8a5a2a', { roughness: 0.5 }), 0, 2.6, 0);
+  addM(dip, new THREE.PlaneGeometry(2.6, 1.9), boardMat(512, 376, '#fbf6e6', '#c8a020', [['DIPLOMA', 0.16, 900, SERIF, '#7a5a10'], ['MY SON,', 0.17, 900, SANS, '#1b2a50'], ['THE DOCTOR', 0.2, 900, SANS, '#1b2a50'], ['(he’s a dentist. still counts.)', 0.12, 'italic 600', SERIF, '#7a3a2a']]), 0, 2.6, 0.07);
+  // ---- leftovers tower: TAKE SOME HOME (front-right) ----
+  const TX = 15, TZ = -9;
+  const lidCols = ['#e84a4a', '#4a8ae8', '#4ac86a', '#e8b84a', '#a84ae8'];
+  for (let i = 0; i < 5; i++) { const w = 1.4 - i * 0.12; addM(st, new THREE.BoxGeometry(w, 0.5, w * 0.75), new THREE.MeshStandardMaterial({ color: '#f4f0ea', transparent: true, opacity: 0.85, roughness: 0.3 }), TX + (i % 2) * 0.08, 0.27 + i * 0.6, TZ); addM(st, new THREE.BoxGeometry(w + 0.06, 0.1, w * 0.75 + 0.06), mstd(lidCols[i % 5], { roughness: 0.5 }), TX + (i % 2) * 0.08, 0.57 + i * 0.6, TZ); }
+  const tk = addM(g, new THREE.PlaneGeometry(2.6, 1.1), boardMat(512, 216, '#ffffff', '#e84a4a', [['TAKE SOME HOME', 0.4, 900, SANS, '#c8202a'], ['you’re not leaving empty-handed', 0.26, 'italic 600', SERIF, '#333']]), TX - 0.6, 3.6, TZ - 0.9); tk.rotation.y = face(TX, TZ);
+  // ---- giant spinning dreidels (back + sides) ----
   const LET = ['נ', 'ג', 'ה', 'ש'], dCols = ['#2a5ab8', '#f2c230', '#e9eef8', '#1aa0c8'];
   const dreidel = (s, col, ink) => { const d = new THREE.Group(); const faces = LET.map(L => new THREE.MeshStandardMaterial({ roughness: 0.5, map: canvasTex(256, 256, (q, w) => { q.fillStyle = col; q.fillRect(0, 0, w, w); q.strokeStyle = ink; q.lineWidth = 10; q.strokeRect(14, 14, w - 28, w - 28); q.fillStyle = ink; q.font = '900 170px "Times New Roman", serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(L, w / 2, w / 2 + 10); }) }));
     const plain = mstd(col, { roughness: 0.5 }); addM(d, new THREE.BoxGeometry(2, 2, 2), [faces[0], faces[2], plain, plain, faces[1], faces[3]], 0, 2.4, 0);
     const tip = addM(d, new THREE.ConeGeometry(1.41, 1.6, 4), plain, 0, 0.6, 0); tip.rotation.set(Math.PI, Math.PI / 4, 0); addM(d, new THREE.CylinderGeometry(0.18, 0.18, 1.4, 10), plain, 0, 4.1, 0); d.scale.setScalar(s); return d; };
-  const dreidels = [[-15, -8, 0.85], [15.5, -9, 1], [-9, -15, 0.75], [9.5, -15.5, 0.65]].map(([x, z, s], i) => { const d = dreidel(s, dCols[i], i === 2 ? '#2a5ab8' : '#ffffff'); d.position.set(x, 0, z); d.userData = { sp: 2 + i * 0.7, ph: i * 1.7 }; g.add(d); return d; });
-  // ---- latke tower + the great applesauce vs sour cream debate ----
-  const plate = mstd('#f4f4f0', { roughness: 0.4 }); addM(st, new THREE.CylinderGeometry(2.4, 2.1, 0.2, 32), plate, -18, 0.1, 1);
-  const latke = mstd('#b8792e', { roughness: 0.95 }); for (let i = 0; i < 9; i++) { const l = addM(st, new THREE.CylinderGeometry(1.3 + (i % 3) * 0.08, 1.35, 0.34, 14), latke, -18 + Math.sin(i * 2.1) * 0.15, 0.36 + i * 0.32, 1 + Math.cos(i * 1.7) * 0.15); l.rotation.y = i; l.rotation.z = Math.sin(i) * 0.05; }
-  const jar = (x, z, col, label, lc) => { addM(st, new THREE.CylinderGeometry(1.2, 1.2, 3, 24), mstd(col, { roughness: 0.35 }), x, 1.5, z); addM(st, new THREE.CylinderGeometry(1.25, 1.25, 0.5, 24), mstd('#c8c8c8', { metalness: 0.7, roughness: 0.3 }), x, 3.2, z);
-    const lb = addM(st, new THREE.CylinderGeometry(1.215, 1.215, 1.4, 24, 1, true, -0.9, 1.8), signTex(512, 200, '#fffdf4', (q, w, h) => { q.fillStyle = lc; q.font = '900 74px Inter, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(label, w / 2, h / 2); }), x, 1.6, z); lb.rotation.y = Math.atan2(-x, 17 - z) - Math.PI / 2 + Math.PI / 2; };
-  jar(-20.5, -3, '#e8c07a', 'APPLESAUCE', '#b5651d'); jar(-15, -4, '#f6f4ee', 'SOUR CREAM', '#2a5ab8');
-  const dbt = addM(g, new THREE.PlaneGeometry(6, 1.4), signTex(600, 140, '#ffffff', (q, w, h) => { q.fillStyle = '#c8202a'; q.fillRect(0, 0, w, 26); q.fillRect(0, h - 26, w, 26); q.fillStyle = '#111'; q.font = '900 50px Inter, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('THE GREAT DEBATE', w / 2, h / 2); }), -17.8, 5.4, -3.8); dbt.rotation.y = 0.6;
+  const dreidels = [[16, -11, 0.9], [-17, -12, 0.8], [-7, -16, 0.7], [7.5, -16, 0.75], [11.2, 4.4, 0.4]].map(([x, z, s], i) => { const d = dreidel(s, dCols[i % 4], i % 4 === 2 ? '#2a5ab8' : '#ffffff'); d.position.set(x, 0, z); d.userData = { sp: 2 + i * 0.7, ph: i * 1.7 }; g.add(d); return d; });
   // ---- gelt everywhere ----
   const geltTex = canvasTex(128, 128, (q, w) => { q.fillStyle = '#e8b820'; q.fillRect(0, 0, w, w); q.strokeStyle = '#a87a10'; q.lineWidth = 6; q.beginPath(); q.arc(64, 64, 54, 0, 7); q.stroke(); starOfDavid(q, 64, 64, 30, '#a87a10', 6); });
   const geltM = new THREE.MeshStandardMaterial({ map: geltTex, metalness: 0.9, roughness: 0.25 }), geltG = new THREE.CylinderGeometry(0.3, 0.3, 0.05, 20);
-  { const r = mulberry32(77); for (let i = 0; i < 45; i++) { const a = r() * Math.PI * 2, R = 9.5 + r() * 9; if (Math.cos(a) > 0.6) continue; const c = addM(st, geltG, geltM, Math.sin(a) * R, 0.03 + (i % 5) * 0.001, Math.cos(a) * R); c.rotation.set((r() - .5) * 0.2, r() * 6, (r() - .5) * 0.2); } }
-  // sack of gelt
-  const sack = addM(st, new THREE.SphereGeometry(1.8, 18, 14), mstd('#6a4a9a', { roughness: 1 }), 18, 1.2, -5); sack.scale.set(0.8, 0.85, 0.8); addM(st, new THREE.CylinderGeometry(0.4, 0.7, 0.7, 14), mstd('#6a4a9a', { roughness: 1 }), 18, 2.7, -5);
-  for (let i = 0; i < 10; i++) { const c = addM(st, geltG, geltM, 18 + Math.sin(i * 1.3) * (1.4 + i * 0.12), 0.05 + (i % 3) * 0.06, -5 + Math.cos(i * 1.3) * (1.5 + i * 0.1)); c.rotation.z = 0.3 * (i % 2 ? 1 : -1); }
-  // ---- funny signs ----
-  const sign = (x, z, w, h, txt1, txt2, bg, fg, y = 0) => { const p = new THREE.Group(); p.position.set(x, 0, z); p.rotation.y = Math.atan2(-x, 17 - z) * 0.85; g.add(p);
-    addM(p, new THREE.CylinderGeometry(0.12, 0.12, 3 + y, 8), mstd('#5a3a22'), 0, (3 + y) / 2, -0.06);
-    addM(p, new THREE.PlaneGeometry(w, h), signTex(512, Math.round(512 * h / w), bg, (q, W, H) => { q.strokeStyle = fg; q.lineWidth = 10; q.strokeRect(10, 10, W - 20, H - 20); q.fillStyle = fg; q.textAlign = 'center'; q.textBaseline = 'middle'; q.font = `900 ${Math.round(H * 0.3)}px Inter, sans-serif`; q.fillText(txt1, W / 2, txt2 ? H * 0.38 : H / 2); if (txt2) { q.font = `italic 700 ${Math.round(H * 0.16)}px Georgia, serif`; q.fillText(txt2, W / 2, H * 0.72); } }), 0, 3 + y + h / 2 - 0.3, 0); };
-  sign(-17, -11, 5, 2.4, 'EAT SOMETHING', '“you look thin” — Bubbe', '#fff8e8', '#2a5ab8');
-  sign(17.5, -13, 5, 2.4, '8 NIGHTS', '0 chill', '#2a5ab8', '#ffffff', 1);
-  sign(19, -3, 4.4, 2.2, 'CALL YOUR MOTHER', 'she worries', '#ffffff', '#c8202a');
-  sign(-20, -4, 4.6, 2.2, 'KOSHER-ISH', 'zone — don’t ask', '#f2c230', '#1b2a50', 1.4);
-  // ---- gefilte fish jar nobody touches ----
-  addM(st, new THREE.CylinderGeometry(1, 1, 2.4, 20), new THREE.MeshStandardMaterial({ color: '#d8e4c8', transparent: true, opacity: 0.55, roughness: 0.1 }), 17, 1.2, 3);
-  for (let i = 0; i < 3; i++) addM(st, new THREE.SphereGeometry(0.45, 12, 10), mstd('#e8dcc0', { roughness: 0.8 }), 17 + (i - 1) * 0.35, 0.5 + i * 0.6, 3).scale.set(1, 0.7, 1);
-  addM(st, new THREE.CylinderGeometry(1.05, 1.05, 0.35, 20), mstd('#c8a020', { metalness: 0.7, roughness: 0.3 }), 17, 2.55, 3);
-  const gf = addM(g, new THREE.PlaneGeometry(3.6, 0.9), signTex(512, 128, '#fffdf4', (q, w, h) => { q.fillStyle = '#4a6a2a'; q.font = '800 38px Inter, sans-serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('GEFILTE FISH', w / 2, 44); q.font = 'italic 600 26px Georgia, serif'; q.fillText('(since 1987, unopened)', w / 2, 92); }), 17, 3.4, 4.1); gf.rotation.y = -0.7;
-  // ---- bagel + lox tower ----
-  for (let i = 0; i < 6; i++) { const b = addM(st, new THREE.TorusGeometry(0.75, 0.38, 10, 18), mstd('#c8893e', { roughness: 0.8 }), 20 + Math.sin(i) * 0.1, 0.38 + i * 0.66, 8); b.rotation.x = Math.PI / 2; if (i === 5) addM(st, new THREE.CylinderGeometry(0.7, 0.7, 0.12, 16), mstd('#f08a6a', { roughness: 0.6 }), 20, 4.1, 8); }
-  // ---- blue + white string lights with stars ----
+  { const r = mulberry32(77); for (let i = 0; i < 40; i++) { const a = r() * Math.PI * 2, R = 9 + r() * 9; if (Math.cos(a) > 0.6) continue; const c = addM(st, geltG, geltM, Math.sin(a) * R, 0.03 + (i % 5) * 0.001, Math.cos(a) * R); c.rotation.set((r() - .5) * 0.2, r() * 6, (r() - .5) * 0.2); } }
+  // ---- back wall of signs (seen from bird's-eye / the lobby) ----
+  addM(g, new THREE.PlaneGeometry(20, 3.2), neonTex(1024, 164, (q, w, h) => { q.fillStyle = 'rgba(8,16,40,0.85)'; q.fillRect(0, 0, w, h); glow(q, HK_LT, 24); q.strokeStyle = HK_LT; q.lineWidth = 6; q.strokeRect(8, 8, w - 16, h - 16); fitTxt(q, 'OY VEY, IT’S HANUKKAH!', w / 2, h / 2 + 4, w * 0.9, 92, 900, SANS, '#ffffff'); }), 0, 9.5, -21);
+  const bsign = (x, z, lines, bg, bd) => { const p = new THREE.Group(); p.position.set(x, 0, z); p.rotation.y = face(x, z); g.add(p); addM(p, new THREE.CylinderGeometry(0.1, 0.1, 3.2, 8), mstd('#5a3a22'), 0, 1.6, -0.05); addM(p, new THREE.PlaneGeometry(4, 2), boardMat(512, 256, bg, bd, lines), 0, 3.9, 0); };
+  bsign(-6, -19, [['8 NIGHTS', 0.42, 900, SANS, '#ffffff'], ['0 chill', 0.3, 'italic 700', SERIF, '#bcd4ff']], '#2a5ab8', '#ffffff');
+  bsign(6.5, -19.5, [['JEWISH GEOGRAPHY', 0.34, 900, SANS, '#1b2a50'], ['you know the Goldbergs? small world!', 0.22, 'italic 600', SERIF, '#2a5ab8']], '#fff8e8', '#2a5ab8');
+  bsign(-15, -16, [['KOSHER-ISH ZONE', 0.38, 900, SANS, '#1b2a50'], ['don’t ask', 0.26, 'italic 600', SERIF, '#1b2a50']], '#f2c230', '#1b2a50');
+  bsign(15.5, -16, [['RETAIL PRICE?', 0.38, 900, SANS, '#c8202a'], ['never. I know a guy.', 0.26, 'italic 600', SERIF, '#333']], '#ffffff', '#c8202a');
+  // ---- blue + white string lights + glowing stars ----
   const bulbW = new THREE.MeshBasicMaterial({ color: '#ffffff' }), bulbB = new THREE.MeshBasicMaterial({ color: '#5a9aff' }), wire = mstd('#202030'), bulbG = new THREE.SphereGeometry(0.16, 8, 6);
-  for (let s = 0; s < 5; s++) { const z0 = -22 + s * 5.5, pts = []; for (let i = 0; i <= 24; i++) { const u = i / 24; pts.push(new THREE.Vector3(-26 + u * 52, 18 - Math.sin(u * Math.PI) * 3.5, z0)); }
+  for (let s = 0; s < 4; s++) { const z0 = -22 + s * 5.5, pts = []; for (let i = 0; i <= 24; i++) { const u = i / 24; pts.push(new THREE.Vector3(-26 + u * 52, 15 - Math.sin(u * Math.PI) * 3, z0)); }
     addM(st, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 48, 0.04, 4), wire, 0, 0, 0); pts.forEach((p, i) => { if (i % 2) addM(st, bulbG, i % 4 === 1 ? bulbW : bulbB, p.x, p.y - 0.25, p.z); }); }
-  // floating glowing stars of david in the sky
   const starsM = neonTex(256, 256, (q, w) => { glow(q, HK_LT, 20); starOfDavid(q, w / 2, w / 2, 90, '#cfe0ff', 16); });
-  const skyStars = []; [[-18, 22, -26, 5], [20, 24, -24, 4], [-30, 14, -14, 3.5], [30, 16, -10, 3.5], [0, 27, -30, 6]].forEach(([x, y, z, s], i) => { const m = addM(g, new THREE.PlaneGeometry(s, s), starsM, x, y, z); m.userData.p = i; skyStars.push(m); });
-  // armchairs + rug around (bubbe's living room vibes)
-  [[-16, -14, 0.6], [16, -17, -0.7]].forEach(([x, z, ry]) => { const ch = new THREE.Group(); ch.position.set(x, 0, z); ch.rotation.y = ry; st.add(ch); const fab = mstd('#7a3a5a', { roughness: 1 }); addM(ch, new THREE.BoxGeometry(3.4, 1.4, 3), fab, 0, 1.1, 0); addM(ch, new THREE.BoxGeometry(3.4, 3.4, 0.8), fab, 0, 2.6, -1.2); [-1, 1].forEach(sd => addM(ch, new THREE.BoxGeometry(0.6, 2.2, 3), fab, sd * 1.7, 1.6, 0)); addM(ch, new THREE.BoxGeometry(3, 0.2, 2.6), mstd('#f4ecdc', { roughness: 1 }), 0, 1.85, 0.1); });
+  const skyStars = []; [[-18, 18, -26, 4], [20, 19, -24, 3.5], [0, 21, -30, 5]].forEach(([x, y, z, s], i) => { const m = addM(g, new THREE.PlaneGeometry(s, s), starsM, x, y, z); m.userData.p = i; skyStars.push(m); });
   mergeStatic(st);
   mapTick = (t) => {
     flames.forEach((f, i) => { const s = 1 + Math.sin(t * 13 + i * 2.3) * 0.12 + Math.sin(t * 7.1 + i) * 0.08; f.scale.set(1 / s, s, 1 / s); f.rotation.z = Math.sin(t * 5 + i) * 0.08; });
-    ml.intensity = 1.3 + Math.sin(t * 11) * 0.08 + Math.sin(t * 6.3) * 0.06; halo.material.opacity = 0.05 + Math.sin(t * 9) * 0.008;
-    dreidels.forEach((d, i) => { const u = d.userData; d.rotation.y = t * u.sp + u.ph; d.rotation.z = Math.sin(t * 1.3 + u.ph) * 0.08; d.rotation.x = Math.cos(t * 1.1 + u.ph) * 0.08; });
-    skyStars.forEach(m => { m.material.emissiveIntensity = 0.8 + 0.2 * Math.sin(t * 1.2 + m.userData.p); m.rotation.z = Math.sin(t * 0.3 + m.userData.p) * 0.2; });
+    ml.intensity = 1.05 + Math.sin(t * 11) * 0.08 + Math.sin(t * 6.3) * 0.06;
+    dreidels.forEach(d => { const u = d.userData; d.rotation.y = t * u.sp + u.ph; d.rotation.z = Math.sin(t * 1.3 + u.ph) * 0.08; d.rotation.x = Math.cos(t * 1.1 + u.ph) * 0.08; });
+    steam.forEach(pf => { const u = (t * 0.25 + pf.userData.k / 5) % 1; pf.position.set(SX + Math.sin(u * 5 + pf.userData.k) * 0.4, 2.3 + u * 3, SZ); pf.scale.setScalar(0.5 + u * 1.6); pf.material.opacity = 0.22 * (1 - u); });
+    phone.rotation.z = Math.sin(t * 40) * 0.03 * (Math.floor(t * 0.7) % 2);   // buzzing
+    skyStars.forEach(m => { m.material.emissiveIntensity = 0.8 + 0.2 * Math.sin(t * 1.2 + m.userData.p); });
   };
   return { bg: '#0d1838', fog: [40, 120], hemi: ['#b8ccff', '#1a2448', 0.7], sun: ['#dfe8ff', 0.75], pendant: 0.6, ground: 'hanukkah', groundRough: 0.35 };
 };
@@ -9574,7 +9591,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796199295';
+const BUILD = '1796199803';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
