@@ -10115,16 +10115,6 @@ function ctrlTimerSync() {
   el.innerHTML = `⏱ ${esc(cd[1])} <b>${cd[0]}s</b>`; el.classList.add('on'); el.classList.toggle('low', cd[0] <= 3);
 }
 function renderCtrl() { renderCtrl0(); fitCtrl(); lidpSync(); ctrlTimerSync(); }
-// it's your turn: buzz (Android), ping sound + screen flash (works on iPhone too, which can't vibrate from a web page)
-let cAud = null, cRemT = 0;
-addEventListener('pointerdown', () => { if (!CTRL) return; try { if (!cAud) cAud = new (window.AudioContext || window.webkitAudioContext)(); if (cAud.state === 'suspended') cAud.resume(); } catch (e) {} }, true);
-function cTurnAlert(first) {
-  try { navigator.vibrate && navigator.vibrate(first ? [200, 80, 200, 80, 300] : [150, 80, 150]); } catch (e) {}
-  try { if (cAud && cAud.state === 'running') { const t = cAud.currentTime; [[880, 0], [1320, 0.12], [1760, 0.24]].forEach(([f, d]) => { const o = cAud.createOscillator(), g = cAud.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t + d); g.gain.exponentialRampToValueAtTime(0.25, t + d + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t + d + 0.25); o.connect(g).connect(cAud.destination); o.start(t + d); o.stop(t + d + 0.3); }); } } catch (e) {}
-  let f = document.getElementById('cFlash'); if (!f) { f = document.createElement('div'); f.id = 'cFlash'; f.style.cssText = 'position:fixed;inset:0;z-index:9500;pointer-events:none;background:radial-gradient(circle,rgba(255,216,74,.0),rgba(255,216,74,.55));opacity:0'; document.body.appendChild(f); }
-  f.animate([{ opacity: 0 }, { opacity: 1 }, { opacity: 0 }, { opacity: 1 }, { opacity: 0 }], { duration: 1100 });
-}
-function cTurnRemind() { clearTimeout(cRemT); cRemT = setTimeout(() => { if (H && String(H.turn) === String(me.pid) && H.phase === 'aim' && !H.obey) { cTurnAlert(false); cTurnRemind(); } }, 20000); }
 function renderCtrl0() {
   if (!CTRL) return;
   if (cPlace && cPlace.lobbyId && H && !(H.lobby || []).some(p => String(p.id) === String(cPlace.lobbyId))) cPlace = null; // got drawn already
@@ -10221,8 +10211,7 @@ function renderCtrl0() {
   body.dataset.mk = '';
   $('#cLive').classList.toggle('on', !H.obey && String(H.turn) === String(mine.id) && !(H.phase === 'rule' && String(H.ruleFor) === String(mine.id)) && H.phase !== 'over');
   const myTurn = String(H.turn) === String(mine.id), turnP = players.find(p => String(p.id) === String(H.turn));
-  if (myTurn && !cWasMine) cTurnAlert(true);
-  if (myTurn) cTurnRemind(); else clearTimeout(cRemT);
+  if (myTurn && !cWasMine) { try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (e) {} }
   cWasMine = myTurn;
   let html = H.roundRule ? `<div class="c-card" style="border-color:#ffd84a;background:rgba(60,40,8,.9)"><p style="margin:0;color:#fff3c4">🎰 <b style="color:#ffd84a">This round, everyone:</b> ${esc(H.roundRule[0])} <span style="color:var(--muted)">(${H.roundRule[1]} turn${H.roundRule[1] === 1 ? '' : 's'} left)</span></p></div>` : '';
   const tEl = $('#cTurn');
@@ -10327,7 +10316,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796224068';
+const BUILD = '1796207244';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
