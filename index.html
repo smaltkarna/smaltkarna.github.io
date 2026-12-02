@@ -5107,7 +5107,7 @@ const OUTFITS = ['reaper', 'arrow', 'cone', 'prisoner', 'tinfoil', 'clown', 'bab
 const HEAD_OUTFITS = new Set(['reaper', 'arrow', 'cone', 'tinfoil', 'clown', 'angel', 'viking', 'chef', 'plunger', 'mummy', 'astronaut', 'pirate', 'wizard', 'cowboy', 'ninja', 'disco', 'knight', 'tourist']);
 function startGoblin(coinPos, forceAct) {
   musicStyle('sneaky');
-  const plan = { entr: pickOther(['walk', 'sky', 'lid', 'burrow'], lastGob.entr), act: forceAct || (state.map === 'hanukkah' && Math.random() < 0.45 ? ['maccabees', 'gelt', 'dreidel'][Math.floor(Math.random() * 3)] : null) || bagPick('act', ['eat', 'burp', 'juggle', 'bite', 'hat', 'polish', 'casino', 'surf', 'golf', 'wedding', 'summon', 'sneeze', 'booger', 'fartcannon', 'rockstar', 'ballet', 'breakdance', 'opera', 'thief', 'insult', 'clones', 'giant', 'plane', 'neptune', 'sting', 'smite', 'duel', 'swipe', 'debate', 'vip', 'xmas', 'acid', 'stream', 'cold', 'acid2', 'love', 'crash', 'floss', 'sick', 'maccabees', 'gelt', 'dreidel', 'ufo', 'scroll']), exit: pickOther(['jump', 'rocket', 'burrow', 'run'], lastGob.exit) };
+  const plan = { entr: pickOther(['walk', 'sky', 'lid', 'burrow'], lastGob.entr), act: forceAct || (state.map === 'hanukkah' && Math.random() < 0.45 ? ['maccabees', 'gelt', 'dreidel', 'chair'][Math.floor(Math.random() * 4)] : null) || bagPick('act', ['eat', 'burp', 'juggle', 'bite', 'hat', 'polish', 'casino', 'surf', 'golf', 'wedding', 'summon', 'sneeze', 'booger', 'fartcannon', 'rockstar', 'ballet', 'breakdance', 'opera', 'thief', 'insult', 'clones', 'giant', 'plane', 'neptune', 'sting', 'smite', 'duel', 'swipe', 'debate', 'vip', 'xmas', 'acid', 'stream', 'cold', 'acid2', 'love', 'crash', 'floss', 'sick', 'maccabees', 'gelt', 'dreidel', 'ufo', 'scroll', 'chair']), exit: pickOther(['jump', 'rocket', 'burrow', 'run'], lastGob.exit) };
   if (plan.entr === 'burrow' && plan.exit === 'burrow') plan.exit = 'rocket';
   if (plan.act === 'plane') plan.exit = 'run';
   if (plan.act === 'sting') { plan.entr = 'walk'; plan.exit = 'run'; }
@@ -6046,7 +6046,7 @@ function startGoblin(coinPos, forceAct) {
   const unhide = () => { coin.visible = true; coin.scale.set(1, 1, 1); };
 
   const cleanups = []; let stomps = -1;
-  const NOGRAB = new Set(['maccabees', 'gelt', 'dreidel', 'ufo', 'scroll', 'sick', 'floss', 'crash', 'love', 'acid2', 'cold', 'stream', 'acid', 'xmas', 'vip', 'debate', 'swipe', 'duel', 'plane', 'neptune', 'sting', 'surf', 'golf', 'wedding', 'summon', 'sneeze', 'booger', 'fartcannon', 'rockstar', 'ballet', 'breakdance', 'insult', 'clones', 'giant']);
+  const NOGRAB = new Set(['chair', 'maccabees', 'gelt', 'dreidel', 'ufo', 'scroll', 'sick', 'floss', 'crash', 'love', 'acid2', 'cold', 'stream', 'acid', 'xmas', 'vip', 'debate', 'swipe', 'duel', 'plane', 'neptune', 'sting', 'surf', 'golf', 'wedding', 'summon', 'sneeze', 'booger', 'fartcannon', 'rockstar', 'ballet', 'breakdance', 'insult', 'clones', 'giant']);
   if (plan.act === 'casino') plan.exit = 'run';
   if (!NOGRAB.has(plan.act)) grab();
   if (plan.act === 'sting') {
@@ -6125,6 +6125,48 @@ function startGoblin(coinPos, forceAct) {
       () => { [HO, CA, BO].forEach(g => e0[g.root.uuid] = g.root.position.clone()); });
     S2(0.01, () => {}, () => { [HO.root, CA.root, BO.root, spot, sl].forEach(o => scene.remove(o)); });
     cleanups.push(() => { extras.forEach(o => scene.remove(o)); if (NEP.pbox) scene.remove(NEP.pbox); if (NEP.carry && NEP.carry.parent) NEP.carry.parent.remove(NEP.carry); ['#cutCap', '#lowerThird', '#tvRec'].forEach(s => $(s).classList.remove('on')); $('#subs').classList.remove('on'); document.body.classList.remove('goblinsub'); });
+  } else
+ if (plan.act === 'chair') {
+    // the chair lift: goblins bring a chair, sit the coin on it and hoist it up for the hora
+    const C = coinRest.clone(), ctr = new THREE.Vector3(clamp((stand.x + C.x) / 2, -HALF + 1.4, HALF - 1.4), TOP, clamp((stand.z + C.z) / 2, -HALF + 1.4, HALF - 1.4));
+    const wood = mstd('#a8743a', { roughness: 0.7 }), chair = new THREE.Group();
+    addM(chair, new THREE.BoxGeometry(0.7, 0.08, 0.7), wood, 0, 0.5, 0); [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([x, z]) => addM(chair, new THREE.BoxGeometry(0.07, 0.5, 0.07), wood, x * 0.3, 0.25, z * 0.3));
+    addM(chair, new THREE.BoxGeometry(0.7, 0.7, 0.07), wood, 0, 0.88, -0.32); addM(chair, new THREE.BoxGeometry(0.72, 0.08, 0.09), mstd('#c8202a'), 0, 1.24, -0.32);
+    const helpers = [], corners = [[-0.62, -0.62], [0.62, -0.62], [-0.62, 0.62]];
+    let hora = 0, lift = 0, spinA = 0;
+    const place = () => { helpers.forEach((H, i) => { const [ox, oz] = corners[i], a = spinA, rx = ox * Math.cos(a) - oz * Math.sin(a), rz = ox * Math.sin(a) + oz * Math.cos(a); H.root.position.set(ctr.x + rx, TOP + Math.abs(Math.sin(hora * 9 + i)) * 0.18 * (lift > 0.5 ? 1 : 0), ctr.z + rz); H.root.rotation.y = Math.atan2(-rx, -rz); }); };
+    S2(0.01, () => {}, () => {
+      for (let i = 0; i < 3; i++) { const H = buildGoblin({ skin: SKINS[(i + 2) % SKINS.length], eye: '#ffe14d', hat: ['party', 'tophat', 'none'][i], outfit: 'none', size: 1.1 }); scene.add(H.root); helpers.push(H); }
+      scene.add(chair); chair.position.set(ctr.x - side * 9, TOP + 1.9, ctr.z); musicStyle('hava'); SPB = 60 / 135; goblin.camR = 9;
+      cleanups.push(() => { helpers.forEach(H => scene.remove(H.root)); scene.remove(chair); musicStyle('sneaky'); });
+    });
+    // the crew marches in with the chair overhead
+    S2(2.2, u => { const off = (1 - ease(u)) * 9; chair.position.set(ctr.x - side * off, TOP + 1.9, ctr.z); chair.rotation.y = 0.1 * Math.sin(u * 20);
+      helpers.forEach((H, i) => { const [ox, oz] = corners[i]; H.root.position.set(ctr.x - side * off + ox, TOP, ctr.z + oz); H.root.rotation.y = side > 0 ? Math.PI / 2 : -Math.PI / 2; H.legs[0].rotation.x = Math.sin(u * 40 + i) * 0.6; H.legs[1].rotation.x = -Math.sin(u * 40 + i) * 0.6; H.arms.forEach(a => a.rotation.x = -2.9); }); },
+      () => speak('Chair time!', 1.1, 1.2));
+    S2(0.6, u => { chair.position.y = TOP + 1.9 * (1 - ease(u)); helpers.forEach(H => H.arms.forEach(a => a.rotation.x = -2.9 + 1.6 * ease(u))); }, () => thudSfx(0.6));
+    S2(0.01, () => {}, () => { chair.position.y = TOP; helpers.forEach(H => { H.legs.forEach(l => l.rotation.x = 0); H.arms.forEach(a => a.rotation.x = -0.4); }); place(); });
+    // the coin takes its seat
+    grab();
+    let s0; S2(0.9, u => { coin.position.lerpVectors(s0, ctr.clone().setY(TOP + 0.6), ease(u)); coin.position.y += Math.sin(Math.PI * u) * 0.8; coin.rotation.x = u * Math.PI * 2; G.arms[1].rotation.x = -1.6 * Math.sin(Math.PI * u); }, () => { goblin.hold = false; s0 = coin.position.clone(); });
+    S2(0.01, () => {}, () => { coin.rotation.set(0, 0, 0); clink(0.6, false); });
+    // G joins as the 4th lifter
+    let g0; S2(0.5, u => { G.root.position.lerpVectors(g0, new THREE.Vector3(ctr.x + 0.62, TOP, ctr.z + 0.62), ease(u)); G.root.rotation.y = Math.atan2(-0.62, -0.62); }, () => { g0 = G.root.position.clone(); });
+    // UP!
+    S2(0.8, u => { lift = ease(u); chair.position.y = TOP + 1.9 * lift; coin.position.set(chair.position.x, chair.position.y + 0.58, chair.position.z); [...helpers, G].forEach(H => H.arms.forEach(a => a.rotation.x = -0.4 - 2.5 * lift)); }, () => { cheerSfx(); speak('Hava nagila!', 1.2, 1.2); });
+    S2(5.0, u => { hora += 0.016; spinA = u * Math.PI * 3; place(); const bob = Math.abs(Math.sin(u * 40)) * 0.25, tilt = 0.18 * Math.sin(u * 23);
+      chair.position.set(ctr.x, TOP + 1.9 + bob, ctr.z); chair.rotation.set(tilt, spinA, 0.15 * Math.sin(u * 17)); coin.position.set(chair.position.x, chair.position.y + 0.58, chair.position.z); coin.rotation.set(tilt, spinA, 0);
+      const a = spinA + Math.PI / 4, rx = 0.62 * Math.SQRT2 * Math.cos(a + Math.PI / 4 * 0), rz = 0.62 * Math.SQRT2 * Math.sin(a); G.root.position.set(ctr.x + 0.62 * Math.cos(spinA) - 0.62 * Math.sin(spinA), TOP + bob * 0.7, ctr.z + 0.62 * Math.sin(spinA) + 0.62 * Math.cos(spinA)); G.root.rotation.y = Math.atan2(ctr.x - G.root.position.x, ctr.z - G.root.position.z);
+      [...helpers, G].forEach((H, i) => { H.legs[0].rotation.x = Math.max(0, Math.sin(u * 40 + i)) * 0.9; H.legs[1].rotation.x = Math.max(0, -Math.sin(u * 40 + i)) * 0.9; H.jaw.scale.y = 0.8; });
+      if (Math.random() < 0.04) spawnParts(chair.position.clone().setY(chair.position.y + 0.8), 6, { colors: ['#2a5ab8', '#ffffff', '#f2c230', '#e63946'], size: 0.05, shape: 'box', speed: 2.5, up: 2, life: 1.2, gravity: 5 }); });
+    // down gently, coin back on the box
+    S2(0.8, u => { const k = 1 - ease(u); chair.position.y = TOP + 1.9 * k; chair.rotation.set(0, spinA, 0); coin.position.set(chair.position.x, chair.position.y + 0.58, chair.position.z); [...helpers, G].forEach(H => H.arms.forEach(a => a.rotation.x = -0.4 - 2.5 * k)); }, () => {});
+    S2(0.5, u => { coin.position.lerpVectors(ctr.clone().setY(TOP + 0.6), coinRest, ease(u)); coin.position.y += Math.sin(Math.PI * u) * 0.5; }, () => {});
+    S2(0.01, () => {}, () => { coin.position.copy(coinRest); coin.rotation.set(0, 0, 0); clink(0.5, false); });
+    // crew scatters with the chair
+    S2(1.4, u => { helpers.forEach((H, i) => { const d = new THREE.Vector3(Math.cos(i * 2.1), 0, Math.sin(i * 2.1)); H.root.position.addScaledVector(d, 0.16); H.root.rotation.y = Math.atan2(d.x, d.z); H.legs[0].rotation.x = Math.sin(u * 40 + i) * 0.7; H.legs[1].rotation.x = -Math.sin(u * 40 + i) * 0.7; }); chair.position.x += side * 0.15; chair.position.y = TOP + 1.2; },
+      () => speak('Mazel tov!', 1.1, 1.2));
+    S2(0.01, () => { neutral(); });
   } else
  if (plan.act === 'gelt') {
     // grabs "the coin"… it's Hanukkah gelt. Peels the foil, eats the chocolate, little dance. The real coin was underneath all along.
@@ -8937,7 +8979,7 @@ const previewIntro = () => { ensureAudio(); if (toss || goblin || placing) retur
 $('#tryHot').onclick = () => { if (!canAim() && !mini) return toast('Start a game with 2+ players first (and wait for the turn to finish)'); startMini('hot'); };
 $('#cupRows').onclick = e => { const b = e.target.closest('[data-cp]'); if (!b) return; if (b.dataset.n === '0') { if (mini && mini.picks) { delete mini.picks[String(b.dataset.cp)]; renderCupPanel(); } return; } cupPick(b.dataset.cp, b.dataset.n); };
 $('#tryHolo').onclick = () => sayYugo(true);
-const JACK_ACTS = [['maccabees', '🕎 The Maccabees: the story of Hanukkah'], ['gelt', '🍫 The coin is… Hanukkah gelt?'], ['dreidel', '🔷 Spins a dreidel — Gimel, takes it all'], ['ufo', '🛸 A flying saucer beams the coin up'], ['scroll', '📱 Doom-scrolls Reels, forgets the coin'], ['sick', '🚽 Food poisoning in Marrakesh (the coin comes looking)'], ['floss', '🦷 The Flosser (horror)'], ['crash', '🚗 Late-night drive… hits a goblin, finds the coin'], ['love', '💕 A love story: the goblin & the coin'], ['acid2', '🌀 Acid trip #2: realises he\'s in a drinking game'], ['cold', '🚔 Steals the coin… arrested 47 years later'], ['stream', '🔴 Goes live: plays as a goblin and steals the coin on stream'], ['acid', '🌀 Takes an acid tab — trippy for a turn'], ['xmas', '🎄 Christmas: rip his present open — coin or coal?'], ['vip', '🪩 VIP room: does a line… so does the coin'], ['debate', '🎓 Campus debate: snipes the coin… ricochet!'], ['swipe', '💚 Dating app: swipes left on every goblin… until the coin'], ['duel', '⚔️ Pizza-cutter sword duel over the coin'], ['smite', '⚡ Dictator goblin steals it… and gets smitten'], ['sting', '📺 Dateline GBC: To Catch a Coin Thief'], ['neptune', '🔱 Steals Neptune\'s trident in Bologna'], ['plane', '✈️ Steals it in a plane… and crashes'], ['eat', '💩 Eats the coin, poops it out'], ['burp', '🤢 Swallows it, burps it up'], ['juggle', '🤹 Juggles the coin'], ['bite', '🦷 Bites it and chucks it'],
+const JACK_ACTS = [['chair', '🪑 Chair lift: the coin gets hoisted up for the hora'], ['maccabees', '🕎 The Maccabees: the story of Hanukkah'], ['gelt', '🍫 The coin is… Hanukkah gelt?'], ['dreidel', '🔷 Spins a dreidel — Gimel, takes it all'], ['ufo', '🛸 A flying saucer beams the coin up'], ['scroll', '📱 Doom-scrolls Reels, forgets the coin'], ['sick', '🚽 Food poisoning in Marrakesh (the coin comes looking)'], ['floss', '🦷 The Flosser (horror)'], ['crash', '🚗 Late-night drive… hits a goblin, finds the coin'], ['love', '💕 A love story: the goblin & the coin'], ['acid2', '🌀 Acid trip #2: realises he\'s in a drinking game'], ['cold', '🚔 Steals the coin… arrested 47 years later'], ['stream', '🔴 Goes live: plays as a goblin and steals the coin on stream'], ['acid', '🌀 Takes an acid tab — trippy for a turn'], ['xmas', '🎄 Christmas: rip his present open — coin or coal?'], ['vip', '🪩 VIP room: does a line… so does the coin'], ['debate', '🎓 Campus debate: snipes the coin… ricochet!'], ['swipe', '💚 Dating app: swipes left on every goblin… until the coin'], ['duel', '⚔️ Pizza-cutter sword duel over the coin'], ['smite', '⚡ Dictator goblin steals it… and gets smitten'], ['sting', '📺 Dateline GBC: To Catch a Coin Thief'], ['neptune', '🔱 Steals Neptune\'s trident in Bologna'], ['plane', '✈️ Steals it in a plane… and crashes'], ['eat', '💩 Eats the coin, poops it out'], ['burp', '🤢 Swallows it, burps it up'], ['juggle', '🤹 Juggles the coin'], ['bite', '🦷 Bites it and chucks it'],
   ['hat', '🎩 Wears the coin as a hat'], ['polish', '✨ Polishes the coin'], ['casino', '🎰 Loses a coin flip, tantrum'], ['surf', '🏄 Surfs the coin around'], ['golf', '⛳ Golfs the coin'], ['wedding', '💍 Proposes to the coin'],
   ['summon', '🔮 Summons a demon'], ['sneeze', '🤧 Giant sneeze'], ['booger', '👃 Booger flick'], ['fartcannon', '💨 Fart cannon'], ['rockstar', '🎸 Rock star guitar solo'], ['ballet', '🩰 Ballet'], ['breakdance', '🕺 Breakdance'],
   ['opera', '🎭 Opera'], ['thief', '🦹 Steals it and hides'], ['insult', '🗯️ Roasts the players'], ['clones', '👯 Clones himself'], ['giant', '🗿 Turns giant']];
@@ -10024,7 +10066,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796204286';
+const BUILD = '1796204519';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
