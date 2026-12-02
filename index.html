@@ -8259,8 +8259,13 @@ function fgBegin() {
   ball.position.set(0, TOP + 0.1, 2.9); ball.rotation.x = -0.3; g.add(ball); mini.fg.ball = ball;
   const tee = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.08, 0.05, 12), new THREE.MeshStandardMaterial({ color: '#ff7a00' })); tee.position.set(0, TOP + 0.025, 2.9); g.add(tee);
   // aim arrow
-  const ag = new THREE.Shape(); ag.moveTo(-0.07, 0); ag.lineTo(0.07, 0); ag.lineTo(0.07, 1.0); ag.lineTo(0.2, 1.0); ag.lineTo(0, 1.35); ag.lineTo(-0.2, 1.0); ag.lineTo(-0.07, 1.0); ag.lineTo(-0.07, 0);
-  const arrow = new THREE.Mesh(new THREE.ShapeGeometry(ag), new THREE.MeshBasicMaterial({ color: '#ffd84a', transparent: true, opacity: 0.9, side: THREE.DoubleSide })); arrow.rotation.x = -Math.PI / 2; const ap = new THREE.Group(); ap.position.set(0, TOP + 0.02, 2.75); ap.add(arrow); g.add(ap); mini.fg.ap = ap;
+  const mkArrow = (w, L, hw, hl) => { const a = new THREE.Shape(); a.moveTo(-w, 0); a.lineTo(w, 0); a.lineTo(w, L); a.lineTo(hw, L); a.lineTo(0, L + hl); a.lineTo(-hw, L); a.lineTo(-w, L); a.lineTo(-w, 0); return new THREE.ShapeGeometry(a); };
+  const ap = new THREE.Group(); ap.position.set(0, TOP + 0.03, 2.75); g.add(ap); mini.fg.ap = ap;
+  const am = (geo, col, y, op, ro) => { const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: op, side: THREE.DoubleSide, depthTest: false, toneMapped: false })); m.rotation.x = -Math.PI / 2; m.position.y = y; m.renderOrder = ro; ap.add(m); return m; };
+  am(mkArrow(0.2, 1.9, 0.5, 0.8), '#1a1000', 0.0, 0.8, 21);              // dark outline
+  const arrow = am(mkArrow(0.13, 1.95, 0.4, 0.65), '#ffd21a', 0.005, 1, 22); // bright arrow
+  const glowA = am(mkArrow(0.32, 1.8, 0.7, 1.0), '#ffb000', -0.002, 0.25, 20); mini.fg.arrowGlow = glowA; mini.fg.arrow = arrow;
+  for (let i = 0; i < 9; i++) { const d = new THREE.Mesh(new THREE.CircleGeometry(0.09, 12), new THREE.MeshBasicMaterial({ color: '#ffd21a', transparent: true, opacity: 0.95 - i * 0.08, depthTest: false, toneMapped: false })); d.rotation.x = -Math.PI / 2; d.position.set(0, 0.006, -(2.9 + i * 0.45)); d.renderOrder = 20; ap.add(d); }
   // the kicker
   const K = buildGoblin({ skin: '#5fae3a', eye: '#ffe14d', hat: 'none', outfit: 'none', size: 0.5 }); K.root.position.set(-0.32, TOP, 3.55); K.root.rotation.y = Math.PI - 0.35; g.add(K.root); mini.fg.K = K;
   const helm = new THREE.Mesh(new THREE.SphereGeometry(0.3, 20, 14, 0, Math.PI * 2, 0, Math.PI * 0.55), new THREE.MeshStandardMaterial({ color: '#c8102e', roughness: 0.3, metalness: 0.2 })); helm.position.set(0, 0.2, 0.02); K.head.add(helm);
@@ -8289,7 +8294,7 @@ function fgPress(pid) {
 function stepFG(dt) {
   const F = mini.fg; mini.st += dt;
   if (mini.fg.flags) mini.fg.flags.forEach((f, i) => f.rotation.y = 0.35 * Math.sin(mini.st * 9 + i) * Math.min(1, Math.abs(mini.wind)));
-  if (mini.sub === 'aim') { mini.ang = 0.55 * Math.sin(mini.st * 3.5); F.ap.rotation.y = -mini.ang; if (mini.st > mini.wait) fgPress(null); }
+  if (mini.sub === 'aim') { mini.ang = 0.55 * Math.sin(mini.st * 3.5); F.ap.rotation.y = -mini.ang; const pz = 1 + 0.08 * Math.sin(mini.st * 12); F.arrow.scale.set(pz, pz, 1); F.arrowGlow.material.opacity = 0.18 + 0.15 * Math.abs(Math.sin(mini.st * 6)); F.arrow.material.color.set(Math.abs(mini.ang) < 0.08 ? '#3aff3a' : '#ffd21a'); if (mini.st > mini.wait) fgPress(null); }
   else if (mini.sub === 'power') { const k = (mini.st * 2.7) % 2; mini.pow = k < 1 ? k : 2 - k; $('#fgFill').style.height = (mini.pow * 100) + '%'; if (mini.st > mini.wait) fgPress(null); }
   else if (mini.sub === 'kick') {
     const K = F.K, u = Math.min(1, mini.st / 0.45);
@@ -10316,7 +10321,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796224332';
+const BUILD = '1796234363';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
