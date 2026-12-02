@@ -3146,7 +3146,7 @@ push('xmas',
     const f = coinFlipDir(); return evAcross(s, [f ? 40 : -40, 14, -22], [f ? -40 : 40, 18, -10], 8, { bob: 2, bobA: 0.6, yaw: Math.PI }); },
   () => evBurst(30, ['#ffffff', '#e8f0ff'], [0, 6, -2], { geo: new THREE.SphereGeometry(0.22, 8, 6), sp: 6, dur: 4 }),
 );
-window.__look = { renderer, extMusic: () => [extKey, jazz.on, !!actx, state.map, jazz.style, extAud && extAud.src, extAud && extAud.paused, extAud && extAud.readyState, extAud && +extAud.currentTime.toFixed(1)], get WR() { return WR; }, get mini() { return mini; }, get RW() { return RW; }, proj: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return [+v.x.toFixed(2), +v.y.toFixed(2)]; }, landAt: (kind) => { const R0 = Math.random; Math.random = () => 0.95; try { let x, z; if (kind === 'person') { const p = state.players[1]; x = p.x + 0.1; z = p.z; } else { const r = state.rules.find(r => !state.players.some(p => Math.hypot(p.x - r.x, p.z - r.z) < p.r + r.r + 0.4)) || state.rules[0]; x = r.x; z = r.z; } coin.visible = true; coin.position.set(x, TOP + 0.03, z); coin.rotation.set(0, 0.4, 0); evaluate(x, z); renderUI(); } finally { Math.random = R0; } }, testObey: () => startObey(state.players[0], state.rules[2]), testMusic: () => { ensureAudio(); if (!jazz.out) jazzGraph(); mBus(); const errs = []; Object.entries(MAP_MUSIC).forEach(([k, tr]) => { try { for (let b = 0; b < 72; b++) tr.fn(b, actx.currentTime + 1 + b * 0.01); } catch (e) { errs.push(k + ': ' + e.message); } }); return errs.join(' | ') || 'all ok ' + Object.keys(MAP_MUSIC).length; }, testModels: () => { const K = ['pigeon', 'gull', 'dove', 'jay', 'vulture', 'stork']; K.forEach((k, i) => { const b = mkBirdPro(k, 1.6); b.position.set(-5 + i * 2, 2.5, 2); b.userData.wings.forEach(w => w.rotation.x = w.userData.s * 0.5); scene.add(b); }); const bt = mkBat(1.6); bt.position.set(7, 2.5, 2); scene.add(bt); const pg2 = mkPigeon(); pg2.position.set(-3, 1, 4.5); pg2.scale.setScalar(2); scene.add(pg2); const d = MAP_EVENTS.ucsc[0](); d.t = 0; d.tick(0.5, 1); return evGroup.children.length; }, MAP_EVENTS: () => MAP_EVENTS, evT: v => { if (EV) EV.t = v; }, EVS: () => [EV && EV.t, EV && EV.dur, evGroup.children.map(c => c.position.toArray().map(v => +v.toFixed(1)))], fireEvent: (k) => { evClear(); const l = MAP_EVENTS[state.map || 'party']; const e = l[k % l.length](); e.t = 0; EV = e; }, setMap, applySkin, LIDCTL, castVote, get goal() { return goal; }, get mapGroup() { return mapGroup; }, buildGoblin: o => buildGoblin(o), scene, get VOTE() { return VOTE; }, lidCmd: (pid, c) => lidArtCmd(String(pid), c), gob: a => { if (!goblin) startGoblin(coin.position.clone(), a); }, makeLid: () => makeLid() };
+window.__look = { renderer, extMusic: () => [extKey, jazz.on, !!actx, state.map, jazz.style, extAud && extAud.src, extAud && extAud.paused, extAud && extAud.readyState, extAud && +extAud.currentTime.toFixed(1)], get WR() { return WR; }, get mini() { return mini; }, get RW() { return RW; }, proj: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return [+v.x.toFixed(2), +v.y.toFixed(2)]; }, landAt: (kind) => { const R0 = Math.random; Math.random = () => 0.95; try { let x, z; if (kind === 'person') { const p = state.players[1]; x = p.x + 0.1; z = p.z; } else { const r = state.rules.find(r => !state.players.some(p => Math.hypot(p.x - r.x, p.z - r.z) < p.r + r.r + 0.4)) || state.rules[0]; x = r.x; z = r.z; } coin.visible = true; coin.position.set(x, TOP + 0.03, z); coin.rotation.set(0, 0.4, 0); evaluate(x, z); renderUI(); } finally { Math.random = R0; } }, testObey: () => startObey(state.players[0], state.rules[2]), testMusic: () => { ensureAudio(); if (!jazz.out) jazzGraph(); mBus(); const errs = []; Object.entries(MAP_MUSIC).forEach(([k, tr]) => { try { for (let b = 0; b < 72; b++) tr.fn(b, actx.currentTime + 1 + b * 0.01); } catch (e) { errs.push(k + ': ' + e.message); } }); return errs.join(' | ') || 'all ok ' + Object.keys(MAP_MUSIC).length; }, testModels: () => { const K = ['pigeon', 'gull', 'dove', 'jay', 'vulture', 'stork']; K.forEach((k, i) => { const b = mkBirdPro(k, 1.6); b.position.set(-5 + i * 2, 2.5, 2); b.userData.wings.forEach(w => w.rotation.x = w.userData.s * 0.5); scene.add(b); }); const bt = mkBat(1.6); bt.position.set(7, 2.5, 2); scene.add(bt); const pg2 = mkPigeon(); pg2.position.set(-3, 1, 4.5); pg2.scale.setScalar(2); scene.add(pg2); const d = MAP_EVENTS.ucsc[0](); d.t = 0; d.tick(0.5, 1); return evGroup.children.length; }, MAP_EVENTS: () => MAP_EVENTS, evT: v => { if (EV) EV.t = v; }, EVS: () => [EV && EV.t, EV && EV.dur, evGroup.children.map(c => c.position.toArray().map(v => +v.toFixed(1)))], fireEvent: (k) => { evClear(); const l = MAP_EVENTS[state.map || 'party']; const e = l[k % l.length](); e.t = 0; EV = e; }, setMap, applySkin, LIDCTL, castVote, get goal() { return goal; }, get mapGroup() { return mapGroup; }, buildGoblin: o => buildGoblin(o), scene, get VOTE() { return VOTE; }, lidCmd: (pid, c) => lidArtCmd(String(pid), c), gob: a => { if (!goblin) startGoblin(coin.position.clone(), a); }, rescue: k => { if (goblin) return; coin.visible = true; coin.position.set(7.5, COIN_T / 2, 2); startRescue(coin.position.clone(), state.players[0], k); }, makeLid: () => makeLid() };
 LIDCTL.pos = LIDCTL.want = (CTRL || WATCH || state.started) ? 1 : 0; stepLid(0);
 if (!CTRL && state.map && state.map !== 'party') setTimeout(() => setMap(state.map), 0);
 if (state.skin && curSkin().photo) faceImg();
@@ -3551,7 +3551,7 @@ function evaluate(x, z) {
       showResult('Off the box… 👺', `Wait — a goblin is grabbing ${tosser.name}'s coin!`);
       addLog(`👺 A goblin rescued ${tosser.name}'s missed coin`);
       goblin = { pending: true }; renderUI();
-      setTimeout(() => startRescue(new THREE.Vector3(x, 0, z)), 500); return;
+      setTimeout(() => startRescue(new THREE.Vector3(x, 0, z), tosser), 500); return;
     }
     drink(tosser); state.rounds++;
     showResult(`Off the box! ${tosser.name} drinks 🍺`, `Missed the pizza box completely.`, tosser.color);
@@ -6199,13 +6199,15 @@ function startGoblin(coinPos, forceAct) {
   } else if (plan.act === 'scroll') {
     // gets a notification and starts doom-scrolling Reels… forgets the coin entirely
     const ph = new THREE.Group(); addM(ph, new THREE.BoxGeometry(0.2, 0.36, 0.03), new THREE.MeshStandardMaterial({ color: '#151515', metalness: 0.4, roughness: 0.3 }), 0, 0, 0); const scr = addM(ph, new THREE.PlaneGeometry(0.17, 0.32), new THREE.MeshBasicMaterial({ color: '#8ab4ff' }), 0, 0, 0.017);
-    const REELS = [['🐈', 'cat vs cucumber (part 9)', '#3a2a5a'], ['🍕', 'pizza ASMR — no talking', '#5a2a1a'], ['💪', 'goblin gym bro rates protein shakes', '#1a3a2a'], ['🕺', 'hora tutorial for beginners', '#1a2a5a'], ['🪙', 'is YOUR coin secretly chocolate?? 😳', '#5a4a1a'], ['🦇', 'Count Gobula’s trivia hacks', '#2a1a3a'], ['😱', 'you won’t BELIEVE what’s in this pizza box', '#5a1a2a'], ['🐸', 'frog says "bruh" for 10 hours', '#1a4a2a'], ['📉', 'coin prices CRASH — experts baffled', '#3a1a1a'], ['🧌', 'day in the life of a goblin (unemployed)', '#2a3a1a']];
-    let el = null, idx = 0, last = 0;
-    const showReel = () => { if (!el) return; const r = REELS[idx % REELS.length]; const likes = (Math.floor(Math.random() * 900) + 50) + 'K'; el.querySelector('.rl-in').innerHTML = `<div class="rl-card" style="background:linear-gradient(160deg,${r[2]},#000)"><div class="rl-emo">${r[0]}</div><div class="rl-cap">${esc(r[1])}</div><div class="rl-side"><span>❤️<b>${likes}</b></span><span>💬<b>${Math.floor(Math.random() * 90) + 3}K</b></span><span>↗️</span></div><div class="rl-user">@goblin_${['vibes', 'daily', 'memes', 'facts', 'chef'][idx % 5]}</div></div>`; el.querySelector('.rl-card').animate([{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }], { duration: 260, easing: 'ease-out' }); idx++; };
+    let el = null, idx = Math.floor(Math.random() * REEL_CLIPS.length), last = 0, raf = 0, clip = null, t0 = 0;
+    const loop = () => { if (!el) return; const cv = el.querySelector('canvas'); if (cv && clip) { const q = cv.getContext('2d'); q.save(); clip.draw(q, cv.width, cv.height, (performance.now() - t0) / 1000); q.restore(); } raf = requestAnimationFrame(loop); };
+    const showReel = () => { if (!el) return; clip = REEL_CLIPS[idx % REEL_CLIPS.length]; t0 = performance.now(); const likes = (Math.floor(Math.random() * 900) + 50) + 'K';
+      el.querySelector('.rl-in').innerHTML = `<div class="rl-card"><canvas width="270" height="510" style="width:100%;height:100%;display:block"></canvas><div class="rl-cap">${esc(clip.cap)}</div><div class="rl-side"><span>❤️<b>${likes}</b></span><span>💬<b>${Math.floor(Math.random() * 90) + 3}K</b></span><span>↗️</span></div><div class="rl-user">@${clip.user}</div></div>`;
+      el.querySelector('.rl-card').animate([{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }], { duration: 260, easing: 'ease-out' }); idx++; if (!raf) loop(); };
     S2(0.01, () => {}, () => { tone('sine', 1300, 1300, 0.08, 0.1); setTimeout(() => tone('sine', 1300, 1300, 0.08, 0.1), 140); G.arms[1].hand.add(ph); ph.position.set(0, -0.05, 0.16); ph.rotation.set(-0.5, 0, 0);
-      if (!document.getElementById('reelCss')) { const st = document.createElement('style'); st.id = 'reelCss'; st.textContent = '#reels{position:fixed;right:4vw;top:50%;transform:translateY(-50%);width:min(24vw,300px);aspect-ratio:9/17;border-radius:28px;background:#000;border:8px solid #151515;box-shadow:0 20px 60px #000c;z-index:23;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:#fff;opacity:0;transition:opacity .3s}#reels.on{opacity:1}#reels .rl-top{position:absolute;top:10px;left:0;right:0;text-align:center;font:800 15px Inter;z-index:2;opacity:.9}.rl-in{position:absolute;inset:0}.rl-card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.rl-emo{font-size:min(10vw,120px)}.rl-cap{position:absolute;left:12px;right:56px;bottom:40px;font:700 15px Inter;line-height:1.25}.rl-user{position:absolute;left:12px;bottom:16px;font:800 13px Inter;opacity:.85}.rl-side{position:absolute;right:10px;bottom:60px;display:flex;flex-direction:column;gap:14px;font-size:24px;text-align:center}.rl-side b{display:block;font:800 11px Inter}'; document.head.appendChild(st); }
+      if (!document.getElementById('reelCss')) { const st = document.createElement('style'); st.id = 'reelCss'; st.textContent = '#reels{position:fixed;right:4vw;top:50%;transform:translateY(-50%);width:min(24vw,300px);aspect-ratio:9/17;border-radius:28px;background:#000;border:8px solid #151515;box-shadow:0 20px 60px #000c;z-index:23;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:#fff;opacity:0;transition:opacity .3s}#reels.on{opacity:1}#reels .rl-top{position:absolute;top:10px;left:0;right:0;text-align:center;font:800 15px Inter;z-index:2;opacity:.9}.rl-in{position:absolute;inset:0}.rl-card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.rl-emo{font-size:min(10vw,120px)}.rl-cap{position:absolute;z-index:2;left:12px;right:56px;bottom:40px;font:700 15px Inter;line-height:1.25;text-shadow:0 1px 4px #000}.rl-card::after{content:"";position:absolute;left:0;right:0;bottom:0;height:35%;background:linear-gradient(transparent,#000a);pointer-events:none}.rl-user{position:absolute;z-index:2;left:12px;bottom:16px;font:800 13px Inter;opacity:.85}.rl-side{position:absolute;right:10px;bottom:60px;z-index:2;display:flex;flex-direction:column;gap:14px;font-size:24px;text-align:center}.rl-side b{display:block;font:800 11px Inter}'; document.head.appendChild(st); }
       el = document.createElement('div'); el.id = 'reels'; el.innerHTML = '<div class="rl-top">Reels</div><div class="rl-in"></div>'; document.body.appendChild(el); requestAnimationFrame(() => el && el.classList.add('on'));
-      cleanups.push(() => { if (el) el.remove(); el = null; if (ph.parent) ph.parent.remove(ph); }); });
+      cleanups.push(() => { cancelAnimationFrame(raf); if (el) el.remove(); el = null; if (ph.parent) ph.parent.remove(ph); }); });
     S2(0.6, u => { G.arms[1].rotation.x = -1.5 * ease(u); G.arms[1].rotation.z = 0.25 + 0.3 * ease(u); G.head.rotation.x = 0.5 * ease(u); }, () => speak('Ooh, a notification.', 0.9, 1.0));
     S2(0.01, () => {}, () => showReel());
     S2(8.5, u => { const t8 = u * 8.5; if (t8 - last > 1.15) { last = t8; showReel(); thudSfx(0.08); } G.arms[0].rotation.x = -1.3 + 0.15 * Math.sin(t8 * 9); G.arms[0].rotation.z = -0.1; G.head.rotation.x = 0.5; G.head.rotation.z = 0.06 * Math.sin(t8); scr.material.color.setHSL((t8 * 0.15) % 1, 0.6, 0.6);
@@ -6872,7 +6874,155 @@ function startGoblin(coinPos, forceAct) {
   addLog('👺 Goblin ' + ({ eat: 'ate the coin and pooped it out', burp: 'swallowed the coin and burped it back up', juggle: 'juggled the coin', bite: 'bit the coin and chucked it', hat: 'wore the coin as a hat', polish: 'polished the coin', casino: 'lost a coin flip and threw a tantrum', surf: 'surfed the coin around the box', sick: 'got food poisoning in Marrakesh', floss: 'flossed his teeth way too fast', crash: 'hit another goblin on a night drive and found the coin in his pocket', love: 'lived a whole love story with the coin', acid2: 'took another tab and realised he is in a drinking game', cold: 'stole the coin… and got arrested 47 years later', stream: 'went live and stole the coin on stream', acid: 'took an acid tab… everything went trippy', xmas: 'opened a Christmas present', vip: 'did a line in the VIP room… right next to the coin', debate: 'tried to snipe the coin at its campus debate booth', sting: 'got caught on Dateline GBC: To Catch a Coin Thief', neptune: 'stole Neptune\'s trident in Bologna and stabbed the coin in half', plane: 'stole the coin in a plane… and crash-landed it right back', golf: 'played goblin golf', wedding: 'proposed to the coin (it said no)', summon: 'summoned his cousin', sneeze: 'sneezed on the coin', booger: 'flicked a booger at the screen', fartcannon: 'fart-cannoned the coin', rockstar: 'shredded a guitar solo', ballet: 'did ballet and faceplanted', breakdance: 'breakdanced', opera: 'sang opera and broke a cup', thief: 'pretended to steal the coin', insult: 'roasted somebody', clones: 'split into tiny clones', giant: 'turned into a giant' }[plan.act] || 'showed up')); renderUI();
 }
 // missed coin: a goblin fetches it and throws it into the box (that's where it counts)
-function startRescue(coinPos) {
+// ---------- fake Reels for the doom-scrolling goblin: little animated clips drawn live ----------
+const REEL_CLIPS = [
+  { cap: 'cat sees cucumber 😭 (part 9)', user: 'goblin_vibes', draw(q, w, h, t) {
+    q.fillStyle = '#e8dcc8'; q.fillRect(0, 0, w, h); q.fillStyle = '#c8b090'; q.fillRect(0, h * 0.68, w, h * 0.32);
+    const jump = t % 3 > 1.6 ? Math.sin(Math.min(1, (t % 3 - 1.6) / 0.7) * Math.PI) : 0, cx = w * 0.42, cy = h * 0.6 - jump * h * 0.28;
+    q.save(); q.translate(cx, cy); q.rotate(-jump * 0.4); q.fillStyle = '#f2a03a'; q.beginPath(); q.ellipse(0, 0, 46, 30, 0, 0, 7); q.fill(); q.beginPath(); q.arc(38, -26, 22, 0, 7); q.fill();
+    q.beginPath(); q.moveTo(24, -40); q.lineTo(30, -62); q.lineTo(40, -44); q.moveTo(44, -44); q.lineTo(56, -60); q.lineTo(58, -38); q.fill(); q.fillStyle = '#111'; q.beginPath(); q.arc(32, -28, 3 + jump * 3, 0, 7); q.arc(46, -28, 3 + jump * 3, 0, 7); q.fill();
+    q.strokeStyle = '#f2a03a'; q.lineWidth = 8; q.lineCap = 'round'; q.beginPath(); q.moveTo(-44, -4); q.quadraticCurveTo(-70, -30 - jump * 30, -60, -60); q.stroke(); q.restore();
+    if (t % 3 > 1.2) { q.fillStyle = '#3a8a2a'; q.beginPath(); q.ellipse(w * 0.75, h * 0.66, 34, 9, -0.1, 0, 7); q.fill(); }
+    if (jump > 0.3) { q.fillStyle = '#111'; q.font = '900 34px Inter'; q.textAlign = 'center'; q.fillText('!!!', cx + 40, cy - 80); } } },
+  { cap: 'pizza ASMR 🍕 cheese pull (no talking)', user: 'goblin_chef', draw(q, w, h, t) {
+    q.fillStyle = '#2a1a10'; q.fillRect(0, 0, w, h); q.fillStyle = '#c8803a'; q.beginPath(); q.arc(w / 2, h * 0.62, w * 0.38, 0, 7); q.fill(); q.fillStyle = '#f4c44a'; q.beginPath(); q.arc(w / 2, h * 0.62, w * 0.33, 0, 7); q.fill();
+    [[0.4, 0.55], [0.58, 0.6], [0.46, 0.7], [0.62, 0.72], [0.52, 0.5]].forEach(([x, y]) => { q.fillStyle = '#b8281e'; q.beginPath(); q.arc(w * x, h * y, 12, 0, 7); q.fill(); });
+    const lift = (Math.sin(t * 1.4) * 0.5 + 0.5) * h * 0.32, sx = w * 0.5, sy = h * 0.6 - lift;
+    q.fillStyle = '#f4d060'; for (let i = 0; i < 6; i++) { q.fillRect(sx - 16 + i * 6, sy + 20, 3, lift); }
+    q.save(); q.translate(sx, sy); q.fillStyle = '#c8803a'; q.beginPath(); q.moveTo(-34, 0); q.lineTo(34, 0); q.lineTo(0, 70); q.closePath(); q.fill(); q.fillStyle = '#f4c44a'; q.beginPath(); q.moveTo(-26, 6); q.lineTo(26, 6); q.lineTo(0, 60); q.closePath(); q.fill(); q.fillStyle = '#b8281e'; q.beginPath(); q.arc(0, 22, 8, 0, 7); q.fill(); q.restore(); } },
+  { cap: 'goblin gym bro rates protein shakes 💪', user: 'goblin_gains', draw(q, w, h, t) {
+    q.fillStyle = '#1a1a22'; q.fillRect(0, 0, w, h); q.fillStyle = '#2a2a36'; q.fillRect(0, h * 0.78, w, h * 0.22);
+    const up = Math.abs(Math.sin(t * 2.2)), cx = w / 2, by = h * 0.44 - up * h * 0.12;
+    q.fillStyle = '#6fbf4a'; q.beginPath(); q.ellipse(cx, h * 0.6, 40, 60, 0, 0, 7); q.fill(); q.beginPath(); q.arc(cx, h * 0.4, 30, 0, 7); q.fill();
+    q.beginPath(); q.moveTo(cx - 28, h * 0.36); q.lineTo(cx - 60, h * 0.3); q.lineTo(cx - 26, h * 0.42); q.moveTo(cx + 28, h * 0.36); q.lineTo(cx + 60, h * 0.3); q.lineTo(cx + 26, h * 0.42); q.fill();
+    q.fillStyle = '#ffe14d'; q.beginPath(); q.arc(cx - 11, h * 0.4, 6, 0, 7); q.arc(cx + 11, h * 0.4, 6, 0, 7); q.fill();
+    q.strokeStyle = '#6fbf4a'; q.lineWidth = 16; q.lineCap = 'round'; [-1, 1].forEach(s => { q.beginPath(); q.moveTo(cx + s * 34, h * 0.52); q.lineTo(cx + s * 52, by + 10); q.stroke(); });
+    q.fillStyle = '#888'; q.fillRect(cx - 100, by - 4, 200, 8); q.fillStyle = '#333'; q.fillRect(cx - 112, by - 30, 16, 60); q.fillRect(cx + 96, by - 30, 16, 60);
+    q.fillStyle = '#fff'; q.font = '900 26px Inter'; q.textAlign = 'center'; q.fillText(up > 0.9 ? 'LIGHT WEIGHT!!' : '', cx, h * 0.18); } },
+  { cap: 'hora tutorial for beginners 🕺 (you’re doing it wrong)', user: 'bubbe_dance', draw(q, w, h, t) {
+    q.fillStyle = '#16244a'; q.fillRect(0, 0, w, h); q.fillStyle = '#2a5ab8'; q.beginPath(); q.ellipse(w / 2, h * 0.7, w * 0.45, h * 0.12, 0, 0, 7); q.fill();
+    for (let i = 0; i < 6; i++) { const a = t * 1.6 + i / 6 * Math.PI * 2, x = w / 2 + Math.cos(a) * w * 0.32, y = h * 0.62 + Math.sin(a) * h * 0.06, s = 0.8 + Math.sin(a) * 0.2, k = Math.sin(t * 9 + i) * 10;
+      q.strokeStyle = ['#ffd84a', '#ffffff', '#7fb2ff'][i % 3]; q.lineWidth = 5 * s; q.lineCap = 'round'; q.beginPath(); q.arc(x, y - 70 * s, 11 * s, 0, 7); q.stroke(); q.beginPath(); q.moveTo(x, y - 58 * s); q.lineTo(x, y - 26 * s); q.lineTo(x - 12 * s, y + k * s * 0.3); q.moveTo(x, y - 26 * s); q.lineTo(x + 12 * s, y - k * s * 0.3); q.moveTo(x - 24 * s, y - 60 * s); q.lineTo(x, y - 50 * s); q.lineTo(x + 24 * s, y - 60 * s); q.stroke(); }
+    q.fillStyle = '#ffd84a'; q.font = '900 24px Inter'; q.textAlign = 'center'; q.fillText('STEP ' + (1 + Math.floor(t % 4)) + ' / 4', w / 2, h * 0.2); } },
+  { cap: 'COIN PRICES CRASH 📉 experts baffled', user: 'goblin_finance', draw(q, w, h, t) {
+    q.fillStyle = '#0c0c10'; q.fillRect(0, 0, w, h); q.strokeStyle = '#22222c'; q.lineWidth = 1; for (let y = 0; y < h; y += 40) { q.beginPath(); q.moveTo(0, y); q.lineTo(w, y); q.stroke(); }
+    const n = Math.min(40, Math.floor(t * 14) + 2), r = mulberry32(7); let y = h * 0.3; q.strokeStyle = '#ff3a4a'; q.lineWidth = 4; q.beginPath(); for (let i = 0; i < n; i++) { y += (r() - 0.3) * 18; q.lineTo(10 + i * (w - 20) / 40, Math.min(h * 0.85, y)); } q.stroke();
+    q.fillStyle = '#ff3a4a'; q.font = '900 40px Inter'; q.textAlign = 'center'; q.fillText('-' + Math.min(99, Math.floor(t * 24)) + '%', w / 2, h * 0.16); q.fillStyle = '#fff'; q.font = '700 16px Inter'; q.fillText('$COIN · live', w / 2, h * 0.22); } },
+  { cap: 'frog says "bruh" for 10 hours 🐸', user: 'pond_content', draw(q, w, h, t) {
+    q.fillStyle = '#7ac8e8'; q.fillRect(0, 0, w, h); q.fillStyle = '#3a8a4a'; q.beginPath(); q.ellipse(w / 2, h * 0.78, w * 0.5, h * 0.14, 0, 0, 7); q.fill();
+    const blink = (t % 2.4) > 2.25, open = Math.abs(Math.sin(t * 3)) > 0.6; q.fillStyle = '#5ab84a'; q.beginPath(); q.ellipse(w / 2, h * 0.6, 70, 52, 0, 0, 7); q.fill(); [-1, 1].forEach(s => { q.beginPath(); q.arc(w / 2 + s * 34, h * 0.5, 22, 0, 7); q.fill(); q.fillStyle = '#fff'; q.beginPath(); q.arc(w / 2 + s * 34, h * 0.5, 14, 0, 7); q.fill(); q.fillStyle = '#111'; if (!blink) { q.beginPath(); q.arc(w / 2 + s * 34, h * 0.5, 6, 0, 7); q.fill(); } q.fillStyle = '#5ab84a'; });
+    q.strokeStyle = '#1a4a1a'; q.lineWidth = 4; q.beginPath(); open ? q.ellipse(w / 2, h * 0.64, 22, 10, 0, 0, 7) : (q.moveTo(w / 2 - 30, h * 0.63), q.lineTo(w / 2 + 30, h * 0.63)); q.stroke();
+    if (open) { q.fillStyle = '#fff'; q.beginPath(); q.ellipse(w * 0.7, h * 0.3, 60, 30, 0, 0, 7); q.fill(); q.fillStyle = '#111'; q.font = '900 28px Inter'; q.textAlign = 'center'; q.fillText('bruh', w * 0.7, h * 0.31); } } },
+  { cap: 'is YOUR coin secretly chocolate?? 😳 (watch till end)', user: 'goblin_facts', draw(q, w, h, t) {
+    q.fillStyle = '#2a1a0a'; q.fillRect(0, 0, w, h); const peel = Math.min(1, (t % 4) / 3); const cx = w / 2, cy = h * 0.5;
+    q.fillStyle = '#5a3218'; q.beginPath(); q.arc(cx, cy, 70, 0, 7); q.fill(); q.fillStyle = '#e8b820'; q.beginPath(); q.moveTo(cx, cy); q.arc(cx, cy, 72, -Math.PI / 2 + peel * Math.PI * 2, Math.PI * 1.5); q.closePath(); q.fill();
+    q.strokeStyle = '#a87a10'; q.lineWidth = 4; q.beginPath(); q.arc(cx, cy, 56, 0, 7); q.stroke(); q.fillStyle = '#fff'; q.font = '900 30px Inter'; q.textAlign = 'center'; q.fillText(peel > 0.95 ? 'IT WAS GELT 😱' : 'wait for it…', cx, h * 0.2);
+    q.strokeStyle = '#ff3a3a'; q.lineWidth = 6; q.beginPath(); q.arc(cx, cy, 96 + Math.sin(t * 6) * 4, 0, 7); q.stroke(); } },
+  { cap: 'day in the life of a goblin (unemployed) ☕', user: 'goblin_daily', draw(q, w, h, t) {
+    const scene = Math.floor(t / 1.3) % 3; q.fillStyle = ['#f4e2c0', '#c8d8f0', '#2a2a44'][scene]; q.fillRect(0, 0, w, h);
+    q.fillStyle = '#6fbf4a'; q.beginPath(); q.arc(w / 2, h * 0.5, 44, 0, 7); q.fill(); q.beginPath(); q.moveTo(w / 2 - 40, h * 0.46); q.lineTo(w / 2 - 84, h * 0.38); q.lineTo(w / 2 - 38, h * 0.54); q.moveTo(w / 2 + 40, h * 0.46); q.lineTo(w / 2 + 84, h * 0.38); q.lineTo(w / 2 + 38, h * 0.54); q.fill();
+    q.fillStyle = '#ffe14d'; [-1, 1].forEach(s => { q.beginPath(); q.arc(w / 2 + s * 15, h * 0.48, scene === 2 ? 2 : 8, 0, 7); q.fill(); });
+    q.fillStyle = '#111'; q.font = '900 26px Inter'; q.textAlign = 'center'; q.fillStyle = scene === 2 ? '#fff' : '#111'; q.fillText(['7am: wake up ☀️', '9am: scroll ☕', '3am: still scrolling 📱'][scene], w / 2, h * 0.2); } },
+];
+// ---------- more "coin flew off the box" goblin scenes ----------
+function rescueKind(force) { return force || bagPick('rescue', ['huck', 'biker', 'camera']); }
+// a cool biker goblin: grabs the coin at speed, drops it into the box mid-jump, tricks around the box, rides off
+function startBiker(coinPos) {
+  const G = buildGoblin({ skin: SKINS[Math.floor(Math.random() * SKINS.length)], eye: '#ff5a3c', hat: 'none', outfit: 'none', size: 1.2 });
+  try { WR.dress(G, { head: { id: 'bandana', c: 0 }, top: { id: 'leather', c: 0 }, bottom: { id: 'jeans', c: 0 }, shoes: { id: 'combat', c: 0 }, acc: { id: 'shades', c: 0 } }); } catch (e) { try { WR.dress(G, { top: { id: 'leather', c: 0 }, bottom: { id: 'jeans', c: 0 }, shoes: { id: 'combat', c: 0 }, acc: { id: 'shades', c: 0 } }); } catch (e2) {} }
+  const B = new THREE.Group(), body = new THREE.Group(); B.add(body); scene.add(B);
+  const blk = mstd('#151515', { roughness: 0.4, metalness: 0.4 }), chrome = mstd('#d8dce4', { metalness: 0.9, roughness: 0.2 }), paint = mstd('#c8202a', { roughness: 0.25, metalness: 0.5 }), tyre = mstd('#1a1a1a', { roughness: 0.9 });
+  const wheels = [0.95, -0.95].map(z => { const w = new THREE.Group(); w.position.set(0, 0.42, z); body.add(w); const t = addM(w, new THREE.TorusGeometry(0.34, 0.1, 10, 24), tyre, 0, 0, 0); t.rotation.y = Math.PI / 2; const h = addM(w, new THREE.CylinderGeometry(0.2, 0.2, 0.12, 16), chrome, 0, 0, 0); h.rotation.z = Math.PI / 2; for (let k = 0; k < 4; k++) { const sp = addM(w, new THREE.BoxGeometry(0.03, 0.6, 0.03), chrome, 0, 0, 0); sp.rotation.x = k * Math.PI / 4; } return w; });
+  addM(body, new THREE.BoxGeometry(0.42, 0.42, 1.0), paint, 0, 0.78, 0.15);           // tank
+  addM(body, new THREE.BoxGeometry(0.36, 0.14, 0.75), blk, 0, 0.98, -0.45);          // seat
+  addM(body, new THREE.BoxGeometry(0.36, 0.3, 0.5), chrome, 0, 0.5, -0.05);          // engine
+  const fork = addM(body, new THREE.CylinderGeometry(0.04, 0.04, 0.95, 8), chrome, 0, 0.82, 0.82); fork.rotation.x = -0.35;
+  addM(body, new THREE.CylinderGeometry(0.035, 0.035, 0.9, 8), chrome, 0, 1.25, 0.68).rotation.z = Math.PI / 2;   // handlebars
+  addM(body, new THREE.SphereGeometry(0.12, 12, 8), new THREE.MeshBasicMaterial({ color: '#fff6c8' }), 0, 1.05, 1.0);   // headlight
+  [-1, 1].forEach(s => { const ex = addM(body, new THREE.CylinderGeometry(0.06, 0.08, 0.9, 10), chrome, s * 0.24, 0.42, -0.6); ex.rotation.x = Math.PI / 2 - 0.15; });
+  body.add(G.root); G.root.position.set(0, 0.62, -0.42); G.root.scale.multiplyScalar(0.85);
+  const ride = () => { G.legs.forEach(l => { l.rotation.x = -1.25; l.rotation.z = 0; }); G.arms.forEach((a, i) => { a.rotation.x = -1.35; a.rotation.z = (i ? 1 : -1) * 0.15; }); G.body.rotation.x = 0.35; };
+  ride();
+  const target = new THREE.Vector3((Math.random() * 2 - 1) * (HALF - 0.6), TOP + COIN_T / 2, (Math.random() * 2 - 1) * (HALF - 0.6));
+  const sd = coinPos.x >= 0 ? 1 : -1, cg = coinPos.clone().setY(0);
+  const V3 = (x, y, z) => new THREE.Vector3(x, y, z);
+  const steps = [], S2 = (d, f, st) => steps.push({ d, f, start: st });
+  let held = false, dropped = false, dropV = null, prevYaw = 0, eng = null;
+  const engStart = () => { if (!actx) return; try { const o = actx.createOscillator(), o2 = actx.createOscillator(), g = actx.createGain(), lp = actx.createBiquadFilter(); o.type = 'sawtooth'; o2.type = 'square'; o.frequency.value = 55; o2.frequency.value = 27.5; lp.type = 'lowpass'; lp.frequency.value = 600; g.gain.value = 0.035; o.connect(lp); o2.connect(lp); lp.connect(g).connect(jazz.out || actx.destination); o.start(); o2.start(); eng = { o, o2, g }; } catch (e) {} };
+  const engStop = () => { if (!eng) return; try { eng.g.gain.setTargetAtTime(0, actx.currentTime, 0.1); eng.o.stop(actx.currentTime + 0.5); eng.o2.stop(actx.currentTime + 0.5); } catch (e) {} eng = null; };
+  const drive = (pts, d, extra, start) => { const curve = new THREE.CatmullRomCurve3(pts); S2(d, u => {
+      const p = curve.getPoint(Math.min(1, u)), t = curve.getTangent(Math.min(0.999, u)); B.position.copy(p); const yaw = Math.atan2(t.x, t.z); let dy = yaw - prevYaw; while (dy > Math.PI) dy -= Math.PI * 2; while (dy < -Math.PI) dy += Math.PI * 2; prevYaw = yaw;
+      B.rotation.order = 'YXZ'; B.rotation.set(-Math.asin(clamp(t.y, -1, 1)) * 0.7, yaw, clamp(-dy * 12, -0.6, 0.6)); wheels.forEach(w => w.rotation.x += 0.55);
+      if (eng) eng.o.frequency.value = 50 + 40 * Math.abs(t.y) + 10 * Math.sin(u * 40); extra && extra(u, p);
+      if (held) coin.position.copy(wpos(G.arms[1].hand));
+      if (dropped && dropV) { dropV.y -= 18 * 0.016; coin.position.addScaledVector(dropV, 0.016); coin.rotation.x += 0.4; if (coin.position.y <= target.y) { coin.position.copy(target); coin.rotation.set(0, Math.random() * 6, 0); dropV = null; clink(0.8, false); } }
+    }, start); };
+  // 1) roars in and snatches the coin off the floor without stopping
+  drive([V3(-sd * 26, 0, cg.z + 10), V3(-sd * 12, 0, cg.z + 6), cg.clone().add(V3(-sd * 3, 0, 1.5)), cg.clone(), cg.clone().add(V3(sd * 2.5, 0, -2.5)), V3(cg.x * 0.5 + sd * 4, 0, cg.z * 0.3 - 6.5)], 3.4,
+    (u) => { if (!held && u > 0.6) { held = true; dingSfx(); G.arms[1].rotation.x = -2.4; } if (u > 0.45 && u < 0.6) { G.body.rotation.z = 0.5; G.arms[1].rotation.set(0.2, 0, 0.6); } else if (u >= 0.6) { G.body.rotation.z = 0; G.arms[1].rotation.set(-2.4, 0, 0.3); } },
+    () => { musicStyle('metal'); engStart(); goblin.camR = 13; });
+  // 2) ramp jump over the box, dropping the coin in on the way
+  const a = V3(cg.x * 0.5 + sd * 4, 0, cg.z * 0.3 - 6.5), over = V3(target.x, 4.2, target.z), land = V3(-target.x * 0.4 - sd * 7.5, 0, -target.z * 0.4 + 4);
+  drive([a, V3(a.x * 0.7, 0.2, -5.6), V3((a.x + over.x) / 2, 3.2, (a.z + over.z) / 2), over, V3((over.x + land.x) / 2, 2.8, (over.z + land.z) / 2), land], 2.4,
+    (u, p) => { if (!dropped && u > 0.5) { dropped = true; held = false; dropV = V3(0, 1.5, 0); G.arms[1].rotation.set(-1, 0, 0.6); tone('square', 900, 500, 0.15, 0.08); } G.arms[0].rotation.x = u > 0.3 && u < 0.7 ? -2.8 : -1.35; },
+    () => { boingSfx(); });
+  S2(0.01, () => {}, () => { thudSfx(1); shake = Math.max(shake, 0.35); ride(); spawnParts(land.clone().setY(0.2), 20, { colors: ['#8a7a6a', '#c8b8a0'], size: 0.06, shape: 'box', speed: 3, up: 2, life: 0.8, gravity: 10 }); });
+  // 3) a wheelie lap around the box
+  const lap = []; const a0 = Math.atan2(land.x, land.z); for (let i = 0; i <= 16; i++) { const ang = a0 + i / 16 * Math.PI * 2 * 0.85; lap.push(V3(Math.sin(ang) * 8, 0, Math.cos(ang) * 8)); }
+  drive([land, ...lap.slice(1)], 3.2, (u) => { body.rotation.x = -0.55 * Math.min(1, Math.sin(Math.PI * u) * 2); G.arms[0].rotation.x = u > 0.3 && u < 0.7 ? -2.9 : -1.35; },
+    () => speak('Wooo! Born to ride!', 0.6, 1.05));
+  S2(0.01, () => {}, () => { body.rotation.x = 0; });
+  // 4) backflip off a jump, then ride off into the distance
+  const e = lap[lap.length - 1], dir = V3(Math.sin(a0 + Math.PI * 1.7 + Math.PI / 2), 0, Math.cos(a0 + Math.PI * 1.7 + Math.PI / 2));
+  const f1 = e.clone().addScaledVector(dir, 3), peak = e.clone().addScaledVector(dir, 6).setY(4.5), f2 = e.clone().addScaledVector(dir, 9);
+  drive([e, f1, peak, f2], 1.8, (u) => { const k = clamp((u - 0.3) / 0.6, 0, 1); body.rotation.x = -Math.PI * 2 * ease(k); }, () => { tone('sawtooth', 200, 600, 0.6, 0.08); });
+  S2(0.01, () => {}, () => { body.rotation.x = 0; thudSfx(1); shake = Math.max(shake, 0.4); });
+  const far = f2.clone().addScaledVector(dir, 40);
+  drive([f2, f2.clone().addScaledVector(dir, 8), far], 1.8, (u) => { G.arms[0].rotation.x = -2.9; }, () => { cheerSfx(); });
+  S2(0.01, () => {}, () => { engStop(); });
+  goblin = { G, steps, i: 0, t: 0, started: false, hold: false, camR: 13, after: () => { engStop(); scene.remove(B); disposeTree(B, false); musicStyle('jazz'); evaluate(target.x, target.z); } }; jazzDuck(true); renderUI();
+  // stepGoblin removes goblin.G.root from the scene; the bike group has to go too
+  const after0 = goblin.after; goblin.after = () => { after0(); };
+}
+// the goblin picks up the coin… and throws it straight at the camera. You still drink.
+function startCamThrow(coinPos, tosser) {
+  const G = buildGoblin({ skin: SKINS[Math.floor(Math.random() * SKINS.length)], eye: '#ff5a3c', hat: pickOther(['none', 'party', 'tophat', 'bandana'], ''), size: 1.2 + Math.random() * 0.3 });
+  scene.add(G.root);
+  const out = new THREE.Vector3(coinPos.x, 0, coinPos.z); if (out.lengthSq() < 0.01) out.set(0, 0, 1); out.normalize();
+  const start = coinPos.clone().addScaledVector(out, 7); start.y = 0; const stand = coinPos.clone().addScaledVector(out, 0.8); stand.y = 0;
+  const yawTo = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
+  const pose = (ph, amt) => { G.legs[0].rotation.x = Math.sin(ph) * 0.65 * amt; G.legs[1].rotation.x = -Math.sin(ph) * 0.65 * amt; G.arms[0].rotation.x = -Math.sin(ph) * 0.5 * amt; G.arms[1].rotation.x = Math.sin(ph) * 0.5 * amt; };
+  const steps = [], S2 = (d, f, st) => steps.push({ d, f, start: st }); let y0, from, to;
+  S2(0.01, () => G.root.position.copy(start), () => evilLaugh(6, 260));
+  { const d = start.distanceTo(stand); S2(d / 3.4, u => { G.root.position.lerpVectors(start, stand, u); G.root.rotation.y = yawTo(start, stand); pose(u * d * 4.5, 1.2); }); }
+  S2(0.25, u => { G.root.rotation.y = lerpAng(y0, yawTo(stand, coinPos), u); pose(0, 0); }, () => { y0 = G.root.rotation.y; });
+  S2(0.5, u => { G.body.rotation.x = 0.75 * ease(u); G.arms[1].rotation.x = -1.1 * ease(u); if (u > 0.6) coin.position.lerp(wpos(G.arms[1].hand), (u - 0.6) / 0.4); if (u >= 1) goblin.hold = true; });
+  S2(0.4, u => { G.body.rotation.x = 0.75 * (1 - ease(u)); G.arms[1].rotation.x = -1.1 * (1 - ease(u)); });
+  // looks at the box… then slowly turns to look right at YOU
+  S2(0.6, u => { G.root.rotation.y = lerpAng(y0, yawTo(stand, new THREE.Vector3(0, 0, 0)), ease(u)); }, () => { y0 = G.root.rotation.y; speak('Back in the box? Hmm…', 0.8, 1.0); });
+  S2(1.0, u => { G.head.rotation.x = 0.2 * Math.sin(u * 6); }, () => {});
+  S2(0.7, u => { const c = camera.position; G.root.rotation.y = lerpAng(y0, yawTo(stand, c), ease(u)); }, () => { y0 = G.root.rotation.y; speak('Nah.', 0.5, 0.9); });
+  S2(0.55, u => { const e = ease(u); G.arms[1].rotation.x = 1.4 * e; G.body.rotation.x = -0.25 * e; G.head.rotation.x = -0.2 * e; });
+  S2(0.5, u => { const k = Math.min(1, u * 3); G.arms[1].rotation.x = 1.4 - 3.6 * ease(k); G.body.rotation.x = -0.25 + 0.5 * Math.sin(Math.PI * k);
+      const c = camera.position.clone(), dir = new THREE.Vector3(); camera.getWorldDirection(dir); to = c.addScaledVector(dir, 0.6); coin.position.lerpVectors(from, to, u * u); coin.rotation.x += 0.6; coin.scale.setScalar(1 + u * 1.5); },
+    () => { goblin.hold = false; from = coin.position.clone(); tone('sawtooth', 200, 900, 0.4, 0.1); });
+  S2(0.01, () => {}, () => { coin.visible = false; thudSfx(1); tone('square', 120, 60, 0.3, 0.2); noiseSfx('highpass', 4000, 1500, 0.5, 0.5, 2); shake = Math.max(shake, 0.8);
+    let cr = document.getElementById('crack'); if (!cr) { cr = document.createElement('div'); cr.id = 'crack'; cr.style.cssText = 'position:fixed;inset:0;z-index:22;pointer-events:none;transition:opacity .6s'; document.body.appendChild(cr); }
+    const cx = 48 + Math.random() * 6, cy = 42 + Math.random() * 6, rays = Array.from({ length: 11 }, (_, i) => { const a = i / 11 * Math.PI * 2 + Math.random() * 0.4, L = 30 + Math.random() * 60; let x = cx, y = cy, d = `M${cx} ${cy}`; for (let k = 0; k < 4; k++) { x += Math.cos(a + (Math.random() - .5) * 0.5) * L / 4; y += Math.sin(a + (Math.random() - .5) * 0.5) * L / 4 * 1.6; d += ` L${x.toFixed(1)} ${y.toFixed(1)}`; } return d; });
+    cr.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" style="width:100%;height:100%"><g fill="none" stroke="#fff" stroke-width="0.35" stroke-linecap="round" opacity=".9">${rays.map(d => `<path d="${d}"/>`).join('')}<circle cx="${cx}" cy="${cy}" r="2.2"/><circle cx="${cx}" cy="${cy}" r="4.5" stroke-dasharray="1.5 2"/></g><circle cx="${cx}" cy="${cy}" r="1.6" fill="#f2c230"/></svg>`; cr.style.opacity = 1; });
+  S2(1.6, u => { G.jaw.scale.y = 0.32 + 0.7 * Math.abs(Math.sin(u * 20)); G.arms.forEach(a2 => a2.rotation.x = -2.4 * Math.sin(Math.PI * Math.min(1, u * 1.5))); G.root.position.y = Math.abs(Math.sin(u * 12)) * 0.3; },
+    () => { evilLaugh(9, 230); setTimeout(() => speak(`${tosser ? tosser.name : 'You'}, you STILL have to drink!`, 0.7, 1.1), 500); });
+  const far = stand.clone().addScaledVector(out, 10);
+  S2(0.3, u => { G.root.rotation.y = lerpAng(y0, yawTo(stand, far), u); }, () => { y0 = G.root.rotation.y; G.jaw.scale.y = 0.32; });
+  S2(1.4, u => { G.root.position.lerpVectors(stand, far, u); G.root.position.y = Math.abs(Math.sin(u * Math.PI * 3)) * 1.2; G.root.rotation.y = yawTo(stand, far); pose(u * 30, 1.2); });
+  goblin = { G, steps, i: 0, t: 0, started: false, hold: false, after: () => {
+    const cr = document.getElementById('crack'); if (cr) { cr.style.opacity = 0; setTimeout(() => cr.remove(), 700); }
+    coin.visible = false; coin.scale.set(1, 1, 1);
+    if (tosser) { drink(tosser); state.rounds++; showResult(`${tosser.name} drinks! 🍺`, 'The goblin threw the coin at the camera. Rude. Still counts as a miss.', tosser.color); addLog(`🎯 Goblin threw ${tosser.name}'s coin at the camera → drinks`); startDrinkHold([tosser], tosser.name); }
+  } }; jazzDuck(true); renderUI();
+}
+function startRescue(coinPos, tosser, force) {
+  { const k = rescueKind(force); if (k === 'biker') return startBiker(coinPos); if (k === 'camera') return startCamThrow(coinPos, tosser); }
   const G = buildGoblin({ skin: SKINS[Math.floor(Math.random() * SKINS.length)], eye: pickOther(['#ffe14d', '#ff5a3c', '#b6ff4d', '#ffffff'], ''), hat: pickOther(['none', 'party', 'crown', 'tophat', 'bandana'], ''), size: 1.15 + Math.random() * 0.35 });
   scene.add(G.root);
   const laughBase = 230 + Math.random() * 160;
@@ -9874,7 +10024,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796203867';
+const BUILD = '1796204286';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
