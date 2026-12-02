@@ -2571,7 +2571,7 @@ SKIN_DRAW.cyber = {
 
 // ===================== HOLIDAY MAPS + BOXES =====================
 // ---------- Hanukkah: "Bubbe's House" ----------
-const HOLIDAY_ON = /[?&#]holiday/.test(location.href);   // concept preview only until approved
+const HOLIDAY_ON = true;
 if (HOLIDAY_ON) { MAPS.push({ id: 'hanukkah', name: "Bubbe's Hanukkah", emoji: '🕎' }); MAPS.push({ id: 'xmas', name: 'Christmas Village', emoji: '🎄' }); }
 const HK_BLUE = '#1f4fa8', HK_LT = '#7fb2ff', HK_GOLD = '#f2c230';
 function starOfDavid(g, x, y, R, col, lw) { g.save(); g.translate(x, y); g.strokeStyle = col; g.lineWidth = lw || R * 0.12; g.lineJoin = 'round'; [0, Math.PI].forEach(r0 => { g.beginPath(); for (let k = 0; k < 3; k++) { const a = r0 - Math.PI / 2 + k * Math.PI * 2 / 3; g.lineTo(Math.cos(a) * R, Math.sin(a) * R); } g.closePath(); g.stroke(); }); g.restore(); }
@@ -9574,7 +9574,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796199011';
+const BUILD = '1796199295';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
