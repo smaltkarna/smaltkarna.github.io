@@ -272,6 +272,7 @@
   #rwHud .rw-top .l3{font:800 clamp(16px,1.6vw,22px) Inter,sans-serif;color:#e6d8f0;margin-top:.6vh}
   /* ---- end runway ---- */
   /* ---- Quiz Dungeon ---- */
+  body.cutscene::before,body.cutscene::after{content:"";position:fixed;left:0;right:0;height:9vh;background:#000;z-index:25;pointer-events:none}body.cutscene::before{top:0}body.cutscene::after{bottom:0}
   body.cutscene #eTicket,body.cutscene #eRules,body.cutscene #eTurn,body.cutscene #eBtns,body.cutscene #gamePanel,body.cutscene #result,body.cutscene #hud{display:none!important}
   body.tqShow #eTicket,body.tqShow #eRules,body.tqShow #eTurn,body.tqShow #gamePanel,body.tqShow #mini,body.tqShow #result,body.tqShow #hud{display:none!important}
   #tqHud{position:fixed;inset:0;z-index:30;font-family:Inter,system-ui,sans-serif;color:#fff;overflow:hidden}
@@ -2778,51 +2779,52 @@ SKIN_DRAW.santa = {
 // ===================== JAZZ CLUB + DESERT LAB MAPS =====================
 MAPS.push({ id: 'jazz', name: 'The Blue Goblin', emoji: '🎷' });
 MAPS.push({ id: 'desert', name: 'Desert Cook', emoji: '🌵' });
-GROUND_MORE.jazz = () => canvasTex(1024, 1024, (g, w) => { const n = 8, c = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { g.fillStyle = (i + j) % 2 ? '#1a1414' : '#d8ccb4'; g.fillRect(i * c, j * c, c, c); } const r = mulberry32(51); for (let i = 0; i < 6000; i++) { g.fillStyle = `rgba(${r() < .5 ? '0,0,0' : '255,255,255'},${r() * 0.06})`; g.fillRect(r() * w, r() * w, 3, 3); } }, 3);
+GROUND_MORE.jazz = () => canvasTex(1024, 1024, (g, w) => { const n = 8, c = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { g.fillStyle = (i + j) % 2 ? '#1a1414' : '#a89878'; g.fillRect(i * c, j * c, c, c); } const r = mulberry32(51); for (let i = 0; i < 6000; i++) { g.fillStyle = `rgba(${r() < .5 ? '0,0,0' : '255,255,255'},${r() * 0.06})`; g.fillRect(r() * w, r() * w, 3, 3); } }, 3);
 MAP_BUILD.jazz = g => {
   const st = new THREE.Group(); g.add(st); const face = (x, z) => Math.atan2(-x, 17 - z);
-  // stage at the back with a band of goblins
-  addM(st, new THREE.BoxGeometry(18, 1, 7), mstd('#3a1e12', { roughness: 0.5 }), 0, 0.5, -17);
-  addM(st, new THREE.BoxGeometry(18.4, 0.12, 7.4), mstd('#c8a040', { metalness: 0.6, roughness: 0.3 }), 0, 1.03, -17);
-  const curtain = mstd('#6a0f1a', { roughness: 0.9 }); for (let i = 0; i < 24; i++) addM(st, new THREE.CylinderGeometry(0.45, 0.45, 12, 8), curtain, -11 + i * 0.95, 6, -20.6);
-  [-1, 1].forEach(s2 => { for (let i = 0; i < 4; i++) addM(st, new THREE.CylinderGeometry(0.5, 0.5, 12, 8), curtain, s2 * (9.6 + i * 0.6), 6, -19 + i * 0.3); });
-  // neon sign
-  addM(g, new THREE.PlaneGeometry(14, 2.4), neonTex(1024, 176, (q, w, h) => { q.fillStyle = 'rgba(0,0,0,0)'; q.fillRect(0, 0, w, h); glow(q, '#3ab4ff', 28); q.fillStyle = '#bfe6ff'; q.font = 'italic 900 118px Georgia, serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('The Blue Goblin', w / 2, h / 2 + 6); }), 0, 11.5, -20.2);
+  // the stage sits to the RIGHT of the box so it's in view from the normal camera
+  const S = new THREE.Group(); S.position.set(13.5, 0, -2); S.rotation.y = -Math.PI / 2 + 0.35; g.add(S);
+  addM(S, new THREE.BoxGeometry(14, 1, 7), mstd('#3a1e12', { roughness: 0.5 }), 0, 0.5, 0);
+  addM(S, new THREE.BoxGeometry(14.3, 0.12, 7.3), mstd('#c8a040', { metalness: 0.6, roughness: 0.3 }), 0, 1.03, 0);
+  const curtain = mstd('#7a1020', { roughness: 0.85 }); for (let i = 0; i < 18; i++) addM(S, new THREE.CylinderGeometry(0.42, 0.42, 10, 8), curtain, -7.6 + i * 0.9, 5, -3.6);
+  addM(S, new THREE.BoxGeometry(15.5, 1.2, 0.6), mstd('#c8a040', { metalness: 0.6, roughness: 0.3 }), 0, 10.2, -3.2);
+  addM(S, new THREE.PlaneGeometry(11, 1.9), neonTex(1024, 176, (q, w, h) => { glow(q, '#3ab4ff', 30); q.fillStyle = '#d8f0ff'; q.font = 'italic 900 118px Georgia, serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('The Blue Goblin', w / 2, h / 2 + 6); }), 0, 8.4, -3.1);
   const band = [];
-  const player = (x, z, inst) => { const G = buildGoblin({ skin: SKINS[band.length % SKINS.length], eye: '#ffe14d', hat: 'none', outfit: 'none', size: 1.25 }); try { WR.dress(G, { head: { id: 'fedora', c: 0 }, top: { id: 'tux', c: 0 }, bottom: { id: 'suit', c: 0 }, shoes: { id: 'loafers', c: 0 }, acc: { id: inst === 'bass' ? 'shades' : 'bowtie', c: 1 } }); } catch (e) {}
-    G.root.scale.setScalar(1.8); G.root.position.set(x, 1.1, z); G.root.rotation.y = face(x, z); g.add(G.root); band.push({ G, inst }); return G; };
-  const brass = mstd('#e8b830', { metalness: 0.9, roughness: 0.2 });
-  // sax
-  const sx = player(-4.5, -16, 'sax'); { const s = new THREE.Group(); sx.arms[1].hand.add(s); const pts = [new THREE.Vector3(0, 0.25, 0.1), new THREE.Vector3(0, -0.1, 0.18), new THREE.Vector3(0, -0.3, 0.12), new THREE.Vector3(0.05, -0.35, -0.05), new THREE.Vector3(0.05, -0.15, -0.12)]; addM(s, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, 0.04, 8), brass, 0, 0, 0); addM(s, new THREE.ConeGeometry(0.08, 0.14, 12, 1, true), brass, 0.05, -0.08, -0.12).rotation.x = Math.PI; sx.arms.forEach(a => a.rotation.x = -1.2); }
-  // double bass
-  const bs = player(0, -17.5, 'bass'); { const b = new THREE.Group(); b.position.set(0.9, 1.1, -16.8); g.add(b); addM(b, new THREE.SphereGeometry(0.75, 16, 12), mstd('#7a3a12', { roughness: 0.4 }), 0, 1.0, 0).scale.set(1, 1.5, 0.45); addM(b, new THREE.BoxGeometry(0.12, 2.0, 0.08), mstd('#1a1a1a'), 0, 2.8, 0.1); bs.arms.forEach(a => a.rotation.x = -0.9); }
-  // piano
-  const pn = player(5, -16.5, 'piano'); { const p = new THREE.Group(); p.position.set(6.2, 1.1, -15.5); p.rotation.y = -0.6; g.add(p); addM(p, new THREE.BoxGeometry(3.2, 1.2, 2), mstd('#0d0d0d', { roughness: 0.15, metalness: 0.3 }), 0, 1.4, 0); addM(p, new THREE.BoxGeometry(3, 0.08, 0.5), mstd('#f4f0e6'), 0, 2.05, 1.05); for (let i = 0; i < 4; i++) addM(p, new THREE.BoxGeometry(0.12, 0.8, 0.12), mstd('#0d0d0d'), -1.4 + (i % 2) * 2.8, 0.4, -0.8 + Math.floor(i / 2) * 1.6); pn.arms.forEach(a => a.rotation.x = -1.3); }
-  // drums
-  const dr = player(-0.2, -19.4, 'drums'); { const d = new THREE.Group(); d.position.set(-0.2, 1.1, -18.6); g.add(d); addM(d, new THREE.CylinderGeometry(0.8, 0.8, 0.6, 20), mstd('#c82030'), 0, 0.8, 0).rotation.x = Math.PI / 2; [[-1, 1.4], [1, 1.4]].forEach(([x, y]) => addM(d, new THREE.CylinderGeometry(0.4, 0.4, 0.3, 16), mstd('#c82030'), x, y, 0.3)); addM(d, new THREE.CylinderGeometry(0.55, 0.55, 0.03, 20), brass, 1.4, 2.2, 0.2); }
-  // spotlights on the band
-  [[-4.5, '#ffb46a'], [0, '#8ac8ff'], [5, '#ffb46a']].forEach(([x, c]) => { addM(g, new THREE.ConeGeometry(2.6, 14, 24, 1, true), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.07, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), x, 8, -12.5).rotation.x = 0.6; });
-  { const sp = new THREE.PointLight('#ffc890', 1.4, 22, 1.6); sp.position.set(0, 7, -14); g.add(sp); }
-  // little round tables with candles + martinis
+  const player = (x, z, inst, acc) => { const G = buildGoblin({ skin: SKINS[band.length % SKINS.length], eye: '#ffe14d', hat: 'none', outfit: 'none', size: 1.25 }); try { WR.dress(G, { head: { id: 'fedora', c: 0 }, top: { id: 'tux', c: 0 }, bottom: { id: 'suit', c: 0 }, shoes: { id: 'loafers', c: 0 }, acc: { id: acc, c: 1 } }); } catch (e) {}
+    G.root.scale.setScalar(2.1); G.root.position.set(x, 1.1, z); G.root.rotation.y = 0; S.add(G.root); band.push({ G, inst }); return G; };
+  const brass = mstd('#e8b830', { metalness: 0.85, roughness: 0.2 });
+  const sx = player(-4.2, 0.8, 'sax', 'bowtie'); { const s2 = new THREE.Group(); sx.arms[1].hand.add(s2); const pts = [new THREE.Vector3(0, 0.25, 0.1), new THREE.Vector3(0, -0.1, 0.18), new THREE.Vector3(0, -0.3, 0.12), new THREE.Vector3(0.05, -0.35, -0.05), new THREE.Vector3(0.05, -0.15, -0.12)]; addM(s2, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 20, 0.045, 8), brass, 0, 0, 0); addM(s2, new THREE.ConeGeometry(0.09, 0.15, 12, 1, true), brass, 0.05, -0.08, -0.13).rotation.x = Math.PI; sx.arms.forEach(a => a.rotation.x = -1.2); }
+  const bs = player(-1.3, -1.2, 'bass', 'shades'); { const bb = new THREE.Group(); bb.position.set(-0.4, 1.1, -0.6); S.add(bb); addM(bb, new THREE.SphereGeometry(0.85, 16, 12), mstd('#7a3a12', { roughness: 0.35 }), 0, 1.1, 0).scale.set(1, 1.5, 0.45); addM(bb, new THREE.BoxGeometry(0.13, 2.4, 0.09), mstd('#1a1a1a'), 0, 3.2, 0.1); bs.arms.forEach(a => a.rotation.x = -0.9); }
+  const pn = player(2.4, -0.6, 'piano', 'bowtie'); { const p = new THREE.Group(); p.position.set(3.6, 1.1, 0.6); S.add(p); addM(p, new THREE.BoxGeometry(3.4, 1.3, 2.2), mstd('#0d0d0d', { roughness: 0.12, metalness: 0.3 }), 0, 1.45, 0); addM(p, new THREE.BoxGeometry(3.2, 0.08, 0.55), mstd('#f4f0e6'), 0, 2.14, 1.15); for (let i = 0; i < 4; i++) addM(p, new THREE.BoxGeometry(0.12, 0.85, 0.12), mstd('#0d0d0d'), -1.5 + (i % 2) * 3, 0.42, -0.9 + Math.floor(i / 2) * 1.8); pn.arms.forEach(a => a.rotation.x = -1.3); }
+  const dr = player(0.8, -2.6, 'drums', 'shades'); { const d = new THREE.Group(); d.position.set(0.8, 1.1, -1.7); S.add(d); addM(d, new THREE.CylinderGeometry(0.85, 0.85, 0.6, 20), mstd('#c82030', { roughness: 0.3 }), 0, 0.85, 0).rotation.x = Math.PI / 2; [[-1, 1.5], [1, 1.5]].forEach(([x, y]) => addM(d, new THREE.CylinderGeometry(0.42, 0.42, 0.32, 16), mstd('#c82030', { roughness: 0.3 }), x, y, 0.3)); addM(d, new THREE.CylinderGeometry(0.6, 0.6, 0.03, 20), brass, 1.5, 2.4, 0.2); addM(d, new THREE.CylinderGeometry(0.6, 0.6, 0.03, 20), brass, -1.5, 2.3, 0.2); }
+  // stage light pools + beams
+  [[-4.2, '#ffb46a'], [-1, '#8ac8ff'], [3, '#ff8ac8']].forEach(([x, c]) => { addM(S, new THREE.CircleGeometry(1.8, 32), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.18, depthWrite: false, blending: THREE.AdditiveBlending }), x, 1.1, 0.4).rotation.x = -Math.PI / 2;
+    addM(S, new THREE.ConeGeometry(1.8, 9, 24, 1, true), new THREE.MeshBasicMaterial({ color: c, transparent: true, opacity: 0.06, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending }), x, 5.6, 0.4); });
+  { const sp = new THREE.PointLight('#ffc890', 1.6, 18, 1.5); sp.position.set(11, 6, -1); g.add(sp); }
+  // cozy tables with candles + martinis around the room
   const flames = [];
-  ring(9, 12, 16, 33, a => Math.cos(a) > 0.55 || Math.cos(a) < -0.55).forEach(([x, z], i) => {
+  ring(8, 11, 15, 33, a => Math.cos(a) > 0.55 || Math.sin(a) > 0.35).forEach(([x, z], i) => {
     addM(st, new THREE.CylinderGeometry(1.1, 1.1, 0.08, 24), mstd('#2a1a12', { roughness: 0.3 }), x, 1.6, z); addM(st, new THREE.CylinderGeometry(0.1, 0.25, 1.6, 10), mstd('#c8a040', { metalness: 0.7, roughness: 0.3 }), x, 0.8, z); addM(st, new THREE.CylinderGeometry(1.15, 1.15, 0.02, 24), mstd('#f0e8d8'), x, 1.65, z);
-    addM(st, new THREE.CylinderGeometry(0.12, 0.12, 0.25, 10), new THREE.MeshStandardMaterial({ color: '#c8202a', transparent: true, opacity: 0.7 }), x + 0.3, 1.8, z); const f = addM(g, new THREE.SphereGeometry(0.06, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffc060' }), x + 0.3, 1.98, z); flames.push(f);
+    addM(st, new THREE.CylinderGeometry(0.12, 0.12, 0.25, 10), new THREE.MeshStandardMaterial({ color: '#c8202a', transparent: true, opacity: 0.7 }), x + 0.3, 1.8, z); const f = addM(g, new THREE.SphereGeometry(0.07, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffc060' }), x + 0.3, 1.98, z); flames.push(f);
     addM(st, new THREE.ConeGeometry(0.2, 0.22, 16, 1, true), new THREE.MeshStandardMaterial({ color: '#e8f4ff', transparent: true, opacity: 0.5, side: THREE.DoubleSide }), x - 0.3, 1.95, z + 0.1).rotation.x = Math.PI; addM(st, new THREE.CylinderGeometry(0.015, 0.015, 0.25, 6), mstd('#e8f4ff'), x - 0.3, 1.75, z + 0.1); addM(st, new THREE.SphereGeometry(0.035, 8, 6), mstd('#5a8a2a'), x - 0.3, 1.97, z + 0.1);
     [-1, 1].forEach(s2 => { const a = Math.atan2(x, z) + s2 * 0.6; addM(st, new THREE.CylinderGeometry(0.4, 0.4, 0.1, 16), mstd('#7a1a22', { roughness: 0.8 }), x + Math.sin(a) * 1.6, 1.0, z + Math.cos(a) * 1.6); addM(st, new THREE.CylinderGeometry(0.05, 0.05, 1, 6), mstd('#c8a040', { metalness: 0.7 }), x + Math.sin(a) * 1.6, 0.5, z + Math.cos(a) * 1.6); }); });
-  // bar on the right with bottles
-  addM(st, new THREE.BoxGeometry(2, 2.2, 12), mstd('#3a1e12', { roughness: 0.4 }), 20, 1.1, -3); addM(st, new THREE.BoxGeometry(2.4, 0.15, 12.4), mstd('#c8a040', { metalness: 0.6, roughness: 0.3 }), 20, 2.25, -3);
-  addM(st, new THREE.BoxGeometry(0.5, 5, 13), mstd('#1a0e0a'), 23, 3.5, -3); { const r = mulberry32(8); for (let i = 0; i < 22; i++) { const z = -9 + i * 0.55, sh = i % 2; addM(st, new THREE.CylinderGeometry(0.14, 0.16, 0.7 + r() * 0.3, 10), new THREE.MeshStandardMaterial({ color: ['#3a7a2a', '#8a4a1a', '#c8c8d0', '#5a1a2a', '#c89a3a'][i % 5], transparent: true, opacity: 0.85, roughness: 0.1 }), 22.5, 2.9 + sh * 1.6, z); } }
-  // smoky haze + gentle bulbs overhead
-  const haze = []; for (let i = 0; i < 10; i++) { const m = addM(g, new THREE.PlaneGeometry(14, 4), new THREE.MeshBasicMaterial({ color: '#8aa0c8', transparent: true, opacity: 0.035, depthWrite: false }), (i - 5) * 4, 6 + (i % 3), -12 + (i % 4) * 4); m.rotation.x = -0.2; haze.push(m); }
+  // the bar on the LEFT, backlit bottles
+  const BR = new THREE.Group(); BR.position.set(-14, 0, -3); BR.rotation.y = Math.PI / 2 - 0.35; g.add(BR);
+  addM(BR, new THREE.BoxGeometry(12, 2.2, 2), mstd('#3a1e12', { roughness: 0.4 }), 0, 1.1, 0); addM(BR, new THREE.BoxGeometry(12.4, 0.15, 2.4), mstd('#c8a040', { metalness: 0.6, roughness: 0.3 }), 0, 2.25, 0);
+  addM(BR, new THREE.BoxGeometry(13, 5, 0.4), mstd('#1a0e0a'), 0, 3.5, -3); addM(BR, new THREE.PlaneGeometry(12, 3.6), neonTex(512, 160, (q, w, h) => { const gr = q.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#ffb060'); gr.addColorStop(1, '#5a2a10'); q.fillStyle = gr; q.fillRect(0, 0, w, h); }), 0, 3.7, -2.78);
+  { const r = mulberry32(8); for (let i = 0; i < 24; i++) addM(BR, new THREE.CylinderGeometry(0.14, 0.16, 0.7 + r() * 0.3, 10), new THREE.MeshStandardMaterial({ color: ['#3a7a2a', '#8a4a1a', '#c8c8d0', '#5a1a2a', '#c89a3a'][i % 5], transparent: true, opacity: 0.85, roughness: 0.1 }), -5.5 + (i % 12) * 1, 2.6 + Math.floor(i / 12) * 1.7, -2.5); }
+  for (let i = 0; i < 5; i++) { addM(BR, new THREE.CylinderGeometry(0.4, 0.4, 0.1, 14), mstd('#7a1a22'), -4 + i * 2, 1.7, 1.6); addM(BR, new THREE.CylinderGeometry(0.06, 0.06, 1.7, 6), mstd('#c8a040', { metalness: 0.7 }), -4 + i * 2, 0.85, 1.6); }
+  // hanging globe lights
+  for (let i = 0; i < 7; i++) { const x = -15 + i * 5, z = -10 + (i % 2) * 4; addM(st, new THREE.CylinderGeometry(0.02, 0.02, 4, 4), mstd('#111'), x, 13, z); addM(g, new THREE.SphereGeometry(0.4, 12, 10), new THREE.MeshBasicMaterial({ color: '#ffd8a0' }), x, 11, z); }
+  const haze = []; for (let i = 0; i < 8; i++) { const m = addM(g, new THREE.PlaneGeometry(14, 4), new THREE.MeshBasicMaterial({ color: '#8aa0c8', transparent: true, opacity: 0.03, depthWrite: false }), (i - 4) * 5, 6 + (i % 3), -12 + (i % 4) * 4); m.rotation.x = -0.2; haze.push(m); }
   mergeStatic(st);
   mapTick = t => {
     band.forEach((b, i) => { const G = b.G, k = t * 2.1 + i; G.body.rotation.z = 0.08 * Math.sin(k); G.head.rotation.z = 0.12 * Math.sin(k * 2); G.head.rotation.x = -0.1 + 0.08 * Math.sin(k * 2);
       if (b.inst === 'drums') G.arms.forEach((a, j) => a.rotation.x = -1.3 + 0.35 * Math.sin(t * 8 + j * Math.PI)); else if (b.inst === 'piano') G.arms.forEach((a, j) => a.rotation.x = -1.3 + 0.12 * Math.sin(t * 6 + j * 2)); else if (b.inst === 'bass') G.arms[1].rotation.x = -0.9 + 0.2 * Math.sin(t * 4.2); else G.body.rotation.x = -0.12 + 0.12 * Math.sin(k * 0.7); });
     flames.forEach((f, i) => f.scale.setScalar(1 + 0.25 * Math.sin(t * 11 + i * 3)));
-    haze.forEach((h, i) => { h.position.x += Math.sin(t * 0.1 + i) * 0.004; h.material.opacity = 0.03 + 0.01 * Math.sin(t * 0.3 + i); });
+    haze.forEach((h, i) => { h.position.x += Math.sin(t * 0.1 + i) * 0.004; });
   };
-  return { bg: '#07070e', fog: [25, 70], hemi: ['#6a7aa8', '#1a0e0a', 0.35], sun: ['#ffd8a0', 0.45], pendant: 0.45, ground: 'jazz', groundRough: 0.25 };
+  return { bg: '#0b0912', fog: [30, 80], hemi: ['#8a8ab8', '#2a1a12', 0.5], sun: ['#ffd8a0', 0.55], pendant: 0.7, ground: 'jazz', groundRough: 0.4 };
 };
 GROUND_MORE.desert = () => canvasTex(1024, 1024, (g, w) => { g.fillStyle = '#d8a86a'; g.fillRect(0, 0, w, w); const r = mulberry32(61); for (let i = 0; i < 12000; i++) { const v = r(); g.fillStyle = v < 0.5 ? `rgba(150,90,40,${r() * 0.12})` : `rgba(255,230,190,${r() * 0.12})`; g.fillRect(r() * w, r() * w, 2 + r() * 3, 2 + r() * 3); }
   g.strokeStyle = 'rgba(120,70,30,0.15)'; g.lineWidth = 3; for (let i = 0; i < 30; i++) { g.beginPath(); const x = r() * w, y = r() * w; g.moveTo(x, y); g.bezierCurveTo(x + 40, y - 10, x + 80, y + 10, x + 140, y); g.stroke(); } }, 3);
@@ -2875,7 +2877,7 @@ function macHeadband(X) { const t = new THREE.Mesh(new THREE.TorusGeometry(0.34,
 function macHammer(X) { const h = new THREE.Group(); X.arms[1].hand.add(h); const a = addM(h, new THREE.CylinderGeometry(0.05, 0.05, 1.1, 8), mstd('#6a4a2a'), 0, -0.3, 0.2); a.rotation.x = 1.2; addM(h, new THREE.BoxGeometry(0.42, 0.26, 0.26), mstd('#8a8f98', { metalness: 0.5, roughness: 0.3 }), 0, -0.1, 0.7); return h; }
 function buildMaccabees(G) {
   const g = new THREE.Group(); g.position.copy(MACP);
-  const marble = mstd('#e0d6bc', { roughness: 0.5 }), stone = mstd('#8a7a62', { roughness: 0.9 });
+  const marble = mstd('#e0d6bc', { roughness: 0.5 }), stone = mstd('#4a3e32', { roughness: 0.95 });
   addM(g, new THREE.CylinderGeometry(16, 17, 0.4, 48), stone, 0, -0.2, 0);
   addM(g, new THREE.CylinderGeometry(60, 60, 0.1, 32), mstd('#2a2440'), 0, -0.45, 0);
   // the temple front
@@ -2905,9 +2907,8 @@ function buildMaccabees(G) {
     addM(S.arms[1].hand, new THREE.CylinderGeometry(0.03, 0.03, 2.2, 6), mstd('#6a4a2a'), 0, 0, 0); addM(S.arms[1].hand, new THREE.ConeGeometry(0.08, 0.3, 6), mstd('#aaaaaa', { metalness: 0.5 }), 0, 1.2, 0);
     army.push({ G: S, from: new THREE.Vector3(x, 0, z), to: new THREE.Vector3(x - 7.6, 0, z) }); });
   // the Maccabees (the main goblin is Judah)
-  const mac = [[-9.6, 2.8, '#5fb88a'], [-10.2, 5.2, '#8fd06a'], [-8.4, 5.8, '#7ac25a']].map(([x, z, sk]) => { const M = gob({ skin: sk, size: 1.25 }, x, z, Math.PI / 2); macHeadband(M); macHammer(M); return M; });
-  macHeadband(G); macHammer(G);
-  const jug = new THREE.Group(); addM(jug, new THREE.SphereGeometry(0.16, 12, 10), mstd('#c8803a'), 0, 0, 0.3); addM(jug, new THREE.CylinderGeometry(0.05, 0.07, 0.16, 8), mstd('#c8803a'), 0, 0.18, 0.3); jug.visible = false; G.arms[0].hand.add(jug);
+  const mac = [[-8.6, 3.4, '#6fbf4a', 1.45], [-9.6, 2.0, '#5fb88a', 1.25], [-10.0, 4.6, '#8fd06a', 1.25], [-9.2, 5.8, '#7ac25a', 1.2]].map(([x, z, sk, sz]) => { const M = gob({ skin: sk, size: sz }, x, z, Math.PI / 2); macHeadband(M); macHammer(M); return M; });
+  const jug = new THREE.Group(); addM(jug, new THREE.SphereGeometry(0.16, 12, 10), mstd('#c8803a'), 0, 0, 0.3); addM(jug, new THREE.CylinderGeometry(0.05, 0.07, 0.16, 8), mstd('#c8803a'), 0, 0.18, 0.3); jug.visible = false; mac[0].arms[0].hand.add(jug);
   return { g, coinR, men, flames, light, army, mac, jug };
 }
 // ---------- random live events on every map (one every ~40-80 s, never during cutscenes) ----------
@@ -5291,67 +5292,85 @@ function startGoblin(coinPos, forceAct) {
     S2(1.15, u => { G.root.position.set(stand.x, THREE.MathUtils.lerp(16, TOP, u * u), stand.z); G.root.rotation.y = faceYaw + (1 - u) * 14; G.arms[0].rotation.x = -2.8; G.legs.forEach((l, i) => l.rotation.x = Math.sin(u * 30 + i * 3) * 0.6); }, wheeSfx);
     S2(0.01, () => neutral()); squash(); cackle();
   } else if (plan.act === 'maccabees') {
-    // ---- cut-scene: the story of Hanukkah, goblin edition ----
+    // ---- cut-scene: the story of Hanukkah, goblin edition (letterboxed, shot by shot) ----
     let SET = null, env = null; const Q = (x, y, z) => MACP.clone().add(new THREE.Vector3(x, y, z));
+    const cam = { p: new THREE.Vector3(), t: new THREE.Vector3() };
     const camAt = (p, t) => { goblin.cam = goblin.cam || { pos: new THREE.Vector3(), tgt: new THREE.Vector3() }; goblin.cam.pos.copy(p); goblin.cam.tgt.copy(t); };
+    const dolly = (p0, p1, t0, t1, u) => { const e = ease(u); camAt(p0.clone().lerp(p1, e), t0.clone().lerp(t1, e)); };
     const fade = v => { $('#fade').style.opacity = v; };
     const cap = h => { const c = $('#cutCap'); if (h) { c.innerHTML = h; c.classList.add('on'); } else c.classList.remove('on'); };
-    const walkPose = (X, ph, amt) => { X.legs[0].rotation.x = Math.sin(ph) * 0.65 * amt; X.legs[1].rotation.x = -Math.sin(ph) * 0.65 * amt; X.arms[0].rotation.x = -Math.sin(ph) * 0.5 * amt; };
-    S2(0.5, u => fade(u), () => { goblin.camR = 7.5; cleanups.push(() => { fade(0); cap(null); document.body.classList.remove('cutscene'); if (SET && SET.g.parent) scene.remove(SET.g); if (SET) disposeTree(SET.g, false); MACSET = null; if (env) { scene.background.copy(env.bg); scene.fog.color.copy(env.fc); scene.fog.near = env.fn; scene.fog.far = env.ff; } goblin.cam = null; }); });
+    const legs = (X, ph, amt) => { X.legs[0].rotation.x = Math.sin(ph) * 0.7 * amt; X.legs[1].rotation.x = -Math.sin(ph) * 0.7 * amt; X.arms[0].rotation.x = -Math.sin(ph) * 0.5 * amt; };
+    const L = (x, y, z) => new THREE.Vector3(x, y, z);
+    S2(0.5, u => fade(u), () => { goblin.camR = 7.5; cleanups.push(() => { fade(0); cap(null); document.body.classList.remove('cutscene'); G.root.visible = true; if (SET && SET.g.parent) scene.remove(SET.g); if (SET) disposeTree(SET.g, false); MACSET = null; if (env) { scene.background.copy(env.bg); scene.fog.color.copy(env.fc); scene.fog.near = env.fn; scene.fog.far = env.ff; } goblin.cam = null; }); });
     S2(0.01, () => {}, () => {
-      SET = buildMaccabees(G); scene.add(SET.g); MACSET = SET;
+      SET = buildMaccabees(G); scene.add(SET.g); MACSET = SET; G.root.visible = false;
       env = { bg: scene.background.clone(), fc: scene.fog.color.clone(), fn: scene.fog.near, ff: scene.fog.far };
-      scene.background.set('#1a1a3a'); scene.fog.color.set('#1a1a3a'); scene.fog.near = 40; scene.fog.far = 140;
-      G.root.position.copy(Q(-9, 0, 4)); G.root.rotation.y = Math.PI / 2; neutral();
-      document.body.classList.add('cutscene'); camAt(Q(0, 4.5, 22), Q(0, 2.8, 0)); cap('Long ago… in the <b>Temple of the Pizza Box</b> 🕎'); musicStyle('klezmer');
+      scene.background.set('#141432'); scene.fog.color.set('#141432'); scene.fog.near = 30; scene.fog.far = 120;
+      document.body.classList.add('cutscene'); musicStyle('klezmer'); SPB = 60 / 100;
+      camAt(Q(0, 2.5, 18), Q(0, 2.6, -1)); cap('Long ago… the <b>Temple of the Pizza Box</b> 🕎');
     });
-    S2(0.6, u => fade(1 - u));
-    S2(3.2, u => { camAt(Q(0, 4.5 - 0.8 * u, 22 - 6 * u), Q(0, 2.6, 0)); SET.coinR.rotation.z = u * 3; });
-    // the evil king marches in
-    S2(0.01, () => {}, () => { cap('Then came the evil <b>King Antiochus Goblin</b> 👑'); evilLaugh(6, 160); });
-    S2(2.4, u => { SET.army.forEach((A, i) => { A.G.root.position.lerpVectors(A.from, A.to, ease(u)); walkPose(A.G, u * 16 + i, u < 1 ? 1 : 0); }); camAt(Q(9, 4.5, 16), Q(3, 1.8, 0)); });
-    S2(0.01, () => {}, () => SET.army.forEach(A => walkPose(A.G, 0, 0)));
-    // knocks over the menorah, grabs the coin
+    S2(0.7, u => fade(1 - u));
+    // 1) establishing push-in
+    S2(3.2, u => { dolly(Q(0, 2.5, 18), Q(0, 2.4, 9), Q(0, 2.6, -1), Q(0, 2.0, -0.6), u); SET.coinR.rotation.z = u * 4; });
+    // 2) the king marches in, side tracking shot
+    S2(0.01, () => {}, () => { cap('Then came the evil <b>King Antiochus Goblin</b> 👑'); SPB = 60 / 84; evilLaugh(6, 150); });
+    S2(3.4, u => { SET.army.forEach((A, i) => { A.G.root.position.lerpVectors(A.from, A.to, u); legs(A.G, u * 18 + i * 0.6, 1); A.G.root.position.y = Math.abs(Math.sin(u * 18 + i * 0.6)) * 0.08; });
+      const k = SET.army[0].G.root.position; camAt(Q(k.x + 1, 2.2, 8), Q(k.x - 1.5, 1.6, 0)); });
+    S2(0.01, () => {}, () => { SET.army.forEach(A => { legs(A.G, 0, 0); A.G.root.position.y = 0; }); cap(null); });
+    // 3) low-angle close-up: kicks the menorah over, takes the coin
     const K = () => SET.army[0].G;
-    S2(0.6, u => { K().arms[0].rotation.x = -1.6 * Math.sin(Math.PI * u); camAt(Q(6, 3.8, 12), Q(0.5, 1.8, -0.5)); }, () => {});
-    S2(0.7, u => { SET.men.rotation.z = 1.4 * ease(u); SET.men.position.y = 0.15 + 0.1 * Math.sin(Math.PI * u); SET.flames.forEach(f => f.visible = u < 0.5); if (u > 0.5) SET.light.intensity = 0; }, () => { thudSfx(1); tone('square', 900, 600, 0.12, 0.1); });
-    S2(0.01, () => {}, () => { thudSfx(1); shake = Math.max(shake, 0.4); });
-    S2(0.6, u => { K().arms[1].rotation.x = -1.4 * ease(u); }, () => {});
-    S2(0.01, () => {}, () => { K().arms[1].hand.attach(SET.coinR); SET.coinR.position.set(0, -0.1, 0.25); K().arms[1].rotation.x = -2.6; });
-    S2(1.2, u => { K().jaw.scale.y = 0.32 + 0.6 * Math.abs(Math.sin(u * 22)); camAt(Q(4, 3.2, 10), Q(1, 2.4, 0)); }, () => { evilLaugh(9, 140); speak('The coin is MINE!', 0.4, 0.9); });
-    // the Maccabees
-    S2(0.01, () => {}, () => { cap('But a tiny band of <b>Maccabee goblins</b> said… NOPE. 🔨'); });
-    S2(2.2, u => { camAt(Q(-3 + u, 3, 15), Q(-8.5, 1.6, 4.5)); G.root.rotation.y = Math.PI / 2; G.arms[1].rotation.x = -2.8 * ease(Math.min(1, u * 2)); SET.mac.forEach((M, i) => { M.arms[1].rotation.x = -2.8 * ease(Math.min(1, Math.max(0, u * 2 - 0.2 * i))); M.jaw.scale.y = 0.32 + (u > 0.5 ? 0.5 : 0); }); },
-      () => speak('For the coin!', 1.0, 1.15));
-    // charge! soldiers go flying
-    S2(0.01, () => {}, () => { cap(null); cheerSfx(); });
-    const mac0 = []; S2(0.01, () => {}, () => { mac0.length = 0; [G, ...SET.mac].forEach(M => mac0.push(M.root.position.clone())); });
-    S2(1.6, u => { [G, ...SET.mac].forEach((M, i) => { M.root.position.lerpVectors(mac0[i], mac0[i].clone().add(new THREE.Vector3(7, 0, -2.5 - i * 0.3)), u); M.root.rotation.y = Math.PI / 2 - 0.3; walkPose(M, u * 22 + i, 1.3); M.arms[1].rotation.x = -2.8 + 2.2 * Math.max(0, Math.sin(u * 18 + i)); }); camAt(Q(-2 + 5 * u, 3.6, 15), Q(1 + 3 * u, 1.5, 0)); });
-    const fly0 = []; S2(0.01, () => {}, () => { fly0.length = 0; SET.army.slice(1).forEach(A => fly0.push(A.G.root.position.clone())); boingSfx(); thudSfx(1); shake = Math.max(shake, 0.5); });
-    S2(1.8, u => { SET.army.slice(1).forEach((A, i) => { const p = fly0[i]; A.G.root.position.set(p.x + u * (6 + i * 2), p.y + 9 * u * (1 - u) * 1.6 + u * 2, p.z - u * (4 + i)); A.G.root.rotation.set(u * 9, u * 5, u * 7); }); if (u > 0.15 && u < 0.2) boingSfx();
-      const k = K().root; k.position.x += 0.12; k.rotation.y = -Math.PI / 2; walkPose(K(), u * 30, 1.5); K().jaw.scale.y = 0.9; camAt(Q(2, 4.2, 16), Q(4, 2.5, 0)); }, () => { speak('Nooo! My coin!', 1.4, 1.4); });
-    // the coin is dropped, Judah puts it back
-    S2(0.01, () => {}, () => { SET.g.attach(SET.coinR); SET.army.forEach(A => A.G.root.visible = false); });
-    S2(0.7, u => { SET.coinR.position.lerp(new THREE.Vector3(0, 2.05, -0.4), 0.25); SET.coinR.rotation.set(Math.PI / 2, 0, u * 8); }, () => clink(0.6, false));
-    S2(0.9, u => { SET.men.rotation.z = 1.4 * (1 - ease(u)); SET.men.position.y = 0.15; camAt(Q(0.5, 3.4, 11), Q(0.8, 2.2, -1)); }, () => {});
-    // only one drop of oil
-    S2(0.01, () => {}, () => { cap('They found only enough oil for <b>ONE</b> night… 😬'); SET.jug.visible = true; });
-    S2(2.0, u => { G.root.position.copy(Q(-1.6, 0, 1.2)); G.root.rotation.y = 0.4; G.head.rotation.x = 0.4; G.arms[0].rotation.x = -1.3; camAt(Q(-0.2, 2.8, 7.5), Q(-1.2, 1.6, 0.5)); });
-    S2(0.01, () => {}, () => { G.head.rotation.x = 0; SET.flames[4].visible = true; SET.light.intensity = 0.6; dingSfx(); });
-    // …but it lasts 8 nights
-    for (let n = 1; n <= 8; n++) { const idx = n <= 4 ? n - 1 : n; S2(0.42, u => { camAt(Q(1.2, 3.2, 9), Q(1.6, 2.2, -1.2)); }, () => { SET.flames[idx].visible = true; SET.light.intensity = 0.6 + n * 0.15; cap(`Night <b>${n}</b>${n === 8 ? '!!! 🕎✨' : '…'}`); tone('sine', 520 + n * 70, 520 + n * 70, 0.15, 0.12); }); }
-    S2(0.6, () => {}, () => { cheerSfx(); });
-    // hora!
-    S2(0.01, () => {}, () => { cap('A miracle! The coin is back. <b>Hora time!</b> 🎉'); SET.jug.visible = false; spawnParts(Q(0, 4, 0), 60, { colors: ['#2a5ab8', '#ffffff', '#f2c230'], size: 0.08, shape: 'box', speed: 5, up: 5, life: 2.4, gravity: 6 }); });
-    S2(3.6, u => { [G, ...SET.mac].forEach((M, i) => { const a = u * Math.PI * 2 * 1.2 + i * Math.PI / 2; M.root.position.copy(Q(Math.sin(a) * 2.2, 0.35 * Math.abs(Math.sin(u * 30 + i)), Math.cos(a) * 2.2 + 0.6)); if (M !== G) M.root.position.sub(MACP); M.root.rotation.y = a + Math.PI / 2; M.arms.forEach(A => { A.rotation.x = -2.4; A.rotation.z = (A === M.arms[0] ? -1 : 1) * 0.9; }); M.legs[0].rotation.x = Math.sin(u * 30 + i) * 0.7; M.legs[1].rotation.x = -Math.sin(u * 30 + i) * 0.7; M.jaw.scale.y = 0.8; });
-      camAt(Q(Math.sin(u * 1.5) * 11, 5, Math.cos(u * 1.5) * 11 + 1), Q(0, 1.6, 0.4)); });
+    S2(0.6, u => { camAt(Q(-0.8, 1.5, 5.2), Q(1.6, 1.7, -0.5)); K().root.rotation.y = lerpAng(-Math.PI / 2, 2.53, ease(u)); K().legs[1].rotation.x = -1.2 * Math.sin(Math.PI * u); });
+    S2(0.7, u => { SET.men.rotation.z = -1.45 * ease(u); SET.men.position.y = 0.15 + 0.15 * Math.sin(Math.PI * u); SET.flames.forEach(f => f.visible = u < 0.5); SET.light.intensity = 1.6 * (1 - u); camAt(Q(-0.8, 1.5, 5.2), Q(1.8, 1.5, -0.8)); }, () => tone('square', 900, 400, 0.15, 0.1));
+    S2(0.01, () => {}, () => { thudSfx(1); shake = Math.max(shake, 0.5); K().root.rotation.y = -2.21; });
+    S2(0.7, u => { K().arms[1].rotation.x = -1.3 * ease(u); K().body.rotation.x = 0.4 * ease(u); camAt(Q(-1.6, 1.3, 4.6), Q(0.6, 1.9, -0.2)); });
+    S2(0.01, () => {}, () => { K().arms[1].hand.attach(SET.coinR); SET.coinR.position.set(0, -0.05, 0.25); });
+    S2(1.6, u => { const e = ease(Math.min(1, u * 2)); K().arms[1].rotation.x = -1.3 - 1.5 * e; K().body.rotation.x = 0.4 * (1 - e) - 0.15 * e; K().jaw.scale.y = 0.32 + 0.6 * Math.abs(Math.sin(u * 20)); K().root.rotation.y = lerpAng(-2.21, 0.3, ease(Math.min(1, u * 3))); camAt(Q(1.4 - u * 0.4, 0.8, 5.4 - u * 0.6), Q(1.2, 2.7, 0.2)); },
+      () => { evilLaugh(10, 130); setTimeout(() => speak('The coin is MINE!', 0.35, 0.9), 300); });
+    // 4) the Maccabees: dramatic push-in on Judah
+    S2(0.01, () => {}, () => { cap('But a tiny band of <b>Maccabee goblins</b> said… <b>NOPE.</b> 🔨'); SPB = 60 / 120; });
+    S2(2.6, u => { dolly(Q(-3, 1.6, 9), Q(-6.2, 1.5, 6.2), Q(-8, 1.4, 3.6), Q(-8.8, 1.6, 3.4), u); SET.mac.forEach((M, i) => { const k = ease(clamp(u * 2 - i * 0.25, 0, 1)); M.arms[1].rotation.x = -2.9 * k; M.jaw.scale.y = 0.32 + 0.4 * k; M.head.rotation.x = -0.2 * k; }); },
+      () => setTimeout(() => speak('For the coin!', 1.0, 1.15), 1400));
+    // 5) CHARGE — wide shot, soldiers go flying
+    const m0 = []; S2(0.01, () => {}, () => { cap(null); cheerSfx(); m0.length = 0; SET.mac.forEach(M => m0.push(M.root.position.clone())); SPB = 60 / 160; });
+    S2(1.5, u => { SET.mac.forEach((M, i) => { M.root.position.lerpVectors(m0[i], L(3.2 + i * 0.4, 0, 0.2 + (i - 1.5) * 1.1), ease(u)); M.root.rotation.y = Math.PI / 2 - 0.15; legs(M, u * 26 + i, 1.4); M.arms[1].rotation.x = -2.9 + 2.4 * Math.max(0, Math.sin(u * 16 + i)); });
+      camAt(Q(-1 + 3 * u, 4.5, 13), Q(1.5 + 2 * u, 1.2, 0)); });
+    const f0 = []; S2(0.01, () => {}, () => { f0.length = 0; SET.army.slice(1).forEach(A => f0.push(A.G.root.position.clone())); boingSfx(); thudSfx(1); shake = Math.max(shake, 0.7); spawnParts(Q(4, 1.2, 0.2), 30, { colors: ['#ffffff', '#ffd84a'], size: 0.07, shape: 'box', speed: 6, up: 4, life: 0.8, gravity: 6 }); });
+    S2(1.7, u => { SET.army.slice(1).forEach((A, i) => { const p = f0[i]; A.G.root.position.set(p.x + u * (7 + i * 3), p.y + 14 * u * (1 - u) + u * 3, p.z - u * (3 + i * 2)); A.G.root.rotation.set(u * 10, u * 6, u * 8); });
+      if (u > 0.12 && u < 0.14) boingSfx(); if (u > 0.3 && u < 0.32) boingSfx(); SET.mac.forEach((M, i) => { legs(M, 0, 0); M.arms[1].rotation.x = -2.9; M.root.position.y = Math.abs(Math.sin(u * 14 + i)) * 0.25; }); camAt(Q(2, 3.5, 12), Q(5, 3, 0)); });
+    // 6) Judah bonks the king, the coin drops
+    S2(0.01, () => {}, () => { SET.army.slice(1).forEach(A => A.G.root.visible = false); SET.mac.forEach(M => M.root.position.y = 0); });
+    const J = () => SET.mac[0];
+    S2(0.6, u => { J().arms[1].rotation.x = -2.9 + 0.4 * ease(u); camAt(Q(3.4, 1.6, 4.6), Q(1.2, 1.6, 0.2)); K().root.rotation.y = -Math.PI / 2 + 0.6; K().head.rotation.y = 0.5 * Math.sin(u * 8); });
+    S2(0.25, u => { J().arms[1].rotation.x = -2.5 + 2.2 * u; }, () => {});
+    S2(0.01, () => {}, () => { tone('square', 300, 80, 0.2, 0.25); noiseSfx('bandpass', 1200, 400, 0.2, 0.4, 2); shake = Math.max(shake, 0.5); spawnParts(Q(1.0, 2.6, 0.5), 16, { colors: ['#ffd84a', '#ffffff'], size: 0.06, shape: 'box', speed: 4, up: 3, life: 0.7, gravity: 8 }); });
+    S2(0.01, () => {}, () => { SET.g.attach(SET.coinR); SET.coinR.userData.v = L(-1, 3, 0.5); });
+    let kp; S2(1.8, u => { const c = SET.coinR, v = c.userData.v; v.y -= 12 * 0.016; c.position.addScaledVector(v, 0.016); if (c.position.y < 0.1) { c.position.y = 0.1; v.set(0, 0, 0); } c.rotation.x += 0.3 * (v.lengthSq() > 0 ? 1 : 0);
+      K().root.position.copy(kp).add(L(u * 12, 0, -u * 4)); K().root.rotation.y = Math.PI / 2 - 0.3; K().root.rotation.z = 0; legs(K(), u * 40, 1.6); K().jaw.scale.y = 0.9; camAt(Q(2.4, 1.8, 6), Q(2.5 + u * 3, 1.4, 0)); },
+      () => { kp = K().root.position.clone(); speak('Nooo! My coin!', 1.5, 1.4); });
+    // 7) the Temple restored
+    S2(0.01, () => {}, () => { K().root.visible = false; clink(0.5, false); });
+    S2(1.6, u => { SET.men.rotation.z = -1.45 * (1 - ease(u)); SET.men.position.y = 0.15; const c = SET.coinR; c.position.lerp(L(0, 2.05, -0.4), 0.1); c.rotation.set(Math.PI / 2, 0, c.rotation.z + 0.1); J().root.position.lerp(L(-1.4, 0, 1.4), 0.08); J().root.rotation.y = 0.5; legs(J(), u * 10, 0.6); SET.mac.slice(1).forEach((M, i) => { M.root.position.lerp(L(-3.2 - i * 0.9, 0, 0.6 + i * 1.1), 0.08); M.root.rotation.y = 0.8; legs(M, u * 10 + i, 0.6); M.arms[1].rotation.x = -0.6; }); camAt(Q(0.5, 2.6, 8), Q(0.4, 1.8, -0.6)); });
+    // 8) one tiny drop of oil
+    S2(0.01, () => {}, () => { [J(), ...SET.mac.slice(1)].forEach(M => { legs(M, 0, 0); M.arms[1].rotation.x = -0.4; }); cap('They found only enough oil for <b>ONE</b> night… 😬'); SET.jug.visible = true; SPB = 60 / 80; });
+    S2(2.6, u => { J().arms[0].rotation.x = -1.4 * ease(Math.min(1, u * 2)); J().head.rotation.x = 0.35; camAt(Q(-0.4, 2.2, 6.0), Q(-1.3, 1.7, 1.4)); });
+    S2(0.01, () => {}, () => { J().head.rotation.x = 0; J().arms[0].rotation.x = 0; SET.flames[4].visible = true; SET.light.intensity = 0.5; dingSfx(); });
+    // 9) …but it burns for 8 nights (sky pulses night to day)
+    const night = new THREE.Color('#0a0a24'), day = new THREE.Color('#3a5aa8');
+    for (let n = 1; n <= 8; n++) { const idx = n <= 4 ? n - 1 : n; S2(0.55, u => { scene.background.copy(night).lerp(day, Math.sin(Math.PI * u) * 0.6); scene.fog.color.copy(scene.background); const a = -0.5 + (n - 1 + u) * 0.16; camAt(Q(2.4 + Math.sin(a) * 4.6, 2.5, -1.2 + Math.cos(a) * 4.6), Q(2.4, 1.8, -1.2)); },
+      () => { SET.flames[idx].visible = true; SET.light.intensity = 0.5 + n * 0.18; cap(`Night <b>${n}</b>${n === 8 ? '!!! 🕎✨' : '…'}`); tone('sine', 520 + n * 70, 520 + n * 70, 0.15, 0.12); }); }
+    S2(0.01, () => {}, () => { scene.background.set('#141432'); scene.fog.color.set('#141432'); cheerSfx(); });
+    // 10) hora!
+    S2(0.01, () => {}, () => { cap('A miracle! The coin is back. <b>Hora time!</b> 🎉'); SET.jug.visible = false; musicStyle('hava'); SPB = 60 / 140; spawnParts(Q(0, 4, 0), 60, { colors: ['#2a5ab8', '#ffffff', '#f2c230'], size: 0.08, shape: 'box', speed: 5, up: 5, life: 2.4, gravity: 6 }); });
+    S2(5.0, u => { SPB = 60 / (140 + 60 * u); SET.mac.forEach((M, i) => { const a = u * Math.PI * 2 * 1.6 + i * Math.PI / 2; M.root.position.set(Math.sin(a) * 2.4, 0.3 * Math.abs(Math.sin(u * 34 + i)), Math.cos(a) * 2.4 + 0.4); M.root.rotation.y = a + Math.PI / 2;
+        M.arms.forEach((A, j) => { A.rotation.x = -2.5; A.rotation.z = (j ? 1 : -1) * 0.9; }); M.legs[0].rotation.x = Math.max(0, Math.sin(u * 34 + i)) * 0.9; M.legs[1].rotation.x = Math.max(0, -Math.sin(u * 34 + i)) * 0.9; M.jaw.scale.y = 0.8; });
+      camAt(Q(Math.sin(u * 2) * 8.5, 3.6 + Math.sin(u * 4) * 0.4, Math.cos(u * 2) * 8.5 + 0.4), Q(0, 1.5, 0.2)); if (Math.random() < 0.08) spawnParts(Q((Math.random() - .5) * 4, 3.5, (Math.random() - .5) * 3), 8, { colors: ['#2a5ab8', '#ffffff', '#f2c230'], size: 0.07, shape: 'box', speed: 3, up: 3, life: 1.6, gravity: 5 }); });
     S2(0.5, u => fade(u));
     S2(0.01, () => {}, () => {
-      cap(null); document.body.classList.remove('cutscene'); scene.remove(SET.g); disposeTree(SET.g, false); MACSET = null; scene.background.copy(env.bg); scene.fog.color.copy(env.fc); scene.fog.near = env.fn; scene.fog.far = env.ff; goblin.cam = null; goblin.camR = 7.5; musicStyle('sneaky');
-      neutral(); G.root.position.set(stand.x, 16, stand.z);
+      cap(null); document.body.classList.remove('cutscene'); scene.remove(SET.g); disposeTree(SET.g, false); MACSET = null; scene.background.copy(env.bg); scene.fog.color.copy(env.fc); scene.fog.near = env.fn; scene.fog.far = env.ff; goblin.cam = null; goblin.camR = 7.5; musicStyle('hava'); SPB = 60 / 150;
+      G.root.visible = true; macHeadband(G); macHammer(G); neutral(); G.root.position.set(stand.x, 16, stand.z);
     });
     S2(0.5, u => fade(1 - u));
-    // Judah drops back into the pizza box, hammer in hand
+    // Judah drops back into the pizza box
     S2(1.15, u => { G.root.position.set(stand.x, THREE.MathUtils.lerp(16, TOP, u * u), stand.z); G.root.rotation.y = faceYaw + (1 - u) * 14; G.arms[1].rotation.x = -2.8; G.legs.forEach((l, i) => l.rotation.x = Math.sin(u * 30 + i * 3) * 0.6); }, wheeSfx);
     S2(0.01, () => neutral()); squash();
   } else if (plan.act === 'debate') {
@@ -7625,6 +7644,24 @@ const MAP_MUSIC = {
 function mapTrack() { return MAP_MUSIC[state.map]; }
 // ---------- holiday map tracks ----------
 Object.assign(MAP_MUSIC, {
+  jazz: { bpm: 132, name: '🎷 Blue Goblin Swing', fn(b, t) {   // walking bass, swung ride, piano comps, muted horn line
+    const bar = Math.floor(b / 4), beat = b % 4, sw = SPB * 0.66;
+    const prog = [[50, [65, 69, 72, 76]], [43, [65, 71, 74, 77]], [48, [64, 67, 71, 74]], [45, [64, 67, 70, 73]], [50, [65, 69, 72, 76]], [43, [65, 71, 74, 77]], [48, [64, 67, 71, 74]], [48, [64, 67, 71, 74]]], c = prog[bar % 8], nx = prog[(bar + 1) % 8];
+    const walk = [c[0], c[0] + 4, c[0] + 7, nx[0] + (nx[0] > c[0] ? -1 : 1)]; bass(t, walk[beat] - 12, SPB * 0.9, 0.17, 'triangle', 700);
+    hitNoise(t, 'highpass', 7000, 1.2, 0.05, 0.25); if (beat % 2) { hitNoise(t + sw, 'highpass', 7000, 1.2, 0.035, 0.15); hitNoise(t, 'highpass', 9000, 1, 0.04, 0.05); }   // ride + hat on 2 & 4
+    if (beat === 0) kick(t);
+    if ((beat === 1 && bar % 2 === 0) || (beat === 3) || (beat === 2 && bar % 2)) c[1].forEach(m => pluck(t + (beat === 3 ? sw : 0), m, SPB * 0.4, 0.028, 2200));
+    const mel = [[76, 0, 74, 72, 69, 0, 72, 0], [74, 0, 71, 67, 65, 0, 0, 0], [72, 74, 76, 79, 76, 0, 74, 0], [73, 0, 70, 67, 64, 0, 0, 0], [76, 77, 79, 0, 81, 0, 79, 76], [77, 0, 74, 71, 67, 0, 0, 0], [76, 0, 74, 0, 71, 72, 74, 0], [72, 0, 0, 0, 0, 0, 0, 0]][bar % 8];
+    for (let k = 0; k < 2; k++) { const m = mel[beat * 2 + k]; if (m) brass(t + (k ? sw : 0), m, SPB * (k ? 0.3 : 0.6), 0.04); }
+  } },
+  desert: { bpm: 96, name: '🌵 Desert Twang', fn(b, t) {   // spaghetti-western: twangy guitar, whistle, castanet clicks, big slow drums
+    const bar = Math.floor(b / 4), beat = b % 4, prog = [[45, [57, 60, 64]], [45, [57, 60, 64]], [43, [55, 59, 62]], [41, [53, 57, 60]], [45, [57, 60, 64]], [40, [56, 59, 64]], [41, [53, 57, 60]], [40, [56, 59, 64]]], c = prog[bar % 8];
+    if (beat === 0 || beat === 2) { bass(t, c[0] - 12, SPB * 1.6, 0.16, 'triangle', 500); doum(t, beat ? 0.5 : 0.9); }
+    [0, 0.5].forEach(o => pluck(t + o * SPB, c[1][(beat * 2 + o * 2) % 3] + 12, SPB * 0.45, 0.06, 3600)); if (beat === 3) tek(t + SPB / 2, 0.6); if (beat % 2) tek(t, 0.8);
+    const mel = [[69, 0, 0, 72, 76, 0, 0, 0], [74, 0, 72, 0, 69, 0, 0, 0], [67, 0, 0, 71, 74, 0, 0, 0], [72, 0, 69, 0, 65, 0, 0, 0], [69, 0, 0, 72, 76, 0, 81, 0], [80, 0, 76, 0, 71, 0, 0, 0], [72, 0, 74, 0, 72, 0, 69, 0], [68, 0, 0, 0, 64, 0, 0, 0]][bar % 8];
+    for (let k = 0; k < 2; k++) { const m = mel[beat * 2 + k]; if (m) flute(t + k * SPB / 2, m + 12, SPB * 1.4, 0.05); }
+    if (bar % 8 === 7 && beat === 3) bell(t, 88, 0.04, 2.5);
+  } },
   hanukkah: { bpm: 150, name: '🕎 Klezmer Party', fn(b, t) {   // oom-pah + a wailing clarinet in freygish (D Eb F# G A Bb C)
     const bar = Math.floor(b / 4), beat = b % 4, D = [38, [62, 66, 69]], G = [43, [62, 67, 70]], C = [36, [60, 64, 67]], prog = [D, D, G, D, C, C, D, D], c = prog[bar % 8];
     const mel = [[62, 63, 66, 67, 69, 0, 69, 0], [70, 69, 67, 66, 67, 66, 63, 62], [67, 70, 74, 72, 70, 69, 67, 0], [69, 70, 69, 67, 66, 0, 63, 0], [72, 72, 70, 72, 74, 72, 70, 69], [67, 69, 70, 69, 67, 66, 64, 0], [66, 67, 69, 70, 69, 67, 66, 63], [62, 0, 66, 0, 62, 0, 0, 0]][bar % 8];
@@ -10181,7 +10218,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796205830';
+const BUILD = '1796206304';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
