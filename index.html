@@ -8980,7 +8980,7 @@ function spinRoulette() {
 }
 function miniKey() { if (!mini || mini.stage !== 'play') return; if (mini.type === 'hot') passHot(); else if (mini.type === 'boss') bossHit(1, null); else if (mini.type === 'fieldgoal') fgPress(null); }
 // 15-second turn clock: too slow and you drink, and the turn moves on
-var TURN_SECS = 25, turnClock = { pid: null, left: TURN_SECS, on: false, shown: null };
+var TURN_SECS = 15, turnClock = { pid: null, left: TURN_SECS, on: false, shown: null };
 function stepTurnClock(dt) {
   const el = $('#turnClock'), cur = current();
   const live = canAim() && cur && !state.lobby.length && !document.body.classList.contains('intro');
@@ -10316,7 +10316,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796207244';
+const BUILD = '1796224332';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
