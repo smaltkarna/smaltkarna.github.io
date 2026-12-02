@@ -2778,7 +2778,7 @@ SKIN_DRAW.santa = {
 // ===================== /HOLIDAY MAPS + BOXES =====================
 // ===================== JAZZ CLUB + DESERT LAB MAPS =====================
 MAPS.push({ id: 'jazz', name: 'The Blue Goblin', emoji: '🎷' });
-MAPS.push({ id: 'desert', name: 'Break Bad', emoji: '🌵' });
+MAPS.push({ id: 'desert', name: 'Breaking Bad', emoji: '🌵' });
 GROUND_MORE.jazz = () => canvasTex(1024, 1024, (g, w) => { const n = 8, c = w / n; for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) { g.fillStyle = (i + j) % 2 ? '#1a1414' : '#a89878'; g.fillRect(i * c, j * c, c, c); } const r = mulberry32(51); for (let i = 0; i < 6000; i++) { g.fillStyle = `rgba(${r() < .5 ? '0,0,0' : '255,255,255'},${r() * 0.06})`; g.fillRect(r() * w, r() * w, 3, 3); } }, 3);
 MAP_BUILD.jazz = g => {
   const st = new THREE.Group(); g.add(st); const face = (x, z) => Math.atan2(-x, 17 - z);
@@ -10285,7 +10285,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796206757';
+const BUILD = '1796206841';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
