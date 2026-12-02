@@ -5107,7 +5107,7 @@ const OUTFITS = ['reaper', 'arrow', 'cone', 'prisoner', 'tinfoil', 'clown', 'bab
 const HEAD_OUTFITS = new Set(['reaper', 'arrow', 'cone', 'tinfoil', 'clown', 'angel', 'viking', 'chef', 'plunger', 'mummy', 'astronaut', 'pirate', 'wizard', 'cowboy', 'ninja', 'disco', 'knight', 'tourist']);
 function startGoblin(coinPos, forceAct) {
   musicStyle('sneaky');
-  const plan = { entr: pickOther(['walk', 'sky', 'lid', 'burrow'], lastGob.entr), act: forceAct || (state.map === 'hanukkah' && Math.random() < 0.3 ? 'maccabees' : null) || bagPick('act', ['eat', 'burp', 'juggle', 'bite', 'hat', 'polish', 'casino', 'surf', 'golf', 'wedding', 'summon', 'sneeze', 'booger', 'fartcannon', 'rockstar', 'ballet', 'breakdance', 'opera', 'thief', 'insult', 'clones', 'giant', 'plane', 'neptune', 'sting', 'smite', 'duel', 'swipe', 'debate', 'vip', 'xmas', 'acid', 'stream', 'cold', 'acid2', 'love', 'crash', 'floss', 'sick', 'maccabees']), exit: pickOther(['jump', 'rocket', 'burrow', 'run'], lastGob.exit) };
+  const plan = { entr: pickOther(['walk', 'sky', 'lid', 'burrow'], lastGob.entr), act: forceAct || (state.map === 'hanukkah' && Math.random() < 0.45 ? ['maccabees', 'gelt', 'dreidel'][Math.floor(Math.random() * 3)] : null) || bagPick('act', ['eat', 'burp', 'juggle', 'bite', 'hat', 'polish', 'casino', 'surf', 'golf', 'wedding', 'summon', 'sneeze', 'booger', 'fartcannon', 'rockstar', 'ballet', 'breakdance', 'opera', 'thief', 'insult', 'clones', 'giant', 'plane', 'neptune', 'sting', 'smite', 'duel', 'swipe', 'debate', 'vip', 'xmas', 'acid', 'stream', 'cold', 'acid2', 'love', 'crash', 'floss', 'sick', 'maccabees', 'gelt', 'dreidel', 'ufo', 'scroll']), exit: pickOther(['jump', 'rocket', 'burrow', 'run'], lastGob.exit) };
   if (plan.entr === 'burrow' && plan.exit === 'burrow') plan.exit = 'rocket';
   if (plan.act === 'plane') plan.exit = 'run';
   if (plan.act === 'sting') { plan.entr = 'walk'; plan.exit = 'run'; }
@@ -6046,7 +6046,7 @@ function startGoblin(coinPos, forceAct) {
   const unhide = () => { coin.visible = true; coin.scale.set(1, 1, 1); };
 
   const cleanups = []; let stomps = -1;
-  const NOGRAB = new Set(['maccabees', 'sick', 'floss', 'crash', 'love', 'acid2', 'cold', 'stream', 'acid', 'xmas', 'vip', 'debate', 'swipe', 'duel', 'plane', 'neptune', 'sting', 'surf', 'golf', 'wedding', 'summon', 'sneeze', 'booger', 'fartcannon', 'rockstar', 'ballet', 'breakdance', 'insult', 'clones', 'giant']);
+  const NOGRAB = new Set(['maccabees', 'gelt', 'dreidel', 'ufo', 'scroll', 'sick', 'floss', 'crash', 'love', 'acid2', 'cold', 'stream', 'acid', 'xmas', 'vip', 'debate', 'swipe', 'duel', 'plane', 'neptune', 'sting', 'surf', 'golf', 'wedding', 'summon', 'sneeze', 'booger', 'fartcannon', 'rockstar', 'ballet', 'breakdance', 'insult', 'clones', 'giant']);
   if (plan.act === 'casino') plan.exit = 'run';
   if (!NOGRAB.has(plan.act)) grab();
   if (plan.act === 'sting') {
@@ -6125,6 +6125,95 @@ function startGoblin(coinPos, forceAct) {
       () => { [HO, CA, BO].forEach(g => e0[g.root.uuid] = g.root.position.clone()); });
     S2(0.01, () => {}, () => { [HO.root, CA.root, BO.root, spot, sl].forEach(o => scene.remove(o)); });
     cleanups.push(() => { extras.forEach(o => scene.remove(o)); if (NEP.pbox) scene.remove(NEP.pbox); if (NEP.carry && NEP.carry.parent) NEP.carry.parent.remove(NEP.carry); ['#cutCap', '#lowerThird', '#tvRec'].forEach(s => $(s).classList.remove('on')); $('#subs').classList.remove('on'); document.body.classList.remove('goblinsub'); });
+  } else
+ if (plan.act === 'gelt') {
+    // grabs "the coin"… it's Hanukkah gelt. Peels the foil, eats the chocolate, little dance. The real coin was underneath all along.
+    const C = coinRest.clone(); let gelt = null, foil = null;
+    const geltTex = canvasTex(128, 128, (q, w) => { q.fillStyle = '#e8b820'; q.fillRect(0, 0, w, w); q.strokeStyle = '#a87a10'; q.lineWidth = 6; q.beginPath(); q.arc(64, 64, 54, 0, 7); q.stroke(); starOfDavid(q, 64, 64, 30, '#a87a10', 6); });
+    S2(0.01, () => {}, () => { coin.visible = false; gelt = new THREE.Mesh(new THREE.CylinderGeometry(COIN_R, COIN_R, COIN_T * 1.1, 28), new THREE.MeshStandardMaterial({ map: geltTex, metalness: 0.5, roughness: 0.3 })); gelt.position.copy(C); gelt.position.y += 0.01; scene.add(gelt);
+      cleanups.push(() => { if (gelt) { scene.remove(gelt); gelt.geometry.dispose(); } if (foil) foil.forEach(f => scene.remove(f)); coin.visible = true; coin.position.copy(coinRest); }); });
+    S2(0.55, u => { G.body.rotation.x = 0.75 * ease(u); G.arms[1].rotation.x = -1.1 * ease(u); if (u > 0.6) gelt.position.lerp(wpos(G.arms[1].hand), (u - 0.6) / 0.4); }, null);
+    S2(0.01, () => {}, () => { G.arms[1].hand.attach(gelt); gelt.position.set(0, 0, 0.12); });
+    S2(0.5, u => { G.body.rotation.x = 0.75 * (1 - ease(u)); G.arms[1].rotation.x = -1.1 - 1.0 * ease(u); G.arms[1].rotation.z = 0.25 + 0.4 * ease(u); });
+    // squints at it… bites it
+    S2(1.0, u => { G.head.rotation.z = 0.3 * Math.sin(u * 6); G.head.rotation.x = 0.25; }, () => speak('Wait… this coin smells like… chocolate?', 1.0, 1.1));
+    S2(0.5, u => { G.jaw.scale.y = 0.32 + 0.7 * Math.abs(Math.sin(u * 9)); }, () => { tone('square', 300, 200, 0.08, 0.1); });
+    S2(0.5, u => { G.head.rotation.x = -0.3 * ease(u); G.jaw.scale.y = 0.9; }, () => speak("It's GELT!", 1.3, 1.25));
+    // peels the gold foil off
+    S2(0.9, u => { G.arms[0].rotation.x = -1.6 + 0.6 * Math.sin(u * 14); G.arms[0].rotation.z = -0.6; }, () => { noiseSfx('highpass', 5000, 2500, 0.6, 0.25, 3); });
+    S2(0.01, () => {}, () => { const p = wpos(G.arms[1].hand); foil = []; for (let i = 0; i < 2; i++) { const f = new THREE.Mesh(new THREE.CircleGeometry(COIN_R * 1.05, 20, i * Math.PI, Math.PI), new THREE.MeshStandardMaterial({ map: geltTex, metalness: 0.6, roughness: 0.3, side: THREE.DoubleSide })); f.position.copy(p); f.userData.v = new THREE.Vector3((i ? 1 : -1) * 1.6, 2.4, 0.6); scene.add(f); foil.push(f); }
+      gelt.material = new THREE.MeshStandardMaterial({ color: '#5a3218', roughness: 0.5 }); spawnParts(p, 14, { colors: ['#e8b820', '#ffd84a'], size: 0.04, shape: 'box', speed: 2.5, up: 2, life: 0.9, gravity: 8 }); });
+    S2(0.9, u => { foil.forEach(f => { f.userData.v.y -= 9 * 0.016; f.position.addScaledVector(f.userData.v, 0.016); f.position.y = Math.max(TOP + 0.02, f.position.y); f.rotation.x += 0.3; f.rotation.y += 0.2; }); });
+    // eats it
+    S2(0.5, u => { G.arms[1].rotation.x = -2.1 - 0.4 * ease(u); G.arms[1].rotation.z = 0.65 + 0.2 * ease(u); G.head.rotation.x = -0.15; });
+    S2(1.3, u => { G.jaw.scale.y = 0.32 + 0.8 * Math.abs(Math.cos(u * Math.PI * 4)); const sc = Math.max(0.001, 1 - u * 1.15); gelt.scale.set(sc, 1, sc); }, () => { [0, 0.3, 0.6, 0.9].forEach(d => setTimeout(() => noiseSfx('lowpass', 900, 300, 0.12, 0.3), d * 1000)); });
+    S2(0.01, () => {}, () => { gelt.visible = false; speak('Mmm! Happy Hanukkah!', 1.1, 1.15); });
+    bellyRub(0.4);
+    // a little hora
+    S2(0.01, () => {}, () => { musicStyle('hava'); SPB = 60 / 150; });
+    S2(3.2, u => { const sp = 10; G.root.rotation.y = faceYaw + u * Math.PI * 3; G.root.position.y = TOP + 0.25 * Math.abs(Math.sin(u * 3.2 * sp)); G.arms.forEach((A, i) => { A.rotation.x = -2.6 + 0.3 * Math.sin(u * 3.2 * sp + i * Math.PI); A.rotation.z = (i ? 1 : -1) * 0.5; }); G.legs.forEach((l, i) => l.rotation.x = 0.9 * Math.max(0, Math.sin(u * 3.2 * sp + i * Math.PI))); G.jaw.scale.y = 0.8; });
+    S2(0.01, () => { neutral(); G.root.position.y = TOP; }, () => { musicStyle('sneaky'); coin.visible = true; coin.position.copy(coinRest); dingSfx(); });
+    // …the real coin was there the whole time
+    S2(1.0, u => { G.root.rotation.y = lerpAng(faceYaw + Math.PI * 3, faceYaw, ease(u)); G.head.rotation.x = 0.4 * ease(u); G.arms[1].rotation.x = -1.2 * ease(u); });
+    S2(0.01, () => neutral(), () => speak('Oh. There it is.', 0.9, 1.0)); cackle(0.8, 5);
+  } else if (plan.act === 'dreidel') {
+    // spins a dreidel on the box: Gimel! He takes it all.
+    const C = coinRest.clone(), spot = new THREE.Vector3((stand.x + C.x) / 2 + (C.z - stand.z) * 0.6, TOP, (stand.z + C.z) / 2 - (C.x - stand.x) * 0.6);
+    const LET = ['נ', 'ג', 'ה', 'ש'];
+    const faces = LET.map(L => new THREE.MeshStandardMaterial({ roughness: 0.4, map: canvasTex(128, 128, (q, w) => { q.fillStyle = '#2a5ab8'; q.fillRect(0, 0, w, w); q.strokeStyle = '#ffd84a'; q.lineWidth = 6; q.strokeRect(6, 6, w - 12, w - 12); q.fillStyle = '#ffffff'; q.font = '900 90px "Times New Roman", serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText(L, w / 2, w / 2 + 6); }) }));
+    const plain = new THREE.MeshStandardMaterial({ color: '#2a5ab8', roughness: 0.4 }), D = new THREE.Group(), body = new THREE.Group(); D.add(body);
+    // faces: +x nun, -x hei, +z gimel, -z shin
+    body.add(addM(new THREE.Group(), new THREE.BoxGeometry(0.36, 0.36, 0.36), [faces[0], faces[2], plain, plain, faces[1], faces[3]], 0, 0, 0).parent); body.children[0].position.y = 0.34;
+    const tip = new THREE.Mesh(new THREE.ConeGeometry(0.255, 0.26, 4), plain); tip.rotation.set(Math.PI, Math.PI / 4, 0); tip.position.y = 0.13; body.add(tip);
+    const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 0.2, 8), plain); stem.position.y = 0.62; body.add(stem);
+    let spin = 0;
+    S2(0.01, () => {}, () => { G.arms[1].hand.add(D); D.position.set(0, -0.1, 0.18); D.scale.setScalar(0.9); cleanups.push(() => { if (D.parent) D.parent.remove(D); }); speak('Who wants to play dreidel?', 1.0, 1.1); });
+    S2(0.6, u => { G.arms[1].rotation.x = -1.2 * ease(u); G.body.rotation.x = 0.5 * ease(u); });
+    S2(0.01, () => {}, () => { scene.attach(D); D.position.copy(spot); D.rotation.set(0, 0, 0); D.scale.setScalar(1); spinSfx(2.6); });
+    S2(0.4, u => { G.arms[1].rotation.x = -1.2 * (1 - ease(u)); G.body.rotation.x = 0.5 * (1 - ease(u)); spin += 0.9; body.rotation.y = spin; G.head.rotation.x = 0.35; });
+    S2(2.6, u => { const w = 0.9 * (1 - u * 0.85); spin += w; body.rotation.y = spin; D.rotation.z = Math.sin(spin * 0.25) * 0.08 * (1 + u * 3); D.rotation.x = Math.cos(spin * 0.25) * 0.08 * (1 + u * 3); G.head.rotation.y = Math.sin(spin * 0.1) * 0.2; G.head.rotation.x = 0.35; });
+    // topples so gimel (ג) faces up
+    let y0s; S2(0.45, u => { body.rotation.y = lerpAng(y0s, 0, ease(u)); D.rotation.set(-1.25 * ease(u), 0, 0); D.position.y = TOP + 0.05 * Math.sin(Math.PI * u); }, () => { y0s = body.rotation.y % (Math.PI * 2); D.rotation.set(0, 0, 0); });
+    S2(0.01, () => {}, () => { thudSfx(0.5); clink(0.3, false); });
+    S2(1.0, u => { G.head.rotation.x = 0.45; G.jaw.scale.y = 0.32 + 0.6 * ease(u); }, () => speak('GIMEL! I take it ALL!', 1.2, 1.2));
+    S2(0.01, () => neutral()); cackle(0.8, 7); faceCoin(); grab();
+    S2(0.6, u => { G.arms[1].rotation.x = -2.6 * Math.sin(Math.PI * u * 0.5); }, () => { dingSfx(); });
+  } else if (plan.act === 'ufo') {
+    // a flying saucer beams the coin up and flies off with it
+    const C = coinRest.clone(), U = new THREE.Group(), hover = C.clone().setY(TOP + 4.2); let beam = null, h0 = null, hum = null;
+    const hull = new THREE.MeshStandardMaterial({ color: '#c8ccd6', metalness: 0.7, roughness: 0.25 });
+    U.add(addM(new THREE.Group(), new THREE.SphereGeometry(1.4, 32, 12), hull, 0, 0, 0).parent); U.children[0].children[0].scale.set(1, 0.22, 1);
+    addM(U, new THREE.SphereGeometry(0.62, 24, 12, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: '#8ae8ff', transparent: true, opacity: 0.6, roughness: 0.05, emissive: '#2a6a8a' }), 0, 0.2, 0);
+    const lights = []; for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2; lights.push(addM(U, new THREE.SphereGeometry(0.08, 8, 6), new THREE.MeshBasicMaterial({ color: '#7aff7a' }), Math.sin(a) * 1.2, -0.05, Math.cos(a) * 1.2)); }
+    S2(0.01, () => {}, () => { U.position.copy(hover).add(new THREE.Vector3(-side * 16, 8, -10)); scene.add(U); goblin.camR = 11; cleanups.push(() => { scene.remove(U); if (beam) scene.remove(beam); if (hum) try { hum.g.gain.setTargetAtTime(0, actx.currentTime, 0.05); hum.o.stop(actx.currentTime + 0.3); } catch (e) {} coin.visible = true; });
+      if (actx) try { const o = actx.createOscillator(), g2 = actx.createGain(); o.type = 'sine'; o.frequency.value = 180; g2.gain.value = 0.04; o.connect(g2).connect(jazz.out || actx.destination); o.start(); hum = { o, g: g2 }; } catch (e) {} });
+    S2(1.8, u => { U.position.lerpVectors(hover.clone().add(new THREE.Vector3(-side * 16, 8, -10)), hover, ease(u)); U.rotation.y += 0.08; lights.forEach((l, i) => l.material.color.set((i + Math.floor(u * 20)) % 3 ? '#7aff7a' : '#ff4af0')); G.head.rotation.x = -0.6 * ease(u); G.jaw.scale.y = 0.32 + 0.6 * ease(u); if (hum) hum.o.frequency.value = 180 + 60 * Math.sin(u * 20); }, () => {});
+    S2(0.01, () => {}, () => { beam = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 1.1, 4.1, 24, 1, true), new THREE.MeshBasicMaterial({ color: '#9aff9a', transparent: true, opacity: 0.28, depthWrite: false, side: THREE.DoubleSide, blending: THREE.AdditiveBlending })); beam.position.copy(hover).setY((hover.y + TOP) / 2); scene.add(beam); tone('sine', 300, 1200, 0.8, 0.1); speak('Huh?!', 1.3, 1.2); h0 = coin.position.clone(); });
+    S2(2.0, u => { coin.position.lerpVectors(h0, hover, ease(u)); coin.rotation.x += 0.25; coin.rotation.z += 0.15; U.rotation.y += 0.08; beam.material.opacity = 0.22 + 0.08 * Math.sin(u * 30);
+      const hp = Math.max(0, Math.sin(u * Math.PI * 3)); G.root.position.y = TOP + hp * 0.8; G.arms.forEach(A => A.rotation.x = -2.7); G.head.rotation.x = -0.7; });
+    S2(0.01, () => {}, () => { coin.visible = false; scene.remove(beam); beam = null; G.root.position.y = TOP; tone('sine', 900, 1800, 0.25, 0.1); });
+    S2(1.1, u => { U.position.copy(hover).add(new THREE.Vector3(side * 30 * u * u, 6 * u, -8 * u)); U.rotation.y += 0.2; if (hum) hum.o.frequency.value = 240 + 400 * u; }, () => {});
+    S2(0.01, () => {}, () => { scene.remove(U); if (hum) { try { hum.g.gain.setTargetAtTime(0, actx.currentTime, 0.05); hum.o.stop(actx.currentTime + 0.3); } catch (e) {} hum = null; } neutral(); goblin.camR = 7.5; });
+    S2(1.0, u => { G.arms[1].rotation.x = -2.4 + 0.4 * Math.sin(u * 18); G.head.rotation.x = -0.4; G.jaw.scale.y = 0.9; }, () => speak('HEY! That was MY coin to steal!', 0.7, 1.2));
+    S2(0.01, () => neutral());
+  } else if (plan.act === 'scroll') {
+    // gets a notification and starts doom-scrolling Reels… forgets the coin entirely
+    const ph = new THREE.Group(); addM(ph, new THREE.BoxGeometry(0.2, 0.36, 0.03), new THREE.MeshStandardMaterial({ color: '#151515', metalness: 0.4, roughness: 0.3 }), 0, 0, 0); const scr = addM(ph, new THREE.PlaneGeometry(0.17, 0.32), new THREE.MeshBasicMaterial({ color: '#8ab4ff' }), 0, 0, 0.017);
+    const REELS = [['🐈', 'cat vs cucumber (part 9)', '#3a2a5a'], ['🍕', 'pizza ASMR — no talking', '#5a2a1a'], ['💪', 'goblin gym bro rates protein shakes', '#1a3a2a'], ['🕺', 'hora tutorial for beginners', '#1a2a5a'], ['🪙', 'is YOUR coin secretly chocolate?? 😳', '#5a4a1a'], ['🦇', 'Count Gobula’s trivia hacks', '#2a1a3a'], ['😱', 'you won’t BELIEVE what’s in this pizza box', '#5a1a2a'], ['🐸', 'frog says "bruh" for 10 hours', '#1a4a2a'], ['📉', 'coin prices CRASH — experts baffled', '#3a1a1a'], ['🧌', 'day in the life of a goblin (unemployed)', '#2a3a1a']];
+    let el = null, idx = 0, last = 0;
+    const showReel = () => { if (!el) return; const r = REELS[idx % REELS.length]; const likes = (Math.floor(Math.random() * 900) + 50) + 'K'; el.querySelector('.rl-in').innerHTML = `<div class="rl-card" style="background:linear-gradient(160deg,${r[2]},#000)"><div class="rl-emo">${r[0]}</div><div class="rl-cap">${esc(r[1])}</div><div class="rl-side"><span>❤️<b>${likes}</b></span><span>💬<b>${Math.floor(Math.random() * 90) + 3}K</b></span><span>↗️</span></div><div class="rl-user">@goblin_${['vibes', 'daily', 'memes', 'facts', 'chef'][idx % 5]}</div></div>`; el.querySelector('.rl-card').animate([{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }], { duration: 260, easing: 'ease-out' }); idx++; };
+    S2(0.01, () => {}, () => { tone('sine', 1300, 1300, 0.08, 0.1); setTimeout(() => tone('sine', 1300, 1300, 0.08, 0.1), 140); G.arms[1].hand.add(ph); ph.position.set(0, -0.05, 0.16); ph.rotation.set(-0.5, 0, 0);
+      if (!document.getElementById('reelCss')) { const st = document.createElement('style'); st.id = 'reelCss'; st.textContent = '#reels{position:fixed;right:4vw;top:50%;transform:translateY(-50%);width:min(24vw,300px);aspect-ratio:9/17;border-radius:28px;background:#000;border:8px solid #151515;box-shadow:0 20px 60px #000c;z-index:23;overflow:hidden;font-family:Inter,system-ui,sans-serif;color:#fff;opacity:0;transition:opacity .3s}#reels.on{opacity:1}#reels .rl-top{position:absolute;top:10px;left:0;right:0;text-align:center;font:800 15px Inter;z-index:2;opacity:.9}.rl-in{position:absolute;inset:0}.rl-card{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}.rl-emo{font-size:min(10vw,120px)}.rl-cap{position:absolute;left:12px;right:56px;bottom:40px;font:700 15px Inter;line-height:1.25}.rl-user{position:absolute;left:12px;bottom:16px;font:800 13px Inter;opacity:.85}.rl-side{position:absolute;right:10px;bottom:60px;display:flex;flex-direction:column;gap:14px;font-size:24px;text-align:center}.rl-side b{display:block;font:800 11px Inter}'; document.head.appendChild(st); }
+      el = document.createElement('div'); el.id = 'reels'; el.innerHTML = '<div class="rl-top">Reels</div><div class="rl-in"></div>'; document.body.appendChild(el); requestAnimationFrame(() => el && el.classList.add('on'));
+      cleanups.push(() => { if (el) el.remove(); el = null; if (ph.parent) ph.parent.remove(ph); }); });
+    S2(0.6, u => { G.arms[1].rotation.x = -1.5 * ease(u); G.arms[1].rotation.z = 0.25 + 0.3 * ease(u); G.head.rotation.x = 0.5 * ease(u); }, () => speak('Ooh, a notification.', 0.9, 1.0));
+    S2(0.01, () => {}, () => showReel());
+    S2(8.5, u => { const t8 = u * 8.5; if (t8 - last > 1.15) { last = t8; showReel(); thudSfx(0.08); } G.arms[0].rotation.x = -1.3 + 0.15 * Math.sin(t8 * 9); G.arms[0].rotation.z = -0.1; G.head.rotation.x = 0.5; G.head.rotation.z = 0.06 * Math.sin(t8); scr.material.color.setHSL((t8 * 0.15) % 1, 0.6, 0.6);
+      G.jaw.scale.y = Math.sin(t8 * 1.7) > 0.93 ? 0.8 : 0.32; if (Math.abs(t8 - 4.2) < 0.02) speak('hehehe', 1.2, 1.3); }, () => { G.body.rotation.x = 0.15; });
+    S2(0.01, () => {}, () => speak('…wait, what was I doing?', 0.9, 1.0));
+    S2(0.9, u => { G.head.rotation.x = 0.5 * (1 - u); G.head.rotation.y = 0.5 * Math.sin(u * 6); });
+    S2(0.6, u => { G.head.rotation.x = 0.5 * u; G.head.rotation.y = 0; }, () => { showReel(); });
+    S2(0.01, () => {}, () => { if (el) el.classList.remove('on'); setTimeout(() => { if (el) el.remove(); el = null; }, 400); });
   } else
  if (plan.act === 'maccabees') {
     // back in the box: Judah does a victory hora next to the coin
@@ -8698,7 +8787,7 @@ const previewIntro = () => { ensureAudio(); if (toss || goblin || placing) retur
 $('#tryHot').onclick = () => { if (!canAim() && !mini) return toast('Start a game with 2+ players first (and wait for the turn to finish)'); startMini('hot'); };
 $('#cupRows').onclick = e => { const b = e.target.closest('[data-cp]'); if (!b) return; if (b.dataset.n === '0') { if (mini && mini.picks) { delete mini.picks[String(b.dataset.cp)]; renderCupPanel(); } return; } cupPick(b.dataset.cp, b.dataset.n); };
 $('#tryHolo').onclick = () => sayYugo(true);
-const JACK_ACTS = [['sick', '🚽 Food poisoning in Marrakesh (the coin comes looking)'], ['floss', '🦷 The Flosser (horror)'], ['crash', '🚗 Late-night drive… hits a goblin, finds the coin'], ['love', '💕 A love story: the goblin & the coin'], ['acid2', '🌀 Acid trip #2: realises he\'s in a drinking game'], ['cold', '🚔 Steals the coin… arrested 47 years later'], ['stream', '🔴 Goes live: plays as a goblin and steals the coin on stream'], ['acid', '🌀 Takes an acid tab — trippy for a turn'], ['xmas', '🎄 Christmas: rip his present open — coin or coal?'], ['vip', '🪩 VIP room: does a line… so does the coin'], ['debate', '🎓 Campus debate: snipes the coin… ricochet!'], ['swipe', '💚 Dating app: swipes left on every goblin… until the coin'], ['duel', '⚔️ Pizza-cutter sword duel over the coin'], ['smite', '⚡ Dictator goblin steals it… and gets smitten'], ['sting', '📺 Dateline GBC: To Catch a Coin Thief'], ['neptune', '🔱 Steals Neptune\'s trident in Bologna'], ['plane', '✈️ Steals it in a plane… and crashes'], ['eat', '💩 Eats the coin, poops it out'], ['burp', '🤢 Swallows it, burps it up'], ['juggle', '🤹 Juggles the coin'], ['bite', '🦷 Bites it and chucks it'],
+const JACK_ACTS = [['maccabees', '🕎 The Maccabees: the story of Hanukkah'], ['gelt', '🍫 The coin is… Hanukkah gelt?'], ['dreidel', '🔷 Spins a dreidel — Gimel, takes it all'], ['ufo', '🛸 A flying saucer beams the coin up'], ['scroll', '📱 Doom-scrolls Reels, forgets the coin'], ['sick', '🚽 Food poisoning in Marrakesh (the coin comes looking)'], ['floss', '🦷 The Flosser (horror)'], ['crash', '🚗 Late-night drive… hits a goblin, finds the coin'], ['love', '💕 A love story: the goblin & the coin'], ['acid2', '🌀 Acid trip #2: realises he\'s in a drinking game'], ['cold', '🚔 Steals the coin… arrested 47 years later'], ['stream', '🔴 Goes live: plays as a goblin and steals the coin on stream'], ['acid', '🌀 Takes an acid tab — trippy for a turn'], ['xmas', '🎄 Christmas: rip his present open — coin or coal?'], ['vip', '🪩 VIP room: does a line… so does the coin'], ['debate', '🎓 Campus debate: snipes the coin… ricochet!'], ['swipe', '💚 Dating app: swipes left on every goblin… until the coin'], ['duel', '⚔️ Pizza-cutter sword duel over the coin'], ['smite', '⚡ Dictator goblin steals it… and gets smitten'], ['sting', '📺 Dateline GBC: To Catch a Coin Thief'], ['neptune', '🔱 Steals Neptune\'s trident in Bologna'], ['plane', '✈️ Steals it in a plane… and crashes'], ['eat', '💩 Eats the coin, poops it out'], ['burp', '🤢 Swallows it, burps it up'], ['juggle', '🤹 Juggles the coin'], ['bite', '🦷 Bites it and chucks it'],
   ['hat', '🎩 Wears the coin as a hat'], ['polish', '✨ Polishes the coin'], ['casino', '🎰 Loses a coin flip, tantrum'], ['surf', '🏄 Surfs the coin around'], ['golf', '⛳ Golfs the coin'], ['wedding', '💍 Proposes to the coin'],
   ['summon', '🔮 Summons a demon'], ['sneeze', '🤧 Giant sneeze'], ['booger', '👃 Booger flick'], ['fartcannon', '💨 Fart cannon'], ['rockstar', '🎸 Rock star guitar solo'], ['ballet', '🩰 Ballet'], ['breakdance', '🕺 Breakdance'],
   ['opera', '🎭 Opera'], ['thief', '🦹 Steals it and hides'], ['insult', '🗯️ Roasts the players'], ['clones', '👯 Clones himself'], ['giant', '🗿 Turns giant']];
@@ -9785,7 +9874,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796202291';
+const BUILD = '1796203867';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
