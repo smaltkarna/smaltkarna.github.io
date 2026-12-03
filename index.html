@@ -1852,7 +1852,7 @@ function finishCountdown() {
   const mapId = resolveRandom('map', voteWinner('map')), skinId = resolveRandom('skin', voteWinner('skin'));
   setMap(mapId); applySkin(skinId); if (window.__fillLook) window.__fillLook();
   tone('triangle', 520, 1040, 0.35, 0.12);
-  state.started = true; state.seeded = false; state.gobPid = null; save(); goblinTargetId(); renderUI(); renderLobby(); ensureAudio(); makeLid(); lidAckUntil = performance.now() + 30000;
+  state.started = true; state.seeded = false; state.gobPid = null; save(); goblinTargetId(); renderUI(); renderLobby(); ensureAudio(); makeLid(); lidAckUntil = performance.now() + 30000; spawnPizza();
   showResult(`${vEmoji(mapById(mapId))} ${vName(mapById(mapId))}`, `${vEmoji(skinById(skinId))} ${vName(skinById(skinId))} box — let's go!`);
   LIDCTL.hold = true; LIDCTL.want = 0; setTimeout(() => { LIDCTL.hold = false; LIDCTL.want = 1; whooshSfx(0.8); setTimeout(() => thudSfx(0.6), 1000); }, 1500);
   setTimeout(() => startIntro(() => showResult('Game on! 🍕', state.lobby.length ? 'Everyone draw your circle — on your phone, or ✏️ / 🎲 next to your name here.' : 'Flip the coin!')), 3600);
@@ -3338,7 +3338,7 @@ push('desert', () => { // a stern old goblin in a wheelchair rolls by, furiously
     const rate = fast ? 0.12 : 0.4; if (t - lastD > rate) { lastD = t; dings++; bb.position.y = -0.01; tone('sine', 2637, 2637, 0.35, 0.06); tone('sine', 3951, 3951, 0.2, 0.025); } else bb.position.y = 0;
   } });
 });
-window.__look = { renderer, extMusic: () => [extKey, jazz.on, !!actx, state.map, jazz.style, extAud && extAud.src, extAud && extAud.paused, extAud && extAud.readyState, extAud && +extAud.currentTime.toFixed(1)], get WR() { return WR; }, get mini() { return mini; }, get RW() { return RW; }, proj: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return [+v.x.toFixed(2), +v.y.toFixed(2)]; }, landAt: (kind) => { const R0 = Math.random; Math.random = () => 0.95; try { let x, z; if (kind === 'person') { const p = state.players[1]; x = p.x + 0.1; z = p.z; } else { const r = state.rules.find(r => !state.players.some(p => Math.hypot(p.x - r.x, p.z - r.z) < p.r + r.r + 0.4)) || state.rules[0]; x = r.x; z = r.z; } coin.visible = true; coin.position.set(x, TOP + 0.03, z); coin.rotation.set(0, 0.4, 0); evaluate(x, z); renderUI(); } finally { Math.random = R0; } }, testObey: () => startObey(state.players[0], state.rules[2]), testMusic: () => { ensureAudio(); if (!jazz.out) jazzGraph(); mBus(); const errs = []; Object.entries(MAP_MUSIC).forEach(([k, tr]) => { try { for (let b = 0; b < 72; b++) tr.fn(b, actx.currentTime + 1 + b * 0.01); } catch (e) { errs.push(k + ': ' + e.message); } }); return errs.join(' | ') || 'all ok ' + Object.keys(MAP_MUSIC).length; }, testModels: () => { const K = ['pigeon', 'gull', 'dove', 'jay', 'vulture', 'stork']; K.forEach((k, i) => { const b = mkBirdPro(k, 1.6); b.position.set(-5 + i * 2, 2.5, 2); b.userData.wings.forEach(w => w.rotation.x = w.userData.s * 0.5); scene.add(b); }); const bt = mkBat(1.6); bt.position.set(7, 2.5, 2); scene.add(bt); const pg2 = mkPigeon(); pg2.position.set(-3, 1, 4.5); pg2.scale.setScalar(2); scene.add(pg2); const d = MAP_EVENTS.ucsc[0](); d.t = 0; d.tick(0.5, 1); return evGroup.children.length; }, MAP_EVENTS: () => MAP_EVENTS, evT: v => { if (EV) EV.t = v; }, EVS: () => [EV && EV.t, EV && EV.dur, evGroup.children.map(c => c.position.toArray().map(v => +v.toFixed(1)))], fireEvent: (k) => { evClear(); const l = MAP_EVENTS[state.map || 'party']; const e = l[k % l.length](); e.t = 0; EV = e; }, setMap, applySkin, LIDCTL, castVote, get goal() { return goal; }, get mapGroup() { return mapGroup; }, buildGoblin: o => buildGoblin(o), scene, get VOTE() { return VOTE; }, lidCmd: (pid, c) => lidArtCmd(String(pid), c), gob: a => { if (!goblin) startGoblin(coin.position.clone(), a); }, rescue: k => { if (goblin) return; coin.visible = true; coin.position.set(7.5, COIN_T / 2, 2); startRescue(coin.position.clone(), state.players[0], k); }, makeLid: () => makeLid() };
+window.__look = { renderer, extMusic: () => [extKey, jazz.on, !!actx, state.map, jazz.style, extAud && extAud.src, extAud && extAud.paused, extAud && extAud.readyState, extAud && +extAud.currentTime.toFixed(1)], get WR() { return WR; }, get mini() { return mini; }, get RW() { return RW; }, proj: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return [+v.x.toFixed(2), +v.y.toFixed(2)]; }, landAt: (kind) => { const R0 = Math.random; Math.random = () => 0.95; try { let x, z; if (kind === 'person') { const p = state.players[1]; x = p.x + 0.1; z = p.z; } else { const r = state.rules.find(r => !state.players.some(p => Math.hypot(p.x - r.x, p.z - r.z) < p.r + r.r + 0.4)) || state.rules[0]; x = r.x; z = r.z; } coin.visible = true; coin.position.set(x, TOP + 0.03, z); coin.rotation.set(0, 0.4, 0); evaluate(x, z); renderUI(); } finally { Math.random = R0; } }, testObey: () => startObey(state.players[0], state.rules[2]), testMusic: () => { ensureAudio(); if (!jazz.out) jazzGraph(); mBus(); const errs = []; Object.entries(MAP_MUSIC).forEach(([k, tr]) => { try { for (let b = 0; b < 72; b++) tr.fn(b, actx.currentTime + 1 + b * 0.01); } catch (e) { errs.push(k + ': ' + e.message); } }); return errs.join(' | ') || 'all ok ' + Object.keys(MAP_MUSIC).length; }, testModels: () => { const K = ['pigeon', 'gull', 'dove', 'jay', 'vulture', 'stork']; K.forEach((k, i) => { const b = mkBirdPro(k, 1.6); b.position.set(-5 + i * 2, 2.5, 2); b.userData.wings.forEach(w => w.rotation.x = w.userData.s * 0.5); scene.add(b); }); const bt = mkBat(1.6); bt.position.set(7, 2.5, 2); scene.add(bt); const pg2 = mkPigeon(); pg2.position.set(-3, 1, 4.5); pg2.scale.setScalar(2); scene.add(pg2); const d = MAP_EVENTS.ucsc[0](); d.t = 0; d.tick(0.5, 1); return evGroup.children.length; }, MAP_EVENTS: () => MAP_EVENTS, evT: v => { if (EV) EV.t = v; }, EVS: () => [EV && EV.t, EV && EV.dur, evGroup.children.map(c => c.position.toArray().map(v => +v.toFixed(1)))], fireEvent: (k) => { evClear(); const l = MAP_EVENTS[state.map || 'party']; const e = l[k % l.length](); e.t = 0; EV = e; }, setMap, applySkin, LIDCTL, castVote, get goal() { return goal; }, get mapGroup() { return mapGroup; }, buildGoblin: o => buildGoblin(o), scene, get VOTE() { return VOTE; }, lidCmd: (pid, c) => lidArtCmd(String(pid), c), pizza: () => spawnPizza(), pizzaTake: (x, z) => pizzaTake(x, z), gob: a => { if (!goblin) startGoblin(coin.position.clone(), a); }, rescue: k => { if (goblin) return; coin.visible = true; coin.position.set(7.5, COIN_T / 2, 2); startRescue(coin.position.clone(), state.players[0], k); }, makeLid: () => makeLid() };
 LIDCTL.pos = LIDCTL.want = (CTRL || WATCH || state.started) ? 1 : 0; stepLid(0);
 if (!CTRL && state.map && state.map !== 'party') setTimeout(() => setMap(state.map), 0);
 if (state.skin && curSkin().photo) faceImg();
@@ -3486,7 +3486,7 @@ function commitPlayer(x, z, r) {
   if (placing.id) state.lobby = state.lobby.filter(q => q.id !== placing.id);
   const f = fitSpot(clamp(x, -HALF + r, HALF - r), clamp(z, -HALF + r, HALF - r), r); r = f.r;
   const p = { id: placing.id || newId(), name: placing.name, color: placing.color, r, x: clamp(f.x, -HALF + r, HALF - r), z: clamp(f.z, -HALF + r, HALF - r) };
-  state.players.push(p); squeezeCircles(); fixRules(); endPlacing(); drawTop();
+  state.players.push(p); squeezeCircles(); fixRules(); endPlacing(); drawTop(); if (PZ) pizzaTake(p.x, p.z);
   if (state.started && !state.lobby.length && !state.seeded) setTimeout(seedRules, 400);
   if (!state.lobby.length && lastResult && /^Game on/.test(lastResult.t)) hideResult(); addLog(`✍️ ${p.name} joined`); save(); renderUI();
 }
@@ -3851,7 +3851,7 @@ const aimRing = new THREE.Group(); scene.add(aimRing);
   flat.add(overlay(new THREE.Mesh(new THREE.CircleGeometry(1, 64), new THREE.MeshBasicMaterial({ color: '#ffd84a', opacity: 0.13 }))));
 }
 // nobody flips until every player has drawn their circle
-const canAim = () => !gameOver && !mini && !obey && state.started && state.players.length >= 2 && !(state.lobby && state.lobby.length) && !toss && !goblin && !placing && !$('#modal').classList.contains('on');
+const canAim = () => !PZ && !gameOver && !mini && !obey && state.started && state.players.length >= 2 && !(state.lobby && state.lobby.length) && !toss && !goblin && !placing && !$('#modal').classList.contains('on');
 function stepAim(dt) {
   const ok = canAim();
   if (!ok && aim.mode === 'lock' && !toss) { aim.mode = 'wander'; }
@@ -9508,7 +9508,7 @@ function prewarm() {
 function loop() {
   if (CTRL) return;
   const raw = clock.getDelta(), dt = Math.min(raw, 0.05); adaptRes(raw);
-  syncExtMusic(); stepToss(dt); stepAim(dt); stepGoblin(dt); stepBurgers(dt); stepGuts(dt); stepParts(dt); stepHolo(dt); stepMini(dt); if (BOLSET) BOLSET.tick(dt); stepLid(dt); stepMap(dt); stepEvents(dt); hostLive(dt);
+  syncExtMusic(); stepPizza(dt); stepToss(dt); stepAim(dt); stepGoblin(dt); stepBurgers(dt); stepGuts(dt); stepParts(dt); stepHolo(dt); stepMini(dt); if (BOLSET) BOLSET.tick(dt); stepLid(dt); stepMap(dt); stepEvents(dt); hostLive(dt);
   if (!gameOver && !mini && state.players.length >= 2) { state.playTime += dt;   // mini-games don't count toward the end-of-game clock
     saveClock += dt; if (saveClock > 5) { saveClock = 0; save(); } } updateCamera(); stepTrip(dt); placeBubble();
   for (let i = pulses.length - 1; i >= 0; i--) {
@@ -9519,6 +9519,130 @@ function loop() {
   if (RW) renderer.render(RW.S, RW.cam); else { renderer.render(scene, camera); renderStreamCam(); } requestAnimationFrame(loop);
 }
 
+// ===================== THE PIZZA (sits in the box at the start; hands grab slices while people draw circles) =====================
+let PZ = null;
+const PZ_R = 4.05, PZ_N = 8;
+function pizzaTextures() {
+  if (pizzaTextures.c) return pizzaTextures.c;
+  const r = mulberry32(77);
+  // cheese: golden mozzarella with browned blisters, oil sheen and sauce peeking through
+  const cheese = canvasTex(1024, 1024, (g, w) => {
+    g.fillStyle = '#c8381e'; g.fillRect(0, 0, w, w);   // tomato sauce underneath
+    for (let i = 0; i < 260; i++) { const x = r() * w, y = r() * w, rr = 30 + r() * 90; const gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, 'rgba(255,214,110,1)'); gr.addColorStop(0.7, 'rgba(246,186,72,0.95)'); gr.addColorStop(1, 'rgba(240,170,60,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill(); }
+    for (let i = 0; i < 240; i++) { const x = r() * w, y = r() * w, rr = 6 + r() * 26; const gr = g.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, 'rgba(130,60,10,0.85)'); gr.addColorStop(0.5, 'rgba(190,100,30,0.55)'); gr.addColorStop(1, 'rgba(200,120,40,0)'); g.fillStyle = gr; g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill(); }   // browned blisters
+    for (let i = 0; i < 90; i++) { const x = r() * w, y = r() * w, rr = 4 + r() * 10; g.fillStyle = `rgba(230,120,30,${0.25 + r() * 0.25})`; g.beginPath(); g.ellipse(x, y, rr, rr * 0.6, r() * 3, 0, 7); g.fill(); }   // orange oil pools
+    for (let i = 0; i < 900; i++) { g.fillStyle = `rgba(255,255,230,${r() * 0.35})`; g.fillRect(r() * w, r() * w, 2, 2); }
+    for (let i = 0; i < 400; i++) { g.fillStyle = `rgba(40,70,20,${0.3 + r() * 0.4})`; g.fillRect(r() * w, r() * w, 2 + r() * 3, 1.5); }   // oregano flecks
+  }, 1);
+  const crust = canvasTex(512, 128, (g, w, h) => { const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#f0c070'); gr.addColorStop(0.45, '#d08a3a'); gr.addColorStop(1, '#a8601e'); g.fillStyle = gr; g.fillRect(0, 0, w, h);
+    for (let i = 0; i < 120; i++) { const x = r() * w, y = r() * h, rr = 3 + r() * 10; const c = g.createRadialGradient(x, y, 0, x, y, rr); c.addColorStop(0, 'rgba(60,25,5,0.75)'); c.addColorStop(1, 'rgba(60,25,5,0)'); g.fillStyle = c; g.beginPath(); g.arc(x, y, rr, 0, 7); g.fill(); }   // char spots
+    for (let i = 0; i < 500; i++) { g.fillStyle = `rgba(255,230,170,${r() * 0.3})`; g.fillRect(r() * w, r() * h, 2, 1); } }, 1);
+  crust.wrapS = THREE.RepeatWrapping;
+  const pep = canvasTex(256, 256, (g, w) => { const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, '#c8302a'); gr.addColorStop(0.75, '#a82418'); gr.addColorStop(0.92, '#6a1208'); gr.addColorStop(1, '#3a0a04'); g.fillStyle = gr; g.fillRect(0, 0, w, w);
+    for (let i = 0; i < 70; i++) { const a = r() * 7, d = r() * w * 0.4; g.fillStyle = `rgba(255,${200 + r() * 40},${180 + r() * 40},${0.35 + r() * 0.3})`; g.beginPath(); g.ellipse(w / 2 + Math.cos(a) * d, w / 2 + Math.sin(a) * d, 3 + r() * 6, 2 + r() * 4, r() * 3, 0, 7); g.fill(); }   // fat specks
+    g.fillStyle = 'rgba(255,200,120,0.25)'; g.beginPath(); g.ellipse(w * 0.38, w * 0.36, w * 0.18, w * 0.08, -0.6, 0, 7); g.fill(); }, 1);
+  return (pizzaTextures.c = { cheese, crust, pep });
+}
+function buildPizza() {
+  const T = pizzaTextures(), g = new THREE.Group(), slices = [], r = mulberry32(Math.random() * 1e6 | 0);
+  const cheeseM = new THREE.MeshStandardMaterial({ map: T.cheese, bumpMap: T.cheese, bumpScale: 0.03, roughness: 0.38, metalness: 0, color: '#f0d8b0' });
+  const doughM = new THREE.MeshStandardMaterial({ color: '#e8c890', roughness: 0.85 });
+  const crustM = new THREE.MeshStandardMaterial({ map: T.crust, bumpMap: T.crust, bumpScale: 0.04, roughness: 0.7 });
+  const pepM = new THREE.MeshStandardMaterial({ map: T.pep, roughness: 0.35, bumpMap: T.pep, bumpScale: 0.01 });
+  const basilM = new THREE.MeshStandardMaterial({ color: '#16420f', roughness: 0.28, side: THREE.DoubleSide });
+  const step = Math.PI * 2 / PZ_N, gap = 0.012;
+  // pepperoni positions spread over the whole pie, assigned to the slice they land on
+  const peps = []; for (let i = 0; i < 34; i++) { let x, z, ok = false; for (let k = 0; k < 30 && !ok; k++) { const a = r() * Math.PI * 2, d = 0.4 + Math.sqrt(r()) * (PZ_R - 0.95); x = Math.cos(a) * d; z = Math.sin(a) * d; ok = peps.every(p => Math.hypot(p.x - x, p.z - z) > 0.62); } if (ok) peps.push({ x, z }); }
+  for (let i = 0; i < PZ_N; i++) {
+    const a0 = i * step, mid = a0 + step / 2, S = new THREE.Group(); S.userData.mid = mid; g.add(S);
+    const off = new THREE.Vector3(Math.sin(mid) * 0.03, 0, Math.cos(mid) * 0.03); S.position.copy(off);
+    // dough wedge + cheese top
+    const wedge = new THREE.CylinderGeometry(PZ_R - 0.15, PZ_R - 0.15, 0.1, 18, 1, false, a0 + gap, step - gap * 2);
+    const base = new THREE.Mesh(wedge, [doughM, cheeseM, doughM]); base.position.y = 0.05; base.castShadow = base.receiveShadow = true; S.add(base);
+    // cheese top: slightly domed wedge with UVs mapped from world xz so the texture flows across slices
+    // cheese top: a domed fan in the same angle convention as the wedge (angle measured from +z toward +x)
+    const top = new THREE.BufferGeometry(); { const RS = 6, AS = 16, pos = [], uv = [], idx = [], R0 = PZ_R - 0.2;
+      for (let ri = 0; ri <= RS; ri++) for (let ai = 0; ai <= AS; ai++) { const d = R0 * ri / RS, a = a0 + gap + (step - gap * 2) * ai / AS, x = Math.sin(a) * d, z = Math.cos(a) * d; pos.push(x, 0.012 + 0.03 * Math.max(0, 1 - d / PZ_R) + (ri && ri < RS ? (r() - 0.5) * 0.008 : 0), z); uv.push(0.5 + x / (PZ_R * 2.2), 0.5 + z / (PZ_R * 2.2)); }
+      for (let ri = 0; ri < RS; ri++) for (let ai = 0; ai < AS; ai++) { const i0 = ri * (AS + 1) + ai, i1 = i0 + 1, i2 = i0 + AS + 1, i3 = i2 + 1; idx.push(i0, i2, i1, i1, i2, i3); }
+      top.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); top.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); top.setIndex(idx); top.computeVertexNormals(); }
+    const cm = new THREE.Mesh(top, cheeseM); cm.position.y = 0.1; cm.receiveShadow = true; S.add(cm);
+    // puffy crust arc
+    const cr = new THREE.TorusGeometry(PZ_R - 0.12, 0.2, 10, 10, step - gap * 2);
+    { const pa = cr.attributes.position; for (let k = 0; k < pa.count; k++) { const x = pa.getX(k), y = pa.getY(k), z = pa.getZ(k); const n = 1 + 0.12 * Math.sin(x * 7.1 + y * 5.3) + 0.08 * Math.sin(y * 13 + z * 9); pa.setZ(k, z * n * 1.15); } cr.computeVertexNormals(); }
+    const crust = new THREE.Mesh(cr, crustM); crust.rotation.set(-Math.PI / 2, 0, a0 + gap - Math.PI / 2); crust.position.y = 0.16; crust.scale.set(1, 1, 1); crust.castShadow = true; S.add(crust);
+    // toppings on this slice
+    peps.forEach(p => { let a = Math.atan2(p.x, p.z); if (a < 0) a += Math.PI * 2; if (a < a0 + 0.08 || a > a0 + step - 0.08) return;
+      const pg = new THREE.CylinderGeometry(0.27, 0.25, 0.035, 22, 1); { const pa = pg.attributes.position; for (let k = 0; k < pa.count; k++) { const x = pa.getX(k), z = pa.getZ(k), d = Math.hypot(x, z); pa.setY(k, pa.getY(k) + d * d * 0.35); } pg.computeVertexNormals(); }   // cupped edges
+      const pm = new THREE.Mesh(pg, pepM); pm.position.set(p.x, 0.135, p.z); pm.rotation.set((r() - .5) * 0.08, r() * 6, (r() - .5) * 0.08); pm.castShadow = true; S.add(pm); });
+    for (let k = 0; k < 2; k++) { if (r() < 0.35) continue; const a = a0 + step * (0.25 + r() * 0.5), d = 1.2 + r() * 2; const lg = new THREE.SphereGeometry(0.16, 10, 6); lg.scale(1, 0.15, 1.9); const lf = new THREE.Mesh(lg, basilM); lf.position.set(Math.sin(a) * d, 0.15, Math.cos(a) * d); lf.rotation.y = r() * 6; S.add(lf); }
+    slices.push(S);
+  }
+  // cheese strings for when a slice is pulled
+  const strM = new THREE.MeshStandardMaterial({ color: '#f8e0a0', roughness: 0.35 });
+  return { g, slices, strM };
+}
+// ---- a hand (with a sleeve) that reaches in, grabs a slice and pulls it out ----
+const PZ_SLEEVES = ['#2a4a8a', '#c8302a', '#3a3a3a', '#1e7a4a', '#8a3ab8', '#e8a020', '#e8e8e8', '#5a3a22'];
+const PZ_SKINS = ['#f1c9a5', '#e0ac69', '#c68642', '#8d5524', '#ffdbac', '#d4a07a'];
+function buildHand() {
+  const H0 = new THREE.Group(), H = new THREE.Group(); H.rotation.y = Math.PI; H.scale.setScalar(1.5); H0.add(H); const skin = new THREE.MeshStandardMaterial({ color: PZ_SKINS[Math.floor(Math.random() * PZ_SKINS.length)], roughness: 0.6 }), sleeve = new THREE.MeshStandardMaterial({ color: PZ_SLEEVES[Math.floor(Math.random() * PZ_SLEEVES.length)], roughness: 0.85 });
+  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 6, 14), sleeve); arm.rotation.x = Math.PI / 2; arm.position.z = 3.3; H.add(arm);
+  const cuff = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.06, 8, 16), sleeve); cuff.position.z = 0.32; H.add(cuff);
+  const wrist = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 0.5, 12), skin); wrist.rotation.x = Math.PI / 2; wrist.position.z = 0.25; H.add(wrist);
+  const palm = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.2, 0.62), skin); palm.position.set(0, 0, -0.25); palm.geometry.translate(0, 0, 0); H.add(palm);
+  const fingers = []; for (let i = 0; i < 4; i++) { const f = new THREE.Group(); f.position.set(-0.24 + i * 0.16, 0, -0.55); H.add(f); const a = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.07, 0.32, 8), skin); a.rotation.x = Math.PI / 2; a.position.z = -0.16; f.add(a); const tip = new THREE.Group(); tip.position.z = -0.32; f.add(tip); const b = new THREE.Mesh(new THREE.CylinderGeometry(0.058, 0.064, 0.26, 8), skin); b.rotation.x = Math.PI / 2; b.position.z = -0.13; tip.add(b); const n = new THREE.Mesh(new THREE.SphereGeometry(0.058, 8, 6), skin); n.position.z = -0.26; tip.add(n); fingers.push({ f, tip }); }
+  const th = new THREE.Group(); th.position.set(0.32, -0.02, -0.12); th.rotation.y = -0.7; H.add(th); const tb = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.08, 0.34, 8), skin); tb.rotation.x = Math.PI / 2; tb.position.z = -0.17; th.add(tb);
+  H.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  H0.userData = { fingers, th, mats: [skin, sleeve] }; return H0;
+}
+function pizzaGrip(H, k) { H.userData.fingers.forEach((F, i) => { F.f.rotation.x = 0.5 * k; F.tip.rotation.x = 0.9 * k; }); H.userData.th.rotation.x = -0.6 * k; }
+function spawnPizza() {
+  if (PZ || CTRL || WATCH) return;
+  const P = buildPizza(); P.g.position.set(0, TOP, 0); scene.add(P.g);
+  PZ = { ...P, hands: [], t: 0, next: 5 + Math.random() * 3, done: false };
+}
+function pizzaClear() { if (!PZ) return; PZ.hands.forEach(h => { scene.remove(h.H); }); scene.remove(PZ.g); disposeTree(PZ.g, false); PZ = null; renderUI(); }
+// pick the remaining slice under (x,z), or a random one
+function pizzaTake(x, z) {
+  if (!PZ) return; const left = PZ.slices.filter(s => !s.userData.taken); if (!left.length) return;
+  let S = null; if (x != null) { let a = Math.atan2(x, z); if (a < 0) a += Math.PI * 2; S = left.find(s => Math.abs(((s.userData.mid - a + Math.PI * 3) % (Math.PI * 2)) - Math.PI) < Math.PI / PZ_N + 0.05); }
+  if (!S) S = left[Math.floor(Math.random() * left.length)];
+  S.userData.taken = true;
+  const H = buildHand(), mid = S.userData.mid, out = new THREE.Vector3(Math.sin(mid), 0, Math.cos(mid));
+  const grabPt = out.clone().multiplyScalar(PZ_R - 0.5).setY(TOP + 0.3);
+  const startPt = out.clone().multiplyScalar(PZ_R + 7).setY(TOP + 5.5);
+  H.position.copy(startPt); H.lookAt(grabPt.clone().setY(H.position.y - 1.5)); scene.add(H);
+  const strings = []; for (let i = 0; i < 4; i++) { const m = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.018, 1, 5), PZ.strM); m.visible = false; scene.add(m); strings.push(m); }
+  PZ.hands.push({ H, S, t: 0, dur: 2.9, startPt, grabPt, out, strings, held: false });
+  try { noiseSfx('lowpass', 900, 400, 0.08, 0.15); } catch (e) {}
+}
+const PZ_TMP = new THREE.Vector3(), PZ_UP = new THREE.Vector3(0, 1, 0);
+function stepPizza(dt) {
+  if (CTRL || WATCH) return;
+  const wantPizza = state.started && !gameOver;
+  if (!wantPizza) { if (PZ) pizzaClear(); return; }
+  if (!PZ) return;
+  PZ.t += dt;
+  const waiting = (state.lobby && state.lobby.length) || state.players.length < 2 || placing;
+  // while people are still drawing: a hand takes a slice every so often; once everyone's in, the rest go fast
+  PZ.next -= dt;
+  const left = PZ.slices.filter(s => !s.userData.taken).length;
+  if (left && PZ.next <= 0) { pizzaTake(); PZ.next = waiting ? 6 + Math.random() * 4 : 0.45 + Math.random() * 0.4; }
+  if (!waiting && PZ.next > 1) PZ.next = 0.3;
+  for (let i = PZ.hands.length - 1; i >= 0; i--) {
+    const h = PZ.hands[i]; h.t += dt; const u = h.t / h.dur, H = h.H;
+    if (u < 0.35) { const k = ease(u / 0.35); H.position.lerpVectors(h.startPt, h.grabPt.clone().add(new THREE.Vector3(0, 0.25, 0)), k); pizzaGrip(H, 0); H.lookAt(PZ_TMP.copy(h.grabPt).addScaledVector(h.out, -2).setY(H.position.y - 0.6)); }
+    else if (u < 0.45) { const k = (u - 0.35) / 0.1; H.position.copy(h.grabPt).y += 0.25 * (1 - k); pizzaGrip(H, k); if (!h.held && k > 0.6) { h.held = true; H.attach(h.S); } }
+    else { const k = ease((u - 0.45) / 0.55); const lift = Math.min(1, (u - 0.45) / 0.2);
+      H.position.copy(h.grabPt).addScaledVector(h.out, k * 9).add(new THREE.Vector3(0, lift * 1.2 + k * 4, 0)); H.rotateOnWorldAxis(PZ_TMP.crossVectors(PZ_UP, h.out).normalize(), 0);
+      // cheese pull: strings from the slice tip back to the pie centre, stretching then snapping
+      const tip = new THREE.Vector3(); h.S.localToWorld(tip.set(Math.sin(h.S.userData.mid) * 0.6, 0.12, Math.cos(h.S.userData.mid) * 0.6));
+      const show = (u - 0.45) < 0.22; h.strings.forEach((m, j) => { m.visible = show; if (!show) return; const a = new THREE.Vector3(Math.sin(h.S.userData.mid + (j - 1.5) * 0.12) * (0.5 + j * 0.15), TOP + 0.15, Math.cos(h.S.userData.mid + (j - 1.5) * 0.12) * (0.5 + j * 0.15)); const b = tip.clone().add(new THREE.Vector3((j - 1.5) * 0.08, -0.02, 0)); const d = a.distanceTo(b); m.position.copy(a).lerp(b, 0.5); m.scale.set(1 - (u - 0.45) * 3, d, 1 - (u - 0.45) * 3); m.quaternion.setFromUnitVectors(PZ_UP, b.clone().sub(a).normalize()); }); }
+    if (u >= 1) { scene.remove(H); h.strings.forEach(m => { scene.remove(m); m.geometry.dispose(); }); H.userData.mats.forEach(m => m.dispose()); PZ.hands.splice(i, 1); }
+  }
+  if (!PZ.slices.some(s => !s.userData.taken) && !PZ.hands.length) pizzaClear();
+}
+// ===================== /THE PIZZA =====================
 // ---------- phones as controllers (Jackbox-style), over the page's live room ----------
 let liveT = 0, liveLast = '';
 function hostLive(dt) {
@@ -10321,7 +10445,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796234363';
+const BUILD = '1796333219';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
