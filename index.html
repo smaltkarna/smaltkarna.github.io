@@ -10243,7 +10243,22 @@ function ctrlTimerSync() {
   if (!el) { el = document.createElement('div'); el.id = 'cTimer'; document.body.appendChild(el); const st = document.createElement('style'); st.textContent = '#cTimer{position:fixed;top:max(8px,env(safe-area-inset-top));left:50%;transform:translateX(-50%) translateY(-140%);z-index:8000;background:#16121f;border:2px solid #ffd84a;color:#fff;border-radius:30px;padding:6px 16px;font:800 15px Inter,system-ui,sans-serif;box-shadow:0 6px 18px #0008;transition:transform .25s;white-space:nowrap}#cTimer.on{transform:translateX(-50%)}#cTimer b{font-size:20px;margin-left:6px;color:#ffd84a}#cTimer.low{border-color:#ff4f6a}#cTimer.low b{color:#ff4f6a}'; document.head.appendChild(st); }
   el.innerHTML = `⏱ ${esc(cd[1])} <b>${cd[0]}s</b>`; el.classList.add('on'); el.classList.toggle('low', cd[0] <= 3);
 }
-function renderCtrl() { renderCtrl0(); fitCtrl(); lidpSync(); ctrlTimerSync(); }
+// Pizza Box Dash: the endless runner, playable on phones while waiting in the lobby
+function dashOpen() {
+  let ov = document.getElementById('dashOv'); if (ov) return;
+  ov = document.createElement('div'); ov.id = 'dashOv'; ov.style.cssText = 'position:fixed;inset:0;z-index:9200;background:#000';
+  ov.innerHTML = '<iframe src="dash.html" allow="autoplay; fullscreen" style="border:0;width:100%;height:100%;display:block"></iframe><button id="dashX" style="position:fixed;left:max(10px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));z-index:9201;background:rgba(29,20,48,.85);color:#fff;border:3px solid #fff;border-radius:999px;font:800 15px Inter,system-ui,sans-serif;padding:7px 14px">✕ Back to game</button>';
+  document.body.appendChild(ov); ov.querySelector('#dashX').onclick = dashClose;
+}
+function dashClose() { const ov = document.getElementById('dashOv'); if (ov) ov.remove(); }
+function dashSync() {
+  if (!CTRL || !H) return;
+  if (H.started && document.getElementById('dashOv')) { dashClose(); try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (e) {} }
+  const slot = document.getElementById('cDashSlot'); if (!slot) return;
+  slot.innerHTML = '<button class="c-btn" id="cDashBtn" style="width:100%">🏃 Play Pizza Box Dash while you wait</button><div style="text-align:center;font-size:12px;opacity:.7;margin-top:5px">it closes by itself when the game starts</div>';
+  slot.querySelector('#cDashBtn').onclick = dashOpen;
+}
+function renderCtrl() { renderCtrl0(); fitCtrl(); lidpSync(); ctrlTimerSync(); dashSync(); }
 function renderCtrl0() {
   if (!CTRL) return;
   if (cPlace && cPlace.lobbyId && H && !(H.lobby || []).some(p => String(p.id) === String(cPlace.lobbyId))) cPlace = null; // got drawn already
@@ -10280,7 +10295,7 @@ function renderCtrl0() {
       $('#cLive').classList.remove('on');
       const all = [...lobbyL, ...players];
       const V = H.vote, myV = window.__myVote || (window.__myVote = {}), vrow = (k, list) => list.map(([id, nm, em, n]) => `<button class="c-vt ${myV[k] === id ? 'sel' : ''}" data-k="${k}" data-id="${esc(id)}"><span style="font-size:26px">${em}</span><span>${esc(nm)}</span><b>${n || ''}</b></button>`).join('');
-      body.innerHTML = (V && V.cd != null ? `<div class="c-card c-cd"><h3>Starting in ${V.cd}…</h3><p>Last chance to vote!</p></div>` : `<div class="c-card" style="text-align:center;padding:10px 14px"><h3>You're in! 🎉</h3><p>Waiting for the host to start the game…</p></div>`) + `<div class="c-card" id="cLidSlot"></div>`
+      body.innerHTML = (V && V.cd != null ? `<div class="c-card c-cd"><h3>Starting in ${V.cd}…</h3><p>Last chance to vote!</p></div>` : `<div class="c-card" style="text-align:center;padding:10px 14px"><h3>You're in! 🎉</h3><p>Waiting for the host to start the game…</p></div>`) + `<div class="c-card" id="cLidSlot"></div><div class="c-card" id="cDashSlot"></div>`
         + (V ? `<div class="c-card"><h3>🗺️ Vote the map</h3><div class="c-vts">${vrow('map', V.m)}</div><h3 style="margin-top:10px">🍕 Vote the box</h3><div class="c-vts">${vrow('skin', V.s)}</div></div>` : '') + `
         <div class="c-card"><h3>Who's playing</h3><div style="display:flex;flex-wrap:wrap;gap:6px">${all.map(p => `<span style="background:${p.color};color:#fff;border-radius:999px;padding:3px 11px;font-family:'Permanent Marker',cursive;font-size:15px">${esc(p.name)}</span>`).join('')}</div></div>`;
       body.querySelectorAll('.c-vt').forEach(b => b.onclick = () => { myV[b.dataset.k] = b.dataset.id; cSend('mvote', { k: b.dataset.k, v: b.dataset.id }); body.querySelectorAll(`.c-vt[data-k="${b.dataset.k}"]`).forEach(x => x.classList.toggle('sel', x === b)); });
@@ -10445,7 +10460,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796333219';
+const BUILD = '1796585957';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
