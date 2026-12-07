@@ -2952,6 +2952,142 @@ MAP_BUILD.desert = g => {
   };
   return { bg: '#f0b878', fog: [70, 170], hemi: ['#ffe0b0', '#a8643a', 0.85], sun: ['#fff0d0', 1.25], pendant: 0, ground: 'desert', groundRough: 0.95 };
 };
+// ===================== MAP: Temple of the Goblin Monks =====================
+MAPS.push({ id: 'temple', name: 'Goblin Monk Temple', emoji: '🧘' });
+GROUND_MORE.temple = () => canvasTex(1024, 1024, (g, w) => {   // worn stone flagstones
+  const r = mulberry32(88); g.fillStyle = '#9a9488'; g.fillRect(0, 0, w, w);
+  const S = 128; for (let y = 0; y < w; y += S / 2) for (let x = (y / (S / 2)) % 2 ? -S / 2 : 0; x < w; x += S) { const v = 0.85 + r() * 0.25; g.fillStyle = `rgb(${158 * v | 0},${150 * v | 0},${136 * v | 0})`; g.fillRect(x + 3, y + 3, S - 6, S / 2 - 6);
+    for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '60,70,50' : '255,250,235'},${r() * 0.08})`; g.fillRect(x + r() * S, y + r() * S / 2, 3 + r() * 6, 2 + r() * 4); } }
+  for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(80,110,60,${0.05 + r() * 0.1})`; g.beginPath(); g.arc(r() * w, r() * w, 4 + r() * 18, 0, 7); g.fill(); } }, 3);
+// a cheap little goblin monk: saffron robe, shaved green head, big ears, eyes closed
+function mkMonk(seed, pose = 'sit') {
+  const r = mulberry32(seed), g = new THREE.Group();
+  const robeC = ['#d8580c', '#c84a0a', '#e06a10', '#b8400a'][seed % 4], skin = ['#6aa84f', '#7fb85a', '#5c9a46', '#8ab862'][(seed >> 2) % 4];
+  const robe = mstd(robeC, { roughness: 0.85 }), sash = mstd('#7a1a0a', { roughness: 0.85 }), sk = mstd(skin, { roughness: 0.6 }), dark = mstd('#1a2a12');
+  if (pose === 'sit') {
+    addM(g, new THREE.CylinderGeometry(0.62, 0.7, 0.32, 16), robe, 0, 0.16, 0);                           // crossed legs / lap
+    addM(g, new THREE.CylinderGeometry(0.28, 0.5, 0.95, 14), robe, 0, 0.75, 0);                            // torso
+    [-1, 1].forEach(s => { addM(g, new THREE.SphereGeometry(0.13, 10, 8), sk, s * 0.12, 0.42, 0.34); }); // hands in the lap
+  } else {
+    addM(g, new THREE.CylinderGeometry(0.28, 0.62, 1.55, 16), robe, 0, 0.78, 0);
+    [-1, 1].forEach(s => addM(g, new THREE.SphereGeometry(0.11, 8, 6), mstd('#3a2a1a'), s * 0.18, 0.06, 0.12));  // sandals peeking out
+  }
+  const y0 = pose === 'sit' ? 1.22 : 1.55;
+  const sh = addM(g, new THREE.BoxGeometry(0.14, 1.0, 0.62), sash, 0.05, y0 - 0.5, 0); sh.rotation.z = 0.55;   // sash over one shoulder
+  const head = new THREE.Group(); head.position.y = y0 + 0.28; g.add(head); g.userData.head = head;
+  addM(head, new THREE.SphereGeometry(0.34, 16, 12), sk, 0, 0, 0).scale.set(1, 1.05, 0.95);
+  [-1, 1].forEach(s => { const e = addM(head, new THREE.ConeGeometry(0.1, 0.42, 8), sk, s * 0.4, 0.04, -0.02); e.rotation.z = s * -1.35; });   // pointy ears
+  addM(head, new THREE.ConeGeometry(0.07, 0.24, 8), sk, 0, -0.04, 0.36).rotation.x = Math.PI / 2;           // nose
+  [-1, 1].forEach(s => { const l = addM(head, new THREE.BoxGeometry(0.11, 0.018, 0.02), dark, s * 0.13, 0.07, 0.31); l.rotation.z = s * 0.15; });   // calm closed eyes
+  addM(head, new THREE.BoxGeometry(0.1, 0.012, 0.02), dark, 0, -0.15, 0.31);
+  if (r() < 0.35) { const b = addM(head, new THREE.TorusGeometry(0.2, 0.03, 6, 16), mstd('#5a2a12'), 0, -0.4, 0.05); b.rotation.x = 1.3; }   // prayer beads round the neck
+  g.scale.setScalar(0.95 + r() * 0.15); return g;
+}
+MAP_BUILD.temple = g => {
+  const st = new THREE.Group(); g.add(st); const face = (x, z) => Math.atan2(-x, 17 - z), M = (c, o) => mstd(c, o);
+  const red = M('#a82418', { roughness: 0.6 }), redD = M('#7a1a12', { roughness: 0.7 }), gold = M('#d8a838', { metalness: 0.85, roughness: 0.3 }), wood = M('#5a3a22'), roofM = M('#2e3a3a', { roughness: 0.7 }), stone = M('#a8a294'), stoneD = M('#86806f');
+  // ---------- dawn sky + misty mountains ----------
+  addM(g, new THREE.SphereGeometry(140, 32, 16), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, map: canvasTex(16, 512, (q, w, h) => { const gr = q.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#4a5a8a'); gr.addColorStop(0.38, '#c8a0b8'); gr.addColorStop(0.5, '#f8d0a0'); gr.addColorStop(0.56, '#f0e0c8'); gr.addColorStop(1, '#b8c0b0'); q.fillStyle = gr; q.fillRect(0, 0, w, h); }) }), 0, 0, 0);
+  addM(g, new THREE.CircleGeometry(7, 40), new THREE.MeshBasicMaterial({ color: '#fff2d0', fog: false }), -34, 16, -120).lookAt(0, 0, 0);
+  [['#7a8a9a', 105, 0], ['#8e9aa6', 80, 1], ['#a8b0b4', 60, 2]].forEach(([c, R, k]) => { const r = mulberry32(40 + k), mat = new THREE.MeshBasicMaterial({ color: c, fog: false });
+    for (let i = 0; i < 14; i++) { const a = -1.9 + i / 13 * 3.8 + r() * 0.15, h = 18 + r() * 26 - k * 5; const m = addM(g, new THREE.ConeGeometry(10 + r() * 10, h, 6), mat, Math.sin(a) * R, h / 2 - 4, -Math.cos(a) * R); m.rotation.y = r() * 3; } });
+  // mist bands
+  const mist = []; for (let i = 0; i < 5; i++) { const m = addM(g, new THREE.PlaneGeometry(160, 7), new THREE.MeshBasicMaterial({ color: '#f4ece4', transparent: true, opacity: 0.32, depthWrite: false, fog: false }), 0, 3 + i * 2.2, -55 - i * 9); mist.push(m); }
+  // ---------- curved-roof helper (upturned eaves) ----------
+  const roof = (p, w, d, y, h, col = roofM) => {   // a hip roof whose corners flick up, plus a gold ridge
+    const geo = new THREE.BoxGeometry(w, h, d, 8, 1, 8), pa = geo.attributes.position;
+    for (let k = 0; k < pa.count; k++) { const x = pa.getX(k), yy = pa.getY(k), z = pa.getZ(k), top = yy > 0;
+      const nx = Math.abs(x) / (w / 2), nz = Math.abs(z) / (d / 2), edge = Math.max(nx, nz);
+      if (top) { pa.setX(k, x * 0.18); pa.setZ(k, z * 0.3); } else { pa.setY(k, yy + Math.pow(nx * nz, 3) * h * 1.6 + edge * edge * 0.12); } }
+    geo.computeVertexNormals(); const m = addM(p, geo, col, 0, y + h / 2, 0);
+    addM(p, new THREE.BoxGeometry(w * 0.2, 0.12, d * 0.32), gold, 0, y + h + 0.05, 0);
+    [-1, 1].forEach(sx => [-1, 1].forEach(sz => { const tip = addM(p, new THREE.ConeGeometry(0.12, 0.5, 6), gold, sx * w / 2, y + h * 1.55, sz * d / 2); tip.rotation.z = -sx * 0.5; }));
+    return m;
+  };
+  // ---------- the main hall behind the box ----------
+  const hall = new THREE.Group(); hall.position.set(0, 0, -24); st.add(hall);
+  for (let i = 0; i < 4; i++) addM(hall, new THREE.BoxGeometry(22 - i * 1.4, 0.45, 9 - i * 0.6), stone, 0, 0.22 + i * 0.45, 4.6 - i * 0.3);       // steps
+  addM(hall, new THREE.BoxGeometry(18, 0.4, 10), stoneD, 0, 1.9, -1);
+  for (let i = 0; i < 6; i++) { const x = -7.5 + i * 3; addM(hall, new THREE.CylinderGeometry(0.42, 0.48, 6.4, 14), red, x, 5.2, 3.2); addM(hall, new THREE.BoxGeometry(1.1, 0.3, 1.1), gold, x, 2.25, 3.2); addM(hall, new THREE.BoxGeometry(1.1, 0.4, 1.1), gold, x, 8.3, 3.2); }
+  addM(hall, new THREE.BoxGeometry(17, 6.4, 0.5), redD, 0, 5.2, -4.5); [-1, 1].forEach(s => addM(hall, new THREE.BoxGeometry(0.5, 6.4, 8), redD, s * 8.3, 5.2, -0.6));
+  addM(hall, new THREE.BoxGeometry(18, 0.7, 9), M('#2a7a6a', { roughness: 0.6 }), 0, 8.75, -0.6);                 // painted beam
+  roof(hall, 23, 13.5, 9.1, 2.6); const up = new THREE.Group(); up.position.y = 0; hall.add(up);
+  addM(up, new THREE.BoxGeometry(11, 2.6, 6), redD, 0, 13.0, -0.6); roof(up, 15, 9.5, 14.2, 2.2);                    // second tier
+  addM(hall, new THREE.PlaneGeometry(6, 1.3), boardMat(800, 174, '#1a1a1a', '#d8a838', [['寺 GOBLIN TEMPLE 寺', 0.62, 900, 'Georgia, serif', '#e8c050']]), 0, 9.75, 3.95);
+  // the big golden meditating goblin inside the hall, glowing
+  const gg = new THREE.Group(); gg.position.set(0, 2.1, -1.6); gg.scale.setScalar(1.25); hall.add(gg); const gM = M('#e0b040', { metalness: 0.9, roughness: 0.25, emissive: '#5a3a00', emissiveIntensity: 0.5 });
+  addM(gg, new THREE.CylinderGeometry(2.2, 2.4, 1.0, 24), gM, 0, 0.5, 0); addM(gg, new THREE.CylinderGeometry(0.9, 1.6, 2.6, 20), gM, 0, 2.3, 0); addM(gg, new THREE.SphereGeometry(1.05, 20, 16), gM, 0, 4.2, 0);
+  [-1, 1].forEach(s => { const e = addM(gg, new THREE.ConeGeometry(0.3, 1.3, 8), gM, s * 1.25, 4.3, 0); e.rotation.z = s * -1.35; });
+  addM(gg, new THREE.CylinderGeometry(0.4, 0.4, 0.1, 24), M('#fff0a0', { metalness: 1, roughness: 0.15, emissive: '#8a6a10' }), 0, 1.3, 0.9).rotation.x = Math.PI / 2;   // holding a giant coin
+  addM(gg, new THREE.TorusGeometry(2.4, 0.08, 8, 40), M('#ffe08a', { emissive: '#ffc040', emissiveIntensity: 1.2 }), 0, 4.2, -0.6);   // halo ring
+  [-6, -3, 3, 6].forEach(x => { addM(hall, new THREE.CylinderGeometry(0.06, 0.06, 0.8, 6), M('#f4ead0'), x * 0.6, 2.5, 0.8); addM(hall, new THREE.SphereGeometry(0.06, 6, 5), M('#ffd060', { emissive: '#ffa020', emissiveIntensity: 2 }), x * 0.6, 2.95, 0.8); });   // altar candles
+  // ---------- side pagoda (five tiers) ----------
+  const pag = new THREE.Group(); pag.position.set(-19, 0, -12); st.add(pag);
+  addM(pag, new THREE.BoxGeometry(5.5, 0.8, 5.5), stone, 0, 0.4, 0);
+  for (let i = 0; i < 5; i++) { const w = 4.4 - i * 0.62, y = 0.8 + i * 2.5; addM(pag, new THREE.BoxGeometry(w * 0.7, 2.0, w * 0.7), i % 2 ? red : redD, 0, y + 1.0, 0); roof(pag, w + 1.4, w + 1.4, y + 2.0, 0.6); }
+  addM(pag, new THREE.CylinderGeometry(0.06, 0.12, 3, 8), gold, 0, 15.2, 0); for (let i = 0; i < 5; i++) addM(pag, new THREE.TorusGeometry(0.28 - i * 0.03, 0.05, 6, 14), gold, 0, 14.2 + i * 0.42, 0).rotation.x = Math.PI / 2;
+  // ---------- the big bronze bell under its own little roof (a monk rings it) ----------
+  const bh = new THREE.Group(); bh.position.set(17, 0, -9); bh.rotation.y = face(17, -9); st.add(bh);
+  addM(bh, new THREE.BoxGeometry(5, 0.5, 5), stone, 0, 0.25, 0); [-1, 1].forEach(sx => [-1, 1].forEach(sz => addM(bh, new THREE.CylinderGeometry(0.22, 0.25, 5.2, 10), red, sx * 1.9, 2.85, sz * 1.9)));
+  addM(bh, new THREE.BoxGeometry(4.4, 0.35, 0.35), wood, 0, 5.2, 0); roof(bh, 6, 6, 5.4, 1.2);
+  const bell = new THREE.Group(); bell.position.set(17, 5.0, -9); g.add(bell);
+  const bellM = M('#6a5a3a', { metalness: 0.75, roughness: 0.4 }); const bg2 = new THREE.LatheGeometry([[0, 0], [0.7, 0], [0.9, -0.3], [1.0, -2.2], [1.15, -2.6], [1.0, -2.65], [0, -2.6]].map(([x, y]) => new THREE.Vector2(x, y)), 28);
+  addM(bell, bg2, bellM, 0, 0, 0); for (let i = 0; i < 3; i++) addM(bell, new THREE.TorusGeometry(0.95 + i * 0.03, 0.04, 6, 28), bellM, 0, -0.9 - i * 0.6, 0).rotation.x = Math.PI / 2;
+  const log = new THREE.Group(); log.position.set(17 + 2.4, 3.0, -9 + 1.4); g.add(log); addM(log, new THREE.CylinderGeometry(0.22, 0.22, 2.4, 10), wood, 0, 0, 0).rotation.z = Math.PI / 2;
+  [-0.7, 0.7].forEach(x => addM(log, new THREE.CylinderGeometry(0.015, 0.015, 2.2, 4), M('#ccc0a0'), x, 1.1, 0));
+  const ringer = mkMonk(77, 'stand'); ringer.position.set(17 + 3.8, 0, -9 + 2.2); ringer.rotation.y = -1.9; g.add(ringer);
+  // ---------- rows of meditating monks on cushions ----------
+  const monks = [], cushion = M('#7a2a1a', { roughness: 0.9 });
+  const seats = []; [[-12.5, 1], [-15, 1], [-12.5, 4], [-15, 4], [-12.5, -2], [-15, -2], [12.5, 1], [15, 1], [12.5, 4], [15, 4], [12.5, -2], [15, -2], [-5, -12], [-2.5, -12], [0, -12], [2.5, -12], [5, -12], [-3.75, -14.5], [-1.25, -14.5], [1.25, -14.5], [3.75, -14.5]].forEach(p => seats.push(p));
+  seats.forEach(([x, z], i) => { addM(st, new THREE.CylinderGeometry(0.85, 0.9, 0.22, 16), cushion, x, 0.11, z); const m = mkMonk(i * 7 + 3); m.position.set(x, 0.2, z); m.rotation.y = z < -8 ? 0 : face(x, z) * 0.4 + (x < 0 ? 0.9 : -0.9); g.add(m); monks.push(m); });
+  // ---------- prayer wheels along the left wall ----------
+  const wheels = []; const wM = M('#c89838', { metalness: 0.8, roughness: 0.35 }), wR = M('#a82418', { roughness: 0.5 });
+  for (let i = 0; i < 8; i++) { const x = -20 + i * 0.0, z = -4 + i * 1.6; const w = new THREE.Group(); w.position.set(-18.5, 1.5, z); g.add(w); addM(w, new THREE.CylinderGeometry(0.42, 0.42, 1.1, 14), wM, 0, 0, 0); addM(w, new THREE.CylinderGeometry(0.44, 0.44, 0.3, 14), wR, 0, 0, 0); addM(w, new THREE.CylinderGeometry(0.06, 0.06, 1.7, 6), wood, 0, 0, 0); wheels.push(w); }
+  addM(st, new THREE.BoxGeometry(0.4, 0.3, 14), wood, -18.5, 2.35, 1.6); addM(st, new THREE.BoxGeometry(0.4, 0.3, 14), wood, -18.5, 0.65, 1.6); addM(st, new THREE.BoxGeometry(1.4, 4.5, 15), M('#d8cfba'), -19.6, 2.25, 1.6);
+  // ---------- prayer flags strung over the courtyard ----------
+  const flagCols = ['#2a6ad8', '#f4f4f4', '#d82a2a', '#2a9a4a', '#f0c020'], flags = [];
+  [[[-16, 7, -6], [16, 7, -6]], [[-16, 6.5, -1], [-6, 9.5, -20]], [[16, 6.5, -1], [6, 9.5, -20]]].forEach(([a, b]) => { const A = new THREE.Vector3(...a), B = new THREE.Vector3(...b), mid = A.clone().lerp(B, 0.5).add(new THREE.Vector3(0, -1.6, 0)), cv = new THREE.QuadraticBezierCurve3(A, mid, B);
+    addM(st, new THREE.TubeGeometry(cv, 20, 0.02, 4), M('#5a4a3a'), 0, 0, 0); const n = Math.round(A.distanceTo(B) / 0.85);
+    for (let i = 1; i < n; i++) { const p = cv.getPoint(i / n), f = addM(g, new THREE.PlaneGeometry(0.55, 0.7), new THREE.MeshStandardMaterial({ color: flagCols[i % 5], side: THREE.DoubleSide, roughness: 0.9 }), p.x, p.y - 0.36, p.z); f.rotation.y = Math.atan2(B.x - A.x, B.z - A.z) - Math.PI / 2; f.userData.k = i; flags.push(f); } });
+  [[-16, -6], [16, -6], [-16, -1], [16, -1]].forEach(([x, z]) => addM(st, new THREE.CylinderGeometry(0.1, 0.12, 7.2, 6), wood, x, 3.6, z));
+  // ---------- stone lanterns + paper lanterns ----------
+  [[-7, 8], [7, 8], [-8.5, -7], [8.5, -7]].forEach(([x, z]) => { addM(st, new THREE.CylinderGeometry(0.5, 0.6, 0.3, 8), stone, x, 0.15, z); addM(st, new THREE.CylinderGeometry(0.18, 0.22, 1.3, 8), stone, x, 0.95, z); addM(st, new THREE.BoxGeometry(0.85, 0.7, 0.85), stoneD, x, 1.95, z); addM(st, new THREE.BoxGeometry(0.5, 0.4, 0.9), M('#ffd890', { emissive: '#ffa030', emissiveIntensity: 1.4 }), x, 1.95, z); addM(st, new THREE.ConeGeometry(0.85, 0.55, 4), stone, x, 2.6, z).rotation.y = Math.PI / 4; addM(st, new THREE.SphereGeometry(0.14, 8, 6), stone, x, 2.95, z); });
+  const lan = []; for (let i = 0; i < 6; i++) { const x = -7.5 + i * 3, l = new THREE.Group(); l.position.set(x, 7.6, -20.2); g.add(l); addM(l, new THREE.SphereGeometry(0.55, 14, 10), M('#e83a2a', { emissive: '#c02010', emissiveIntensity: 0.9 }), 0, 0, 0).scale.y = 1.25; [-1, 1].forEach(s => addM(l, new THREE.CylinderGeometry(0.3, 0.3, 0.12, 12), gold, 0, s * 0.68, 0)); addM(l, new THREE.CylinderGeometry(0.03, 0.03, 0.5, 4), M('#d8a838'), 0, -0.95, 0); lan.push(l); }
+  // ---------- incense burner with smoke ----------
+  const ib = new THREE.Group(); ib.position.set(0, 0, -16.8); st.add(ib); const bronze = M('#5a4a2e', { metalness: 0.7, roughness: 0.45 });
+  addM(ib, new THREE.CylinderGeometry(1.2, 0.9, 1.1, 18), bronze, 0, 1.15, 0); [0, 2.1, 4.2].forEach(a => addM(ib, new THREE.CylinderGeometry(0.12, 0.08, 0.7, 6), bronze, Math.sin(a) * 0.8, 0.35, Math.cos(a) * 0.8)); addM(ib, new THREE.TorusGeometry(1.2, 0.07, 6, 24), bronze, 0, 1.7, 0).rotation.x = Math.PI / 2;
+  for (let i = 0; i < 7; i++) { addM(ib, new THREE.CylinderGeometry(0.015, 0.015, 0.7, 4), M('#8a3a1a'), (i - 3) * 0.12, 1.95, (i % 2) * 0.12); }
+  const smoke = []; for (let i = 0; i < 9; i++) { const pf = addM(g, new THREE.SphereGeometry(0.3, 8, 6), new THREE.MeshBasicMaterial({ color: '#e8e4dc', transparent: true, opacity: 0.25, depthWrite: false }), 0, 2.3, -16.8); pf.userData.k = i; smoke.push(pf); }
+  // ---------- pines, rocks and a koi pond ----------
+  const pineM = [M('#2e5a3a'), M('#3a6a44'), M('#24503a')], trunkM = M('#4a3626');
+  ring(16, 22, 34, 93, a => Math.cos(a) > 0.55).forEach(([x, z, a, r]) => { const t = new THREE.Group(); t.position.set(x, 0, z); st.add(t); const h = 3 + r() * 2.5; addM(t, new THREE.CylinderGeometry(0.2, 0.35, h, 8), trunkM, 0, h / 2, 0);
+    for (let k = 0; k < 3; k++) { const p = addM(t, new THREE.SphereGeometry(1.4 - k * 0.25, 10, 6), pineM[k % 3], (r() - 0.5) * 1.6, h + k * 0.9 - 0.3, (r() - 0.5) * 1.2); p.scale.y = 0.42; } });
+  addM(st, new THREE.CylinderGeometry(3.6, 3.6, 0.1, 28), M('#2a5a6a', { roughness: 0.1, metalness: 0.3 }), 12.5, 0.06, 9.5); addM(st, new THREE.TorusGeometry(3.6, 0.3, 6, 28), stone, 12.5, 0.1, 9.5).rotation.x = Math.PI / 2;
+  const koi = []; for (let i = 0; i < 4; i++) { const k = addM(g, new THREE.SphereGeometry(0.18, 8, 6), M(i % 2 ? '#f07a1a' : '#f4f0e8'), 12.5, 0.14, 9.5); k.scale.set(1, 0.4, 2.4); koi.push(k); }
+  // ---------- gongs, drums ----------
+  const gong = new THREE.Group(); gong.position.set(-9.5, 0, -9.5); gong.rotation.y = face(-9.5, -9.5); st.add(gong); [-1, 1].forEach(s => addM(gong, new THREE.BoxGeometry(0.2, 3.4, 0.2), wood, s * 1.3, 1.7, 0)); addM(gong, new THREE.BoxGeometry(2.9, 0.25, 0.25), wood, 0, 3.4, 0);
+  addM(gong, new THREE.CylinderGeometry(1.05, 1.05, 0.08, 30), M('#b88a30', { metalness: 0.9, roughness: 0.25 }), 0, 2.0, 0).rotation.x = Math.PI / 2; addM(gong, new THREE.CylinderGeometry(0.35, 0.35, 0.1, 20), M('#8a6420', { metalness: 0.9, roughness: 0.3 }), 0, 2.0, 0.03).rotation.x = Math.PI / 2;
+  mergeStatic(st);
+  mapTick = (t, dt) => {
+    monks.forEach((m, i) => { const b = Math.sin(t * 0.9 + i * 0.7); m.scale.y = m.scale.x * (1 + 0.015 * b); if (m.userData.head) m.userData.head.rotation.z = 0.04 * Math.sin(t * 0.5 + i); });
+    wheels.forEach((w, i) => w.rotation.y = t * (1.2 + (i % 3) * 0.3));
+    flags.forEach(f => { f.rotation.x = 0.25 * Math.sin(t * 2.2 + f.userData.k * 0.6); });
+    lan.forEach((l, i) => l.rotation.z = 0.06 * Math.sin(t * 1.1 + i));
+    smoke.forEach(pf => { const u = (t * 0.12 + pf.userData.k / 9) % 1; pf.position.set(Math.sin(u * 6 + pf.userData.k) * 0.4 * u, 2.3 + u * 7, -16.8 + Math.cos(u * 4) * 0.3 * u); pf.scale.setScalar(0.5 + u * 3); pf.material.opacity = 0.26 * (1 - u); });
+    mist.forEach((m, i) => m.position.x = Math.sin(t * 0.03 + i) * 12);
+    koi.forEach((k, i) => { const a = t * (0.35 + i * 0.08) * (i % 2 ? 1 : -1) + i * 1.6, R = 1.4 + i * 0.45; k.position.x = 12.5 + Math.cos(a) * R; k.position.z = 9.5 + Math.sin(a) * R; k.rotation.y = -a + (i % 2 ? 0 : Math.PI); });
+    // the bell ringer swings his log every ~12 seconds and the bell sways
+    const c = t % 12, sw = c < 2 ? Math.sin(c / 2 * Math.PI) : 0; log.position.x = 17 + 2.4 - sw * 1.2; ringer.position.x = 17 + 3.8 - sw * 0.6;
+    bell.rotation.z = c > 1 && c < 7 ? 0.05 * Math.sin((c - 1) * 5) * (1 - (c - 1) / 6) : 0;
+    if (c < dt * 1.5 + 1 && c >= 1 && !bell.userData.rang) { bell.userData.rang = 1; if (typeof templeBong === 'function') templeBong(); } if (c < 1) bell.userData.rang = 0;
+  };
+  return { bg: '#e8d4c0', fog: [60, 160], hemi: ['#fff0e0', '#6a7a5a', 0.65], sun: ['#ffe8c8', 1.1], pendant: 0, ground: 'temple', groundRough: 0.9 };
+};
+// the temple bell: a deep bronze BONG (only while the map is showing and not muted)
+function templeBong() {
+  if (!actx || window.__mute || state.map !== 'temple' || document.hidden) return;
+  try { const t = actx.currentTime; [[55, 0.22, 7], [110.5, 0.1, 5], [166, 0.05, 3.5], [221.7, 0.04, 2.5], [293, 0.02, 1.8]].forEach(([f, v, d]) => { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(v, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d); o.connect(g).connect(actx.destination); o.start(t); o.stop(t + d + 0.1); }); } catch (e) {}
+}
 // ===================== /JAZZ CLUB + DESERT LAB MAPS =====================
 // ---------- Hanukkah cut-scene set: the Temple of the Pizza Box ----------
 const MACP = new THREE.Vector3(-300, 0, 0); let MACSET = null;
@@ -3334,6 +3470,20 @@ push('desert',
 push('jazz',
   () => { const s = LR(); return evWalker({ hat: 'none', add: G => { try { WR.dress(G, { top: { id: 'tux', c: 1 }, bottom: { id: 'suit', c: 0 }, shoes: { id: 'loafers', c: 0 }, acc: { id: 'bowtie', c: 1 } }); } catch (e) {} const tr = new THREE.Group(); tr.position.set(0, 0.3, 0.1); G.arms[1].hand.add(tr); tr.add(new THREE.Mesh(new THREE.CylinderGeometry(0.35, 0.35, 0.03, 18), mstd('#c8a040', { metalness: 0.8, roughness: 0.25 }))); [-0.15, 0.15].forEach(x => { const gl = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.16, 12, 1, true), new THREE.MeshStandardMaterial({ color: '#e8f4ff', transparent: true, opacity: 0.6, side: THREE.DoubleSide })); gl.rotation.x = Math.PI; gl.position.set(x, 0.18, 0); tr.add(gl); }); } }, [s * 22, 0, 9], [-s * 22, 0, 7], 14, G => { G.arms[1].rotation.x = -2.9; }); },
   () => evBurst(30, ['#c8202a', '#e8303a', '#2a8a3a'], [10, 8, -2], { geo: new THREE.SphereGeometry(0.12, 8, 6), sp: 5, dur: 5 }),
+);
+push('temple',
+  // a single-file procession of monks, humming
+  () => { const P = new THREE.Group(); const ms = []; for (let i = 0; i < 6; i++) { const m = mkMonk(200 + i * 5, 'stand'); m.position.x = -i * 1.5; P.add(m); ms.push(m); }
+    const s = LR(); let hum = 0; return evAcross(P, [s * 30, 0, 6.5], [-s * 30, 0, 5.5], 22, { yaw: Math.PI / 2, each: (o, u, t) => { ms.forEach((m, i) => { m.position.y = Math.abs(Math.sin(t * 3.2 + i * 0.9)) * 0.08; m.rotation.z = 0.04 * Math.sin(t * 3.2 + i * 0.9); });
+      if (actx && !window.__mute && t > hum) { hum = t + 3.2; [48, 55].forEach((m, k) => tone('sine', 440 * Math.pow(2, (m - 69) / 12), 440 * Math.pow(2, (m - 69) / 12), 2.8, 0.035, 0)); } } }); },
+  // a monk meditating so hard he floats past, cushion and all
+  () => { const m = mkMonk(311); const c = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.9, 0.22, 16), mstd('#7a2a1a')); m.add(c); c.position.y = -0.1;
+    const glowR = new THREE.Mesh(new THREE.TorusGeometry(0.5, 0.04, 6, 24), new THREE.MeshBasicMaterial({ color: '#ffe08a', toneMapped: false })); glowR.rotation.x = Math.PI / 2; glowR.position.y = 2.05; m.add(glowR);
+    const s = LR(); return evAcross(m, [s * 26, 5, -4], [-s * 26, 7, -6], 20, { yaw: Math.PI / 2 - s * Math.PI / 2, each: (o, u, t) => { o.position.y += Math.sin(t * 1.4) * 0.4; o.rotation.y = Math.sin(t * 0.3) * 0.6; glowR.scale.setScalar(1 + 0.1 * Math.sin(t * 4)); } }); },
+  // a monk sweeping the courtyard, very slowly, very carefully
+  () => { const m = mkMonk(412, 'stand'); const br = new THREE.Group(); br.position.set(0.45, 0.9, 0.35); m.add(br);
+    const h = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.04, 1.8, 6), mstd('#8a6a3a')); h.rotation.x = 0.5; br.add(h); const head = new THREE.Mesh(new THREE.ConeGeometry(0.3, 0.6, 10), mstd('#c8a860')); head.position.set(0, -0.8, 0.45); head.rotation.x = 0.5 + Math.PI; br.add(head);
+    const s = LR(); let last = 0; return evAcross(m, [s * 24, 0, 9], [-s * 24, 0, 8.5], 26, { yaw: Math.PI / 2, each: (o, u, t) => { br.rotation.y = 0.6 * Math.sin(t * 2.4); m.userData.head.rotation.x = 0.3; if (t - last > 0.42) { last = t; evBurst(3, ['#c8a050', '#a87a3a', '#d8b870'], [o.position.x, 0.2, o.position.z + 0.8], { geo: new THREE.PlaneGeometry(0.12, 0.08), sp: 1.2, dur: 1.4 }); } } }); }
 );
 push('desert', () => { // a stern old goblin in a wheelchair rolls by, furiously ringing his bell
   const W = new THREE.Group(), chrome = mstd('#c8ccd4', { metalness: 0.85, roughness: 0.25 }), black = mstd('#1a1a1a', { roughness: 0.8 });
@@ -7754,6 +7904,15 @@ const MAP_MUSIC = {
     if (beat === 0 && bar % 8 === 0) crash(t);
   } },
 };
+MAP_MUSIC.temple = { bpm: 60, name: '🧘 Mountain Morning', fn(b, t) {   // calm & original: long drones, singing-bowl bells, a breathy pentatonic flute, soft wood block
+  const bar = Math.floor(b / 4), beat = b % 4, root = [38, 38, 36, 41][Math.floor(bar / 2) % 4], pent = [0, 2, 5, 7, 9, 12, 14];
+  if (beat === 0 && bar % 2 === 0) { pad(t, root - 12, SPB * 8.4, 0.05, 'sine', 500, 0.6, jazz.bassBus); pad(t, root + 7, SPB * 8.4, 0.022, 'triangle', 900, 0.8); }
+  if (beat === 0) bell(t, root + 36 + pent[bar % 5], 0.035, 5);
+  if (beat === 2 && bar % 2) bell(t, root + 43, 0.02, 4);
+  const ph = [[0, 0, 2, 0, 3, 0, 0, 0], [5, 0, 3, 0, 2, 0, 0, 0], [3, 0, 4, 0, 5, 0, 6, 0], [5, 0, 0, 0, 3, 2, 0, 0]][bar % 4];
+  if (bar % 8 >= 4) each8(t, beat, ph.map(k => k ? 62 + pent[k] - (root === 36 ? 2 : 0) : 0), (tt, m) => flute(tt, m, SPB * 0.9, 0.035));
+  if (beat === 1) tek(t, 0.18); if (beat === 3 && bar % 2) doum(t, 0.25);
+} };
 function mapTrack() { return MAP_MUSIC[state.map]; }
 // ---------- holiday map tracks ----------
 Object.assign(MAP_MUSIC, {
@@ -10819,7 +10978,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796654206';
+const BUILD = '1796670757';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
