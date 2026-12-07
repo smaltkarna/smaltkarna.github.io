@@ -212,8 +212,13 @@ body.playing #letters{display:flex}
 <script>
 {
 const $ = s => document.querySelector(s);
-const rnd = Math.random, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
+let rnd = Math.random; const clamp = (v, a, b) => Math.max(a, Math.min(b, v)), lerp = (a, b, t) => a + (b - a) * t, damp = (a, b, k, dt) => lerp(a, b, 1 - Math.exp(-k * dt));
 const pick = a => a[Math.floor(rnd() * a.length)];
+// party modes (from the Pizza Box Coin Toss game): ?mode=challenge (a scored run that reports itself) or ?mode=watch (a live mirror of someone's run)
+const QS = new URLSearchParams(location.search), MODE = QS.get('mode') || '', SEED = +QS.get('seed') || 0, WATCH = MODE === 'watch', CHAL = MODE === 'challenge';
+let genR = Math.random, OID = 0, allowOver = false;
+const speedAtG = g => 16 + 18 * (1 - Math.exp(-g / 2600));
+const toParent = m => { try { parent !== window && parent.postMessage(Object.assign({ pbdash: 1 }, m), '*'); } catch (e) {} };
 const mulberry32 = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const LW = 2.6, TRAIN_H = 3.2, CAR_L = 12, CAR_GAP = 0.7, RAMP_L = 8, TW = 3 * LW + 4;
 const G_UP = 62, G_DOWN = 84, JUMP_V = 15.5, SUPER_V = 23, ROLL_T = .5;
@@ -531,7 +536,7 @@ const P = { rollCd: 0, lane: 1, prev: 1, x: 0, y: 0, vy: 0, roll: 0, air: false,
 const pw = { magnet: 0, boots: 0, x2: 0, rocket: 0 };
 let board = 0, invuln = 0, stumbleT = 0, chaseT = 0, cause = '';
 const speedNow = () => 16 + 18 * (1 - Math.exp(-T / 110));
-function add(o) { objs.push(o); scene.add(o.mesh); return o; }
+function add(o) { o.id = ++OID; objs.push(o); scene.add(o.mesh); return o; }
 function addTrain(l, d0, n, moving, liv, flat) {
   const g = new THREE.Group(), L = M.trains[liv], mats = moving ? L.lit : L.mats;
   for (let i = 0; i < n; i++) {
@@ -599,9 +604,9 @@ function canMove(l, end) {
   return [l - 1, l + 1].some(x => x >= 0 && x <= 2 && !iv[x].length);
 }
 function placeTrain(l, g) {
-  const s = speedNow(), n = 1 + Math.floor(rnd() * (s > 25 ? 3 : 2.3)), len = n * CAR_L + (n - 1) * CAR_GAP, liv = Math.floor(rnd() * M.trains.length);
+  const s = SEED ? speedAtG(g) : speedNow(), n = 1 + Math.floor(rnd() * (s > 25 ? 3 : 2.3)), len = n * CAR_L + (n - 1) * CAR_GAP, liv = Math.floor(rnd() * M.trains.length);
   let ramp = rnd() < .45, moving = false;
-  if (!ramp && T > 10 && rnd() < .32 && canMove(l, g + len)) moving = true;
+  if (!ramp && (SEED ? g > 260 : T > 10) && rnd() < .32 && canMove(l, g + len)) moving = true;
   let d = g; if (ramp) { addRamp(l, d); d += RAMP_L; }
   if (moving) objs = objs.filter(o => { if (o.lane === l && o.dRef > D + 4 && o.dRef < d + len && o.type !== 'train') { scene.remove(o.mesh); return false; } return true; });
   addTrain(l, d, n, moving, liv, !moving && rnd() < .4);
@@ -610,7 +615,7 @@ function placeTrain(l, g) {
   else if (!moving && rnd() < .3) coinRun(l, d + 1.5, d + len - 1.5, () => TRAIN_H + 1.05);
 }
 function genRow() {
-  const g = gen, s = speedNow(), gap = Math.max(16, s * .9) + rnd() * 7;
+  const g = gen, s = SEED ? speedAtG(g) : speedNow(), gap = Math.max(16, s * .9) + rnd() * 7;
   const free = [0, 1, 2].filter(l => trainEnd[l] < g - 1), used = {};
   if (free.length >= 2 && rnd() < .5) {
     const cands = free.filter(l => free.some(f => f !== l && Math.abs(f - l) === 1));
@@ -625,12 +630,12 @@ function genRow() {
     else coinRun(l, g + 2.5, g + gap - 4); }
   const spots = () => [0, 1, 2].filter(l => !used[l] && trainEnd[l] < g - 1);
   if (g > nextPow) { const ls = spots(); if (ls.length) { const l = pick(ls); used[l] = 'pick'; addPow(l, g + gap / 2, pick(['magnet', 'boots', 'x2', 'rocket', 'magnet', 'shield', 'horde', 'x2'])); nextPow = g + 240 + rnd() * 200; } }
-  if (save.letters < 5 && runLetters < 2 && g > nextLetter) { const ls = spots(); if (ls.length) { const l = pick(ls); used[l] = 'pick'; addLetter(l, g + gap / 2 + 1); runLetters++; nextLetter = g + 420 + rnd() * 220; } }
+  if (!SEED && save.letters < 5 && runLetters < 2 && g > nextLetter) { const ls = spots(); if (ls.length) { const l = pick(ls); used[l] = 'pick'; addLetter(l, g + gap / 2 + 1); runLetters++; nextLetter = g + 420 + rnd() * 220; } }
   if (g > nextBox) { const ls = spots(); if (ls.length) { addBox(pick(ls), g + gap / 2 + 2); nextBox = g + 650 + rnd() * 450; } }
   gen = g + gap;
 }
-function generate() { while (gen < D + 200) genRow(); }
-function cleanup() { objs = objs.filter(o => { if (o.dead || Math.max(o.d1, o.dRef) < D - 16) { scene.remove(o.mesh); return false; } return true; }); }
+function generate() { if (!SEED) { while (gen < D + 200) genRow(); return; } const r0 = rnd; rnd = genR; try { while (gen < D + 200) genRow(); } finally { rnd = r0; } }
+function cleanup() { objs = objs.filter(o => { if ((o.dead && !(SEED && (o.type === 'train' || o.type === 'ramp'))) || Math.max(o.d1, o.dRef) < D - 16) { scene.remove(o.mesh); return false; } return true; }); }
 
 // ================= scenery =================
 let track; const deco = [];
@@ -895,8 +900,8 @@ function menuStats() { $('#bestN').textContent = save.best.toLocaleString(); $('
 
 // ================= flow =================
 function reset() {
-  objs.forEach(o => scene.remove(o.mesh)); objs = []; gen = 70; nextPow = 190; trainEnd.fill(-1e9);
-  D = 0; T = 0; score = 0; coins = 0; mult = save.mult; nextLetter = 280 + rnd() * 200; nextBox = 520 + rnd() * 380; runLetters = 0; roof = 0; streak = 0; hitStop = 0; leveled = false; PL.position.set(0, 0, 0); Object.assign(P, { rollCd: 0, lane: 1, prev: 1, x: 0, y: 0, vy: 0, roll: 0, air: false, buf: 0, coy: 0, ground: 0, flip: 0, flipOn: false, land: 0 });
+  objs.forEach(o => scene.remove(o.mesh)); objs = []; gen = 70; OID = 0; if (SEED) genR = mulberry32(SEED); nextPow = 190; trainEnd.fill(-1e9);
+  D = 0; T = 0; score = 0; coins = 0; mult = save.mult; nextLetter = 280 + (SEED ? genR : rnd)() * 200; nextBox = 520 + (SEED ? genR : rnd)() * 380; runLetters = 0; roof = 0; streak = 0; hitStop = 0; leveled = false; PL.position.set(0, 0, 0); Object.assign(P, { rollCd: 0, lane: 1, prev: 1, x: 0, y: 0, vy: 0, roll: 0, air: false, buf: 0, coy: 0, ground: 0, flip: 0, flipOn: false, land: 0 });
   for (const k in pw) pw[k] = 0; board = 0; invuln = 0; stumbleT = 0; chaseT = 3.6; shake = 0; ch.z = 2.4; ch.x = 1.4; shownCoins = -1; shownMult = 0;
   PL.rotation.set(0, 0, 0); rig.rotation.set(0, 0, 0); rig.position.set(0, 0, 0); rig.scale.set(1, 1, 1); CH.rotation.set(0, 0, 0);
   PART.forEach(p => { p.alive = false; p.m.visible = false; });
@@ -912,12 +917,14 @@ function beginPlay() {
   if (save.runs <= 3) setTimeout(() => state === 'play' && hint(matchMedia('(pointer: coarse)').matches ? 'Swipe ← → to dodge · ↑ jump · ↓ roll' : 'Arrows / WASD · Space jumps · ↓ rolls · B board', 4), 1800);
 }
 function pause(on) {
+  if (WATCH) return;
   if (on && state === 'play') { state = 'paused'; $('#pauseMis').innerHTML = misHTML(); $('#paused').classList.add('on'); music('off'); menuStats(); }
   else if (!on && state === 'paused') { state = 'play'; $('#paused').classList.remove('on'); last = performance.now(); music('play'); }
 }
 function toMenu() { state = 'menu'; document.body.classList.remove('playing'); ['#over', '#paused'].forEach(s => $(s).classList.remove('on')); $('#start').classList.add('on'); reset(); ch.z = 20; menuStats(); music('menu'); }
 function gameOver(why) {
-  if (state !== 'play') return; state = 'dying'; dieT = 0; cause = why; sfx.crash(); shake = .7; flash(); music('off');
+  if (state !== 'play' || (WATCH && !allowOver)) return;
+  if (CHAL) setTimeout(() => toParent({ over: 1, score: Math.floor(score), coins, why }), 50); state = 'dying'; dieT = 0; cause = why; sfx.crash(); shake = .7; flash(); music('off');
   P.vy = why === 'caught' ? 0 : 6; P.air = true; P.roll = 0; for (const k in pw) pw[k] = 0; board = 0; hitStop = why === 'caught' ? 0 : .13; camSwoop = 0;
   mis('coins', 0, coins); mis('score', 0, score); mis('dist', 0, D); mis('roof', 0, roof); leveled = checkSet();
   for (let i = 0; i < 14; i++) emit('star', P.x, P.y + 1.4, 0, (rnd() - .5) * 8, rnd() * 7, (rnd() - .5) * 6, .7, .18, pick(['#ffd23f', '#fff', '#ff4b3e']), { g: 12 });
@@ -928,6 +935,7 @@ function gameOver(why) {
   $('#multUp').textContent = 'MULTIPLIER UP! x' + save.mult; $('#multUp').classList.toggle('on', leveled); $('#overMis').innerHTML = misHTML();
 }
 function crash(kind, o) {
+  if (WATCH) return true;
   if (invuln > 0 || pw.rocket > 0 || pw.horde > 0) return true;
   if (pw.shield > 0 && o) { pw.shield = 0; invuln = 1.3; sfx.snap(); shake = .4; flashW(); toast('SHIELD POPPED!'); sparkle(P.x, P.y + 1, 0, '#ffb23a', 16); o.dead = true; if (o.type === 'train' || o.type === 'ramp') for (const q of objs) if (q.lane === o.lane && (q.type === 'train' || q.type === 'ramp') && (Math.abs(q.d0 - o.d1) < 1 || Math.abs(q.d1 - o.d0) < 1)) q.dead = true; return true; }
   if (board > 0) { board = 0; invuln = 1.6; sfx.snap(); shake = .4; flash(); toast('BOARD SMASHED!'); sparkle(P.x, P.y + .3, 0, '#e8a25a', 12);
@@ -935,6 +943,7 @@ function crash(kind, o) {
   gameOver(kind); return false;
 }
 function stumble() {
+  if (WATCH) return;
   sfx.stumble(); shake = .35; flash(); P.land = .5;
   if (stumbleT > 0 && invuln <= 0) { gameOver('caught'); return; }
   stumbleT = 6; toast('WATCH IT!'); speech(pick(['COME BACK HERE!', 'MY PIZZA!', 'GOTCHA... ALMOST!']), 1.5); sfx.hey();
@@ -946,6 +955,7 @@ function useBoard() {
 
 // ================= input =================
 function act(a) {
+  if (WATCH) return;
   if (state === 'menu') { if (a === 'up' && !sheetKind) startRun(); return; }
   if (state === 'intro') beginPlay();
   if (state !== 'play') return;
@@ -1084,7 +1094,7 @@ function animate(dt, nowMs) {
   const t = nowMs / 1000;
   for (const o of objs) {
     if (o.mag) { o.mesh.position.copy(o.pos); o.mesh.rotation.y += dt * 10; continue; }
-    o.mesh.position.set(laneX(o.lane), o.y || 0, D - o.dRef);
+    o.mesh.position.set(laneX(o.lane), o.y || 0, D - o.dRef); if (SEED) o.mesh.visible = !o.dead;
     if (o.type === 'coin') { o.mesh.rotation.y += dt * 4.5; o.mesh.position.y = o.y + Math.sin(t * 4 + o.dRef) * .06; }
     if (o.type === 'letter' || o.type === 'mbox') { o.mesh.position.y = o.y + Math.sin(t * 3 + o.dRef) * .15; const tl = o.mesh.getObjectByName('tile'); tl.rotation.y = o.type === 'mbox' ? t * 1.5 : Math.sin(t * 2.2) * .6; o.mesh.getObjectByName('ring').rotation.z = t * 2;
       if (o.type === 'letter') { const chr = 'PIZZA'[Math.min(4, save.letters)]; if (o.ch !== chr) { o.ch = chr; tl.material = [M.purple, M.purple, M.purple, M.purple, M.letter[chr], M.letter[chr]]; } } }
@@ -1189,7 +1199,7 @@ function frame(nowMs) {
   let dt = Math.min(.034, (nowMs - last) / 1000); last = nowMs;
   if (hitStop > 0) { hitStop -= dt; dt = 0; }
   if (state === 'intro') { introT += dt; if (introT > .2 && !introHop) { introHop = true; speech('HEY! MY PIZZA!', 1.6); sfx.hey(); } if (introT > .55 && P.y === 0 && P.vy === 0 && introT < .7) { P.vy = 7; P.land = -.3; sfx.jump(); } P.vy -= G_DOWN * dt; P.y = Math.max(0, P.y + P.vy * dt); if (P.y === 0) P.vy = Math.min(0, P.vy) * 0; if (introT > 1.15) beginPlay(); }
-  if (state === 'play') update(dt);
+  if (state === 'play') { update(dt); if (WATCH) watchFix(dt); }
   else if (state === 'dying' || state === 'dead') updateDying(dt);
   placeScenery(false); animate(dt, nowMs); updParts(dt); updateCamera(dt);
   if (toastT > 0 && (toastT -= dt) <= 0) $('#toast').classList.remove('on');
@@ -1197,6 +1207,40 @@ function frame(nowMs) {
   if (speechT > 0 && (speechT -= dt) <= 0) $('#speech').classList.remove('on');
   if (composer) composer.render(); else renderer.render(scene, camera);
 }
+// ---------- challenge: stream this run to the party; watch: mirror it ----------
+const killed = [];
+if (CHAL) setInterval(() => {
+  if (state !== 'play') return;
+  for (const o of objs) if (o.dead && (o.type === 'train' || o.type === 'ramp' || o.type === 'jump' || o.type === 'roll') && !o.sent) { o.sent = 1; killed.push(o.id); if (killed.length > 12) killed.shift(); }
+  const r = v => Math.round(v * 100) / 100;
+  toParent({ s: { st: state, D: r(D), sp: r(sp), T: r(T), lane: P.lane, y: r(P.y), vy: r(P.vy), air: P.air ? 1 : 0, roll: r(P.roll), fl: P.flipOn ? 1 : 0, bd: r(board), inv: r(invuln), sc: Math.floor(score), co: coins, m: mult,
+    pw: Object.fromEntries(Object.keys(pw).filter(k => pw[k] > 0).map(k => [k, r(pw[k])])), k: killed.slice(), at: Date.now() } });
+}, 100);
+let W = null, wAt = 0;
+function watchFix(dt) {
+  if (!W) return;
+  const age = Math.min(0.6, (performance.now() - wAt) / 1000), tD = W.D + W.sp * age;
+  if (Math.abs(tD - D) > 14) D = tD; else D = lerp(D, tD, 1 - Math.exp(-6 * dt));
+  T = lerp(T, W.T + age, 0.2); score = W.sc; coins = W.co; mult = W.m;
+  if (W.lane !== P.lane) { P.prev = P.from = P.lane; P.lane = W.lane; P.laneT = 0; }
+  const ty = Math.max(0, W.y + (W.air ? W.vy * age - 0.5 * G_DOWN * age * age : 0));
+  P.y = lerp(P.y, ty, 1 - Math.exp(-18 * dt)); P.air = !!W.air; if (W.air && !P.flipOn && W.fl) { P.flipOn = true; P.flip = 0; }
+  if (W.roll > 0 && P.roll <= 0) P.roll = W.roll; if (W.roll <= 0 && !W.air) P.roll = 0;
+  board = W.bd; invuln = W.inv;
+  for (const k in pw) { const v = W.pw[k] || 0; if (v > 0 && pw[k] <= 0) { toast(PW[k].name); sfx.power(); if (k === 'rocket') rocketCoins(); } pw[k] = v; }
+  for (const id of W.k) { const o = objs.find(q => q.id === id); if (o && !o.dead) { o.dead = true; sparkle(laneX(o.lane), 1.4, D - Math.max(o.d0 || o.dRef, D), '#e8a25a', 10); } }
+}
+if (WATCH) addEventListener('message', e => {
+  const d = e.data; if (!d || !d.pbdash) return;
+  if (d.s) {
+    W = d.s; wAt = performance.now();
+    if (state === 'menu' || state === 'dead') { try { ensureAudio(); } catch (_) {} startRun(); beginPlay(); D = W.D; T = W.T; }
+    else if (state === 'intro') { beginPlay(); D = W.D; T = W.T; }
+    if (W.st === 'dying' && state === 'play') { allowOver = true; gameOver(W.why || 'train'); allowOver = false; }
+  }
+  if (d.over && state === 'play') { allowOver = true; gameOver(d.why || 'train'); allowOver = false; }
+});
+if (WATCH || CHAL) { const st = document.createElement('style'); st.textContent = WATCH ? '#start,#over,#paused,#pauseBtn,#boardBtn{display:none!important}' : '#againBtn,#menuBtn,#overShop{display:none!important}'; document.head.appendChild(st); }
 function init() {
   buildTextures(); for (const k in PW) powEls[k].querySelector('img').src = M.pwIcon[k].url;
   buildScenery(); buildPlayer(); buildChef(); applyOutfit(save.outfit); applyBoard(save.boardSkin); reset(); ch.z = 20; state = 'menu';
@@ -1205,7 +1249,7 @@ function init() {
 }
 const fontsIn = document.fonts && document.fonts.load ? Promise.race([Promise.all([document.fonts.load('64px "Lilita One"'), document.fonts.load('64px "Permanent Marker"')]), new Promise(r => setTimeout(r, 3000))]) : Promise.resolve();
 fontsIn.catch(() => {}).then(() => { try { init(); } catch (e) { $('#playBtn').textContent = 'Could not start: ' + e.message; console.error(e); } });
-window.__dash = { sim(t, d) { T = t; D = d; generate(); }, get state() { return state; }, act, get D() { return D; }, get sp() { return sp; }, get P() { return P; }, get objs() { return objs; }, pw, MUS };
+window.__dash = { W: () => W,  sim(t, d) { T = t; D = d; generate(); }, get state() { return state; }, act, get D() { return D; }, get sp() { return sp; }, get P() { return P; }, get objs() { return objs; }, pw, MUS };
 }
 </script>
 </body>

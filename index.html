@@ -371,6 +371,20 @@
   #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:24}
   #cutCap{position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:26;font-family:"Permanent Marker",cursive;font-size:clamp(30px,4vw,60px);color:#fff;text-shadow:0 4px 22px #000,0 0 3px #000;opacity:0;transition:opacity .7s;pointer-events:none;text-align:center;white-space:nowrap}
   #cutCap.on{opacity:1}
+  #bdayLyr{position:fixed;left:50%;bottom:27%;transform:translateX(-50%);z-index:26;font-family:"Permanent Marker",cursive;font-size:clamp(26px,3.6vw,54px);color:#fff;text-shadow:0 0 18px #ff4fa3,0 4px 14px #000,0 0 3px #000;opacity:0;transition:opacity .4s;pointer-events:none;text-align:center;white-space:nowrap;max-width:96vw}
+  #bdayLyr.on{opacity:1} #bdayLyr.pop{animation:bdPop .35s cubic-bezier(.2,1.6,.4,1)} @keyframes bdPop{0%{transform:translateX(-50%) scale(1.25)}}
+  #bdaySkip{position:fixed;right:18px;bottom:84px;z-index:27;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 14px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}
+  #bdayOv{position:fixed;inset:0;z-index:60;background:#000;display:none} #bdayOv.on{display:block}
+  #bdayFrame{position:absolute;inset:0;width:100%;height:100%;border:0}
+  #bdayTop{position:absolute;left:50%;top:14px;transform:translateX(-50%);text-align:center;background:rgba(232,62,140,.92);border:3px solid #fff;border-radius:18px;padding:8px 22px;color:#fff;box-shadow:0 8px 30px rgba(0,0,0,.4);pointer-events:none}
+  #bdayTitle{font:900 clamp(18px,2.4vw,34px) Inter,system-ui,sans-serif;letter-spacing:.5px} #bdayGoal{font:700 clamp(13px,1.4vw,20px) Inter,system-ui,sans-serif;opacity:.95}
+  #bdayScore{position:absolute;left:22px;top:18px;font:900 clamp(30px,4vw,60px) Inter,system-ui,sans-serif;color:#fff;text-shadow:0 4px 0 #1d1430,0 0 20px rgba(0,0,0,.5);pointer-events:none;font-variant-numeric:tabular-nums}
+  #bdayScore.beat{color:#ffd23f}
+  #bdayWait{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(29,20,48,.88);color:#fff;border:3px solid #fff;border-radius:20px;padding:18px 28px;font:800 clamp(18px,2.2vw,32px) Inter,system-ui,sans-serif;text-align:center;pointer-events:none;animation:bdPulse 1.4s ease-in-out infinite} @keyframes bdPulse{50%{transform:translate(-50%,-50%) scale(1.05)}}
+  #bdayEnd{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(29,20,48,.94);color:#ffd23f;border:4px solid #ffd23f;border-radius:24px;padding:26px 40px;font:900 clamp(30px,4.4vw,66px) Inter,system-ui,sans-serif;text-align:center;box-shadow:0 10px 50px rgba(0,0,0,.6)}
+  #bdayEnd small{display:block;margin-top:8px;color:#fff;font-size:clamp(16px,1.8vw,26px);font-weight:800}
+  #bdayX{position:absolute;left:18px;bottom:18px;background:rgba(0,0,0,.5);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:999px;padding:7px 14px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}
+  body.ctrl #bdayLyr,body.ctrl #bdaySkip,body.ctrl #bdayOv{display:none!important}
   #lowerThird{position:fixed;left:4vw;bottom:150px;z-index:26;display:flex;align-items:stretch;transform:translateX(-120%);transition:transform .5s cubic-bezier(.2,1,.3,1);pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.5)}
   #lowerThird.on{transform:none}
   .lt-logo{background:#c8102e;color:#fff;font-weight:900;font-size:28px;padding:10px 16px;letter-spacing:.06em;display:flex;align-items:center}
@@ -748,7 +762,8 @@
 <div id="miniCount"></div>
 <div id="slot"><div class="slot-top">🎰 RULE ROULETTE 🎰</div><div class="slot-win"><div id="slotText"></div></div></div>
 <div id="roundRule"></div>
-<div id="fade"></div><div id="cutCap"></div>
+<div id="fade"></div><div id="cutCap"></div><div id="bdayLyr"></div><button id="bdaySkip" style="display:none">⏭ Skip song</button>
+<div id="bdayOv"><iframe id="bdayFrame" allow="autoplay" title="Birthday run"></iframe><div id="bdayTop"><div id="bdayTitle"></div><div id="bdayGoal"></div></div><div id="bdayScore">0</div><div id="bdayWait"></div><div id="bdayEnd" style="display:none"></div><button id="bdayX">End run</button></div>
 <div id="lowerThird"><span class="lt-logo">GBC</span><span class="lt-text"><b>HANK GRIMSBY</b> · Dateline GBC<br><small>TO CATCH A COIN THIEF · LIVE</small></span></div><div id="tvRec">● REC</div>
 <div id="gamePanel"><div id="gpTitle"></div><div id="gpBody"></div><div id="gpBtns"></div></div><div id="fgWind"></div><div id="fgFail"></div><div id="fgMeter"><div id="fgFill"></div><span>POWER</span></div>
 <div id="cupPanel"><div class="cp-top">Pick for players without a phone <span id="cupTime"></span></div><div id="cupRows"></div></div>
@@ -3338,7 +3353,7 @@ push('desert', () => { // a stern old goblin in a wheelchair rolls by, furiously
     const rate = fast ? 0.12 : 0.4; if (t - lastD > rate) { lastD = t; dings++; bb.position.y = -0.01; tone('sine', 2637, 2637, 0.35, 0.06); tone('sine', 3951, 3951, 0.2, 0.025); } else bb.position.y = 0;
   } });
 });
-window.__look = { renderer, extMusic: () => [extKey, jazz.on, !!actx, state.map, jazz.style, extAud && extAud.src, extAud && extAud.paused, extAud && extAud.readyState, extAud && +extAud.currentTime.toFixed(1)], get WR() { return WR; }, get mini() { return mini; }, get RW() { return RW; }, proj: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return [+v.x.toFixed(2), +v.y.toFixed(2)]; }, landAt: (kind) => { const R0 = Math.random; Math.random = () => 0.95; try { let x, z; if (kind === 'person') { const p = state.players[1]; x = p.x + 0.1; z = p.z; } else { const r = state.rules.find(r => !state.players.some(p => Math.hypot(p.x - r.x, p.z - r.z) < p.r + r.r + 0.4)) || state.rules[0]; x = r.x; z = r.z; } coin.visible = true; coin.position.set(x, TOP + 0.03, z); coin.rotation.set(0, 0.4, 0); evaluate(x, z); renderUI(); } finally { Math.random = R0; } }, testObey: () => startObey(state.players[0], state.rules[2]), testMusic: () => { ensureAudio(); if (!jazz.out) jazzGraph(); mBus(); const errs = []; Object.entries(MAP_MUSIC).forEach(([k, tr]) => { try { for (let b = 0; b < 72; b++) tr.fn(b, actx.currentTime + 1 + b * 0.01); } catch (e) { errs.push(k + ': ' + e.message); } }); return errs.join(' | ') || 'all ok ' + Object.keys(MAP_MUSIC).length; }, testModels: () => { const K = ['pigeon', 'gull', 'dove', 'jay', 'vulture', 'stork']; K.forEach((k, i) => { const b = mkBirdPro(k, 1.6); b.position.set(-5 + i * 2, 2.5, 2); b.userData.wings.forEach(w => w.rotation.x = w.userData.s * 0.5); scene.add(b); }); const bt = mkBat(1.6); bt.position.set(7, 2.5, 2); scene.add(bt); const pg2 = mkPigeon(); pg2.position.set(-3, 1, 4.5); pg2.scale.setScalar(2); scene.add(pg2); const d = MAP_EVENTS.ucsc[0](); d.t = 0; d.tick(0.5, 1); return evGroup.children.length; }, MAP_EVENTS: () => MAP_EVENTS, evT: v => { if (EV) EV.t = v; }, EVS: () => [EV && EV.t, EV && EV.dur, evGroup.children.map(c => c.position.toArray().map(v => +v.toFixed(1)))], fireEvent: (k) => { evClear(); const l = MAP_EVENTS[state.map || 'party']; const e = l[k % l.length](); e.t = 0; EV = e; }, setMap, applySkin, LIDCTL, castVote, get goal() { return goal; }, get mapGroup() { return mapGroup; }, buildGoblin: o => buildGoblin(o), scene, get VOTE() { return VOTE; }, lidCmd: (pid, c) => lidArtCmd(String(pid), c), pizza: () => spawnPizza(), pizzaTake: (x, z) => pizzaTake(x, z), gob: a => { if (!goblin) startGoblin(coin.position.clone(), a); }, rescue: k => { if (goblin) return; coin.visible = true; coin.position.set(7.5, COIN_T / 2, 2); startRescue(coin.position.clone(), state.players[0], k); }, makeLid: () => makeLid() };
+window.__look = { hooChk: n => isHoomanBday() && isHoomanName({ name: n }), bday: () => BDAY, bdayStart: (pid) => { const hp = state.players.find(p => String(p.id) === String(pid)); bdayStart(hp, hp.name, 3000, ''); }, gobJump: (i, frac) => { while (goblin && goblin.i < i) { const s = goblin.steps[goblin.i]; if (!goblin.started) { goblin.started = true; s.start && s.start(); } s.f(1, 1); goblin.i++; goblin.t = 0; goblin.started = false; } if (goblin) { const s = goblin.steps[goblin.i]; if (!goblin.started) { goblin.started = true; s.start && s.start(); } goblin.t = s.d * frac; } }, hooman: (x = 1, z = 1, pid) => startHooman(new THREE.Vector3(x, TOP, z), state.players.find(p => String(p.id) === String(pid)) || { name: 'Hooman', color: '#e83e8c' }), renderer, extMusic: () => [extKey, jazz.on, !!actx, state.map, jazz.style, extAud && extAud.src, extAud && extAud.paused, extAud && extAud.readyState, extAud && +extAud.currentTime.toFixed(1)], get WR() { return WR; }, get mini() { return mini; }, get RW() { return RW; }, proj: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return [+v.x.toFixed(2), +v.y.toFixed(2)]; }, landAt: (kind) => { const R0 = Math.random; Math.random = () => 0.95; try { let x, z; if (kind === 'person') { const p = state.players[1]; x = p.x + 0.1; z = p.z; } else { const r = state.rules.find(r => !state.players.some(p => Math.hypot(p.x - r.x, p.z - r.z) < p.r + r.r + 0.4)) || state.rules[0]; x = r.x; z = r.z; } coin.visible = true; coin.position.set(x, TOP + 0.03, z); coin.rotation.set(0, 0.4, 0); evaluate(x, z); renderUI(); } finally { Math.random = R0; } }, testObey: () => startObey(state.players[0], state.rules[2]), testMusic: () => { ensureAudio(); if (!jazz.out) jazzGraph(); mBus(); const errs = []; Object.entries(MAP_MUSIC).forEach(([k, tr]) => { try { for (let b = 0; b < 72; b++) tr.fn(b, actx.currentTime + 1 + b * 0.01); } catch (e) { errs.push(k + ': ' + e.message); } }); return errs.join(' | ') || 'all ok ' + Object.keys(MAP_MUSIC).length; }, testModels: () => { const K = ['pigeon', 'gull', 'dove', 'jay', 'vulture', 'stork']; K.forEach((k, i) => { const b = mkBirdPro(k, 1.6); b.position.set(-5 + i * 2, 2.5, 2); b.userData.wings.forEach(w => w.rotation.x = w.userData.s * 0.5); scene.add(b); }); const bt = mkBat(1.6); bt.position.set(7, 2.5, 2); scene.add(bt); const pg2 = mkPigeon(); pg2.position.set(-3, 1, 4.5); pg2.scale.setScalar(2); scene.add(pg2); const d = MAP_EVENTS.ucsc[0](); d.t = 0; d.tick(0.5, 1); return evGroup.children.length; }, MAP_EVENTS: () => MAP_EVENTS, evT: v => { if (EV) EV.t = v; }, EVS: () => [EV && EV.t, EV && EV.dur, evGroup.children.map(c => c.position.toArray().map(v => +v.toFixed(1)))], fireEvent: (k) => { evClear(); const l = MAP_EVENTS[state.map || 'party']; const e = l[k % l.length](); e.t = 0; EV = e; }, setMap, applySkin, LIDCTL, castVote, get goal() { return goal; }, get mapGroup() { return mapGroup; }, buildGoblin: o => buildGoblin(o), scene, get VOTE() { return VOTE; }, lidCmd: (pid, c) => lidArtCmd(String(pid), c), pizza: () => spawnPizza(), pizzaTake: (x, z) => pizzaTake(x, z), gob: a => { if (!goblin) startGoblin(coin.position.clone(), a); }, rescue: k => { if (goblin) return; coin.visible = true; coin.position.set(7.5, COIN_T / 2, 2); startRescue(coin.position.clone(), state.players[0], k); }, makeLid: () => makeLid() };
 LIDCTL.pos = LIDCTL.want = (CTRL || WATCH || state.started) ? 1 : 0; stepLid(0);
 if (!CTRL && state.map && state.map !== 'party') setTimeout(() => setMap(state.map), 0);
 if (state.skin && curSkin().photo) faceImg();
@@ -3760,7 +3775,8 @@ function evaluate(x, z) {
     ph.forEach(p => drink(p, ['suckyducky', 'josh'].includes(p.name.toLowerCase().replace(/[^a-z]/g, '')) ? 2 : 1)); state.rounds++;
     showResult(`${list} drink${ph.length > 1 ? '' : 's'}! 🍺`, sub, ph[0].color);
     ph.forEach(pulse); rh.forEach(pulse);
-    if (ph.some(p => p.name.trim().toLowerCase() === 'yugo') && !state.yugoWelcomed) { state.yugoWelcomed = true; goblin = { pending: true }; setTimeout(() => startWelcome(new THREE.Vector3(x, TOP, z)), 650); }
+    if (isHoomanBday() && !state.hoomanSung && ph.some(isHoomanName)) { goblin = { pending: true }; const hp = ph.find(isHoomanName); setTimeout(() => startHooman(new THREE.Vector3(x, TOP, z), hp), 650); }
+    else if (ph.some(p => p.name.trim().toLowerCase() === 'yugo') && !state.yugoWelcomed) { state.yugoWelcomed = true; goblin = { pending: true }; setTimeout(() => startWelcome(new THREE.Vector3(x, TOP, z)), 650); }
     else if (ph.some(p => ['suckyducky', 'josh'].includes(p.name.toLowerCase().replace(/[^a-z]/g, '')))) { goblin = { pending: true }; const jp = ph.find(p => ['suckyducky', 'josh'].includes(p.name.toLowerCase().replace(/[^a-z]/g, ''))); setTimeout(() => startJosh(new THREE.Vector3(x, TOP, z), jp), 650); }
     else if (ph.some(p => isGoblinSpot(p)) || (ph.some(p => !hasOwnAnim(p)) && Math.random() < 0.25)) { goblin = { pending: true }; setTimeout(() => startGoblin(new THREE.Vector3(x, TOP, z)), 650); }
     addLog(`🍺 ${tosser.name} → ${list} drink${ph.length > 1 ? '' : 's'}`);
@@ -9308,6 +9324,326 @@ function startJosh(coinPos, josh) {
   goblin = { G, steps, i: 0, t: 0, started: false, hold: false, bubble: true }; jazzDuck(true); renderUI();
 }
 
+// ---------- Hooman's birthday (Dec 7): the first time the coin lands on Hooman/Hoo, a goblin sings him a 2-minute song… ----------
+const isHoomanName = p => ['hooman', 'hoo'].includes(normName(p));
+const isHoomanBday = () => { const d = new Date(); return d.getMonth() === 11 && (d.getDate() === 7 || (d.getDate() === 8 && d.getHours() < 7)); };
+const HB_MEL = [[67, .75], [67, .25], [69, 1], [67, 1], [72, 1], [71, 2], [67, .75], [67, .25], [69, 1], [67, 1], [74, 1], [72, 2], [67, .75], [67, .25], [79, 1], [76, 1], [72, 1], [71, 1], [69, 2], [77, .75], [77, .25], [76, 1], [72, 1], [74, 1], [72, 2]];
+const HB_LINE_AT = [0, 6, 12, 19];
+const HB_BARS = ['C', 'G', 'G', 'C', 'C', 'F', 'CCG', 'C']; // after a one-beat pickup, 3 beats a bar
+const HB_CH = { C: [48, [60, 64, 67]], G: [43, [59, 62, 67]], F: [41, [60, 65, 69]] };
+const BDAY_VERSES = N => [
+  { st: 'classic', b: .42, tr: 0, L: ['Happy birthday to you 🎂', 'Happy birthday to you', `Happy birthday dear ${N}`, 'Happy birthday to you!'] },
+  { st: 'normal', b: .42, tr: 0, L: ['You look older than dirt', 'and you smell like my shirt', `I'm a goblin, I'm honest`, 'now go drink, it won\'t hurt 🍺'] },
+  { st: 'normal', b: .42, tr: 0, L: ['I baked you this cake', 'out of mud from the lake', 'and the candles are fireworks', 'that was my mistake 🎆'] },
+  { st: 'ballad', b: .62, tr: -2, L: [`Oh ${N}, my sweet friend…`, 'your youth\'s at an end…', 'your knees make a noise now', 'that no doctor can mend 🕯️'] },
+  { st: 'bounce', b: .36, tr: 2, L: ['Everybody raise a cup!', `${N} is turning up!`, 'if you\'re not drinking right now', 'then you\'re messing it up! 🍻'] },
+  { st: 'rap', b: .3, tr: 2, L: ['Signed you up for a timeshare', 'bought a goat with your card', `the goat's name is also ${N}`, 'and he\'s taking it hard 🐐'] },
+  { st: 'normal', b: .42, tr: 3, L: ['All your friends chipped in', 'for a gift made of tin', 'it\'s a can and it\'s empty', 'cause we drank what was in 🥫'] },
+  { st: 'opera', b: .7, tr: 3, L: ['Haaaappy biiiirthdaaaay', 'the goblin sings, it\'s truuue', `oh ${N}, oh ${N}`, 'I am cryiiing, it\'s youuu 😭'] },
+  { st: 'normal', b: .4, tr: 5, L: ['We love you a ton', 'you\'re the goblin\'s number one', 'now we\'ll stand here forever', 'till this song is all done'] },
+  { st: 'final', b: .5, tr: 5, L: ['HAPPY BIRTHDAY TO YOU', 'HAPPY BIRTHDAY TO YOU', `HAPPY BIRTHDAY DEAR ${N.toUpperCase()}`, 'HAPPY BIRTHDAY TO YOUUUUUUU'] }
+];
+let bdNoise = null, bdBus = null;
+const bdOut = () => { if (!bdBus) { bdBus = actx.createGain(); bdBus.connect(actx.destination); } return bdBus; };
+function bdCut() { if (!bdBus || !actx) return; const g = bdBus; g.gain.setValueAtTime(g.gain.value, actx.currentTime); g.gain.linearRampToValueAtTime(0, actx.currentTime + 0.06); setTimeout(() => { try { g.disconnect(); } catch (e) {} }, 400); bdBus = null; }
+function bnote(type, m, when, dur, vol, vib) {
+  if (!actx || window.__mute) return;
+  try {
+    const f = 440 * Math.pow(2, (m - 69) / 12), o = actx.createOscillator(), g = actx.createGain(); o.type = type; o.frequency.setValueAtTime(f, when);
+    if (vib) { const l = actx.createOscillator(), lg = actx.createGain(); l.frequency.value = 5.6; lg.gain.value = f * vib; l.connect(lg).connect(o.frequency); l.start(when); l.stop(when + dur + 0.1); }
+    g.gain.setValueAtTime(0.0001, when); g.gain.exponentialRampToValueAtTime(vol, when + 0.02); g.gain.setValueAtTime(vol, when + Math.max(0.03, dur * 0.75)); g.gain.exponentialRampToValueAtTime(0.0001, when + dur);
+    o.connect(g).connect(bdOut()); o.start(when); o.stop(when + dur + 0.05);
+  } catch (e) {}
+}
+function bhit(when, kind) {
+  if (!actx || window.__mute) return;
+  try {
+    if (kind === 'k') { const o = actx.createOscillator(), g = actx.createGain(); o.frequency.setValueAtTime(150, when); o.frequency.exponentialRampToValueAtTime(42, when + 0.25); g.gain.setValueAtTime(0.5, when); g.gain.exponentialRampToValueAtTime(0.0001, when + 0.28); o.connect(g).connect(bdOut()); o.start(when); o.stop(when + 0.3); return; }
+    if (!bdNoise) { bdNoise = actx.createBuffer(1, actx.sampleRate * 0.4, actx.sampleRate); const d = bdNoise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain(), len = kind === 's' ? 0.18 : 0.05;
+    s.buffer = bdNoise; f.type = kind === 's' ? 'bandpass' : 'highpass'; f.frequency.value = kind === 's' ? 1800 : 7000;
+    g.gain.setValueAtTime(kind === 's' ? 0.35 : 0.12, when); g.gain.exponentialRampToValueAtTime(0.0001, when + len); s.connect(f).connect(g).connect(bdOut()); s.start(when); s.stop(when + len + 0.02);
+  } catch (e) {}
+}
+// the whole arrangement as a list of timed events (scheduled a little ahead while it plays)
+function bdaySongBuild(N) {
+  const ev = [], vs = [], V = BDAY_VERSES(N); let t = 0, holdAt = 0, holdLen = 0;
+  // two bars of oom-pah-pah to count in
+  for (let k = 0; k < 6; k++) { const at = k * .42; ev.push({ t: at, a: w => k % 3 === 0 ? bnote('triangle', 36, w, .35, .22) : [60, 64, 67].forEach(m => bnote('square', m - 12, w, .12, .025)) }); }
+  ev.push({ t: 0, lyr: '🎤 ahem…' }); t = 6 * .42;
+  V.forEach((v, vi) => {
+    const b = v.b, tr = v.tr, t0 = t; vs.push({ t: t0, st: v.st, b, vi });
+    // backing: bars after the 1-beat pickup
+    HB_BARS.forEach((bar, j) => {
+      const bt = t0 + (1 + j * 3) * b;
+      for (let beat = 0; beat < 3; beat++) {
+        const c = HB_CH[bar.length === 3 ? bar[beat] : bar], at = bt + beat * b, root = c[0] + tr, ch = c[1].map(m => m + tr);
+        if (v.st === 'ballad') { if (beat === 0) { ev.push({ t: at, a: w => ch.forEach(m => bnote('triangle', m, w, b * 3, .05)) }); ev.push({ t: at, a: w => bnote('sine', root, w, b * 3, .16) }); } continue; }
+        if (v.st === 'opera') { if (beat === 0) { ev.push({ t: at, a: w => { ch.forEach(m => bnote('sawtooth', m - 12, w, b * 3, .022, .006)); bnote('triangle', root - 12, w, b * 1.5, .2); bhit(w, 'k'); } }); } continue; }
+        if (v.st === 'rap') { ev.push({ t: at, a: w => { if (beat === 0) { bhit(w, 'k'); bnote('sawtooth', root - 12, w, b * .9, .1); } if (beat === 2) bhit(w, 's'); bhit(w, 'h'); bhit(w + b / 2, 'h'); } }); continue; }
+        ev.push({ t: at, a: w => beat === 0 ? (bnote('triangle', root, w, b * .9, .22), v.st !== 'classic' && bhit(w, 'k')) : (ch.forEach(m => bnote('square', m - 12, w, b * .35, .022)), (v.st === 'bounce' || v.st === 'final') && bhit(w, beat === 2 ? 's' : 'h')) });
+      }
+    });
+    // melody (+ the lyric line as it starts)
+    let mt = t0;
+    HB_MEL.forEach(([m, d], i) => {
+      const li = HB_LINE_AT.indexOf(i); if (li >= 0) ev.push({ t: mt, lyr: v.L[li], vi });
+      let dur = d * b; const last = vi === V.length - 1 && i === HB_MEL.length - 1;
+      if (last) { dur = 5.2; holdAt = mt; holdLen = dur; }
+      const mm = m + tr, st = v.st;
+      ev.push({ t: mt, a: w => {
+        if (st === 'opera') { bnote('sine', mm + 12, w, dur * .97, .13, .018); bnote('triangle', mm, w, dur * .97, .06, .012); }
+        else if (st === 'ballad') { bnote('triangle', mm, w, dur * .95, .16, .008); bnote('sine', mm + 12, w, dur * .9, .04); }
+        else if (st === 'rap') bnote('sawtooth', mm, w, dur * .45, .06);
+        else if (st === 'final') { bnote('square', mm, w, dur * .95, .07, last ? .012 : 0); bnote('sawtooth', mm + 12, w, dur * .95, .035, last ? .012 : 0); bnote('triangle', mm - 12, w, dur * .95, .09); }
+        else { bnote('square', mm, w, dur * .9, .065); bnote('triangle', mm - 12, w, dur * .9, .06); }
+      } });
+      mt += dur;
+    });
+    t = mt + (vi === V.length - 1 ? 0 : 2 * b);
+  });
+  ev.sort((a, b) => a.t - b.t);
+  return { ev, vs, holdAt, holdLen, total: t };
+}
+
+// the birthday goblin, dressed as the birthday boy: messy dark curls with a bald spot, round gold glasses, a little chin tuft and a gingham shirt
+function hoomanify(G) {
+  const HM = GOB.meta.heads[G.look.head], M = (c, r = 0.6, x = {}) => new THREE.MeshStandardMaterial(Object.assign({ color: c, roughness: r }, x));
+  const H = G.head, hm = H.children.find(o => o.isMesh); hm.geometry.computeBoundingBox(); const hb = hm.geometry.boundingBox, C = hb.getCenter(new THREE.Vector3()), RX = (hb.max.x - hb.min.x) / 2, RY = (hb.max.y - hb.min.y) / 2, RZ = (hb.max.z - hb.min.z) / 2, R = RX;
+  // hair: a mop of curls all round the head, leaving the crown bare
+  const hairM = [M('#21150c', 0.8), M('#2b1b10', 0.8), M('#160e08', 0.8)], curlG = new THREE.IcosahedronGeometry(1, 1);
+  for (let i = 0; i < 150; i++) {
+    const th = 0.42 + Math.random() * 1.05, phi = Math.random() * Math.PI * 2, front = Math.cos(phi);       // phi 0 = facing forward
+    if (front > 0.55 && th > 0.95) continue;                                                            // keep the face clear
+    const rr = 1.0 + Math.random() * 0.06, d = new THREE.Vector3(Math.sin(th) * Math.sin(phi) * RX, Math.cos(th) * RY, Math.sin(th) * Math.cos(phi) * RZ);
+    const c = new THREE.Mesh(curlG, hairM[i % 3]); const sz = R * (0.2 + Math.random() * 0.1);
+    c.position.copy(C).addScaledVector(d, rr); c.scale.set(sz, sz * 0.85, sz); c.rotation.set(Math.random() * 3, Math.random() * 3, 0); c.castShadow = true; H.add(c);
+  }
+  // shaggy fringe over the forehead
+  for (let i = 0; i < 14; i++) { const x = (i / 13 - 0.5) * R * 1.5, c = new THREE.Mesh(curlG, hairM[i % 3]), sz = R * (0.15 + Math.random() * 0.06);
+    c.position.set(x, C.y + RY * (0.6 + Math.random() * 0.12) - Math.abs(x) * 0.2, C.z + RZ * 0.68); c.scale.set(sz, sz * 1.25, sz * 0.8); H.add(c); }
+  // the bald spot catches the light
+  const shine = new THREE.Mesh(new THREE.SphereGeometry(R * 0.4, 18, 10, 0, Math.PI * 2, 0, 0.5), M('#ffffff', 0.2, { transparent: true, opacity: 0.18 })); shine.position.copy(C).add(new THREE.Vector3(0, RY - R * 0.38, 0)); H.add(shine);
+  // round wire glasses
+  const gold = M('#d8b46a', 0.25, { metalness: 0.9 }), rim = HM.eyeR * 1.35, ez = HM.eye[2] + HM.eyeR * 1.05;
+  [-1, 1].forEach(sx => {
+    const ring = new THREE.Mesh(new THREE.TorusGeometry(rim, 0.009, 8, 32), gold); ring.position.set(sx * HM.eye[0], HM.eye[1], ez); H.add(ring);
+    const lens = new THREE.Mesh(new THREE.CircleGeometry(rim, 24), M('#dff3ff', 0.05, { transparent: true, opacity: 0.18, metalness: 0.5 })); lens.position.copy(ring.position); lens.position.z += 0.002; H.add(lens);
+    const arm = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.012, Math.max(0.05, ez - C.z)), gold); arm.position.set(sx * (HM.eye[0] + rim * 0.98), HM.eye[1] + 0.01, (ez + C.z) / 2); H.add(arm);
+  });
+  const bridge = new THREE.Mesh(new THREE.TorusGeometry(Math.max(0.02, HM.eye[0] - rim) , 0.008, 6, 12, Math.PI), gold); bridge.position.set(0, HM.eye[1] + 0.005, ez); H.add(bridge);
+  // little chin tuft
+  const tuft = new THREE.Mesh(new THREE.SphereGeometry(0.045, 10, 8), M('#2c1c12', 0.9)); tuft.scale.set(0.9, 1.3, 0.5); tuft.position.set(0, HM.mouth.z[1] - 0.075, HM.mouth.front[2] - 0.035); H.add(tuft);
+  // gingham shirt with a collar (sized in world space, then stuck to the body — same trick as the flosser's jersey)
+  G.root.updateMatrixWorld(true);
+  const bb = new THREE.Box3().setFromObject(G.belly.children[0]), sz = bb.getSize(new THREE.Vector3()), ctr = bb.getCenter(new THREE.Vector3()), r = Math.max(sz.x, sz.z) * 0.56;
+  const tex = textTex(512, 256, (x, W, Hh) => { x.fillStyle = '#f6efe9'; x.fillRect(0, 0, W, Hh); x.fillStyle = 'rgba(150,60,70,.55)'; for (let k = 0; k < W; k += 22) x.fillRect(k, 0, 9, Hh); for (let k = 0; k < Hh; k += 22) x.fillRect(0, k, W, 9); });
+  tex.wrapS = tex.wrapT = THREE.RepeatWrapping; tex.repeat.set(3, 1.5);
+  const shirt = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.97, r * 1.04, sz.y * 0.62, 32, 1, true), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85, side: THREE.DoubleSide }));
+  shirt.position.copy(ctr).add(new THREE.Vector3(0, sz.y * 0.12, 0)); scene.add(shirt); G.body.attach(shirt);
+  const collar = new THREE.Mesh(new THREE.TorusGeometry(r * 0.55, r * 0.11, 8, 24), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 })); collar.rotation.x = Math.PI / 2; collar.position.copy(ctr).add(new THREE.Vector3(0, sz.y * 0.43, 0)); scene.add(collar); G.body.attach(collar);
+}
+let BDAY = null; // the birthday challenge on the big screen
+function startHooman(coinPos, hp) {
+  const nm = hp ? hp.name : 'Hooman', SONG = bdaySongBuild(nm);
+  state.hoomanSung = true; save();
+  const G = buildGoblin({ skin: SKINS[Math.floor(Math.random() * SKINS.length)], eye: '#ffe14d', hat: 'none', outfit: 'none', size: 1.35, look: { head: 'round', ears: 'droopy', nose: 'long', body: 'skinny' } });
+  scene.add(G.root); try { hoomanify(G); } catch (e) { console.warn(e); }
+  const extras = [], cleanups = [], addX = o => { scene.add(o); extras.push(o); return o; };
+  const M = (c, r = 0.5) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
+  // ---- the cake ----
+  const cake = new THREE.Group();
+  cake.add(new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.38, 0.04, 28), M('#f4f4f4', 0.3)));
+  const t1 = new THREE.Mesh(new THREE.CylinderGeometry(0.33, 0.33, 0.22, 28), M('#7b4a2a', 0.7)); t1.position.y = 0.13; cake.add(t1);
+  const ic = new THREE.Mesh(new THREE.CylinderGeometry(0.345, 0.345, 0.05, 28), M('#ff8fc8', 0.4)); ic.position.y = 0.25; cake.add(ic);
+  for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, d = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), M('#ff8fc8', 0.4)); d.position.set(Math.cos(a) * 0.34, 0.215, Math.sin(a) * 0.34); d.scale.y = 1.5; cake.add(d); }
+  const t2 = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, 0.16, 24), M('#fff3d6', 0.6)); t2.position.y = 0.355; cake.add(t2);
+  const sp = ['#ff4b3e', '#ffd23f', '#5ad14a', '#3aa0ff', '#b46bff'];
+  for (let i = 0; i < 18; i++) { const s = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.015, 0.015), M(sp[i % 5])); const a = Math.random() * Math.PI * 2, r = Math.random() * 0.2; s.position.set(Math.cos(a) * r, 0.437, Math.sin(a) * r); s.rotation.y = Math.random() * 3; cake.add(s); }
+  const flames = [];
+  [[-0.1, 0], [0.1, 0], [0, 0.1], [0, -0.1]].forEach(([x, z], i) => {
+    const c = new THREE.Group(); c.position.set(x, 0.435, z); cake.add(c);
+    const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.18, 8), M(sp[i], 0.4)); stick.position.y = 0.09; c.add(stick);
+    const fl = new THREE.Mesh(new THREE.SphereGeometry(0.035, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffcf4a', toneMapped: false })); fl.position.y = 0.22; c.add(fl); flames.push(fl);
+  });
+  const glow = new THREE.PointLight('#ffb347', 1.2, 3); glow.position.y = 0.7; cake.add(glow);
+  cake.position.set(0, 0.3, 0.45); cake.traverse(o => { if (o.isMesh) o.castShadow = true; }); G.body.add(cake);
+  const flick = () => flames.forEach((f, i) => { const s = 0.85 + 0.3 * Math.sin(performance.now() / 55 + i * 2); f.scale.set(s, 1.9 * s, s); });
+  // ---- where everyone stands ----
+  const side = coinPos.x >= 0 ? 1 : -1;
+  const stand = new THREE.Vector3(clamp(coinPos.x + side * 0.9, -HALF + 0.8, HALF - 0.8), TOP, clamp(coinPos.z + 0.4, -HALF + 0.8, HALF - 0.8));
+  const camYaw = Math.atan2(camera.position.x - stand.x, camera.position.z - stand.z);
+  const fw = new THREE.Vector3(Math.sin(camYaw), 0, Math.cos(camYaw)), rt = new THREE.Vector3(fw.z, 0, -fw.x);
+  const at = (f, r) => new THREE.Vector3(clamp(stand.x + fw.x * f + rt.x * r, -HALF + 0.4, HALF - 0.4), TOP, clamp(stand.z + fw.z * f + rt.z * r, -HALF + 0.4, HALF - 0.4));
+  const yawTo = (a, b) => Math.atan2(b.x - a.x, b.z - a.z);
+  const steps = [], S2 = (d, f, st) => steps.push({ d, f, start: st });
+  const bubble = t => { $('#bubble').textContent = t; $('#bubble').classList.add('on'); };
+  const lyr = $('#bdayLyr');
+  const hold = () => G.arms.forEach(a => { a.rotation.x = -1.25; a.rotation.z = 0; });
+  // ---- two backup goblins with lighters (they join for the ballad) ----
+  const backs = [-1, 1].map(s => {
+    const B = buildGoblin({ skin: SKINS[Math.floor(Math.random() * SKINS.length)], eye: '#ffe14d', hat: s < 0 ? 'party' : 'none', outfit: 'none', size: 1.05 });
+    const p = at(-1.3, s * 1.35); B.root.position.set(p.x, TOP - 3, p.z); B.root.rotation.y = camYaw; B.root.visible = false; addX(B.root);
+    const lt = new THREE.Group(); lt.add(new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.14, 0.04), M('#2f6fd6', 0.3)));
+    const lf = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffcf4a', toneMapped: false })); lf.position.y = 0.12; lf.scale.y = 1.8; lt.add(lf);
+    lt.position.set(0, -0.15, 0.05); B.arms[s < 0 ? 0 : 1].hand.add(lt);
+    return { B, p, s, up: 0, gone: false, lf };
+  });
+  // ---- the flosser (red MOROCCO shirt) waits off the box ----
+  const F = buildGoblin({ skin: SKINS[Math.floor(Math.random() * SKINS.length)], eye: '#ff5a3c', hat: 'none', outfit: 'none', size: 1.3 });
+  const fStart = at(-6, -side * 3.5), fStop = at(-0.95, 0.35);
+  F.root.position.set(fStart.x, TOP, fStart.z); F.root.visible = false; addX(F.root);
+  let jersey = null, fl = [];
+  const dressFlosser = () => {
+    F.root.updateMatrixWorld(true); const bb = new THREE.Box3().setFromObject(F.belly.children[0]), sz = bb.getSize(new THREE.Vector3()), ctr = bb.getCenter(new THREE.Vector3()), r = Math.max(sz.x, sz.z) * 0.56;
+    const tex = textTex(1024, 512, (x, W, H) => { x.fillStyle = '#c1272d'; x.fillRect(0, 0, W, H); x.fillStyle = '#9e1b22'; x.fillRect(0, 0, W, 26); x.fillRect(0, H - 26, W, 26);
+      [0.25, 0.75].forEach(cx => { const X = cx * W, Y = H * 0.36, R = 70; x.strokeStyle = '#006233'; x.lineWidth = 16; x.lineJoin = 'miter'; x.beginPath(); for (let k = 0; k <= 5; k++) { const a = -Math.PI / 2 + k * 4 * Math.PI / 5; k ? x.lineTo(X + Math.cos(a) * R, Y + Math.sin(a) * R) : x.moveTo(X + Math.cos(a) * R, Y + Math.sin(a) * R); } x.closePath(); x.stroke();
+        x.fillStyle = '#ffffff'; x.font = '900 52px Inter, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText('MOROCCO', X, H * 0.72); }); });
+    jersey = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.97, r * 1.04, sz.y * 0.62, 32, 1, true), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.75, side: THREE.DoubleSide }));
+    jersey.position.copy(ctr).add(new THREE.Vector3(0, sz.y * 0.12, 0)); jersey.rotation.y = F.root.rotation.y - Math.PI / 2; scene.add(jersey); F.body.attach(jersey);
+    const fm = new THREE.MeshStandardMaterial({ color: '#f4fbff', emissive: '#bfe8ff', emissiveIntensity: 0.6 }); for (let i = 0; i < 2; i++) { const c = new THREE.Mesh(new THREE.CylinderGeometry(0.014, 0.014, 1, 6), fm); addX(c); fl.push(c); }
+  };
+  const segm = (m, a, b) => { const d = b.clone().sub(a), L = d.length(); m.position.copy(a).addScaledVector(d, 0.5); m.scale.set(1, Math.max(0.001, L), 1); m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), d.normalize()); };
+  let fph = 0;
+  const floss = (w, dt = 1 / 60, amp = 0.35) => { fph += w * dt; const s = Math.sin(fph); F.arms[0].rotation.set(-1.95, 0, -0.42 + amp * s); F.arms[1].rotation.set(-1.95, 0, 0.42 + amp * s); F.jaw.scale.y = 0.75;
+    if (fl.length) { F.root.updateMatrixWorld(true); const a = wpos(F.arms[0].hand), b = wpos(F.arms[1].hand), m = wpos(F.mouthPt); segm(fl[0], a, m); segm(fl[1], m, b); } };
+  // ---- the tombstone (rises after the… incident) ----
+  const tomb = new THREE.Group(), stoneM = M('#8a8f96', 0.95);
+  const slab = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 0.22), stoneM); slab.position.y = 0.55; tomb.add(slab);
+  const cap = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.22, 24, 1, false, 0, Math.PI), stoneM); cap.rotation.set(Math.PI / 2, 0, Math.PI / 2); cap.position.y = 1.1; tomb.add(cap);
+  const face = new THREE.Mesh(new THREE.PlaneGeometry(1.0, 1.15), new THREE.MeshStandardMaterial({ map: textTex(512, 600, (x, W, H) => { x.fillStyle = '#8a8f96'; x.fillRect(0, 0, W, H); x.fillStyle = '#2b2f35'; x.textAlign = 'center'; x.font = '900 120px Georgia, serif'; x.fillText('R.I.P.', W / 2, 170); x.font = '700 58px Georgia, serif'; x.fillText('Cake Goblin', W / 2, 290); x.font = '44px Georgia, serif'; x.fillText('he hit the', W / 2, 390); x.fillText('high note', W / 2, 445); x.font = '64px serif'; x.fillText('🎂', W / 2, 545); }), roughness: 0.9 }));
+  face.position.set(0, 0.75, 0.112); tomb.add(face);
+  tomb.traverse(o => { if (o.isMesh) o.castShadow = true; }); tomb.visible = false; addX(tomb);
+  // ---- 1. floats down with the cake ----
+  S2(1.6, u => { G.root.position.set(stand.x, THREE.MathUtils.lerp(14, TOP, 1 - Math.pow(1 - u, 2)), stand.z); G.root.rotation.y = camYaw + (1 - u) * 6; hold(); flick(); G.legs.forEach((l, i) => l.rotation.x = Math.sin(u * 30 + i * 3) * 0.6); },
+    () => { tone('sine', 1200, 300, 1.4, 0.08); jazzDuck(true); musicStyle('sneaky'); });
+  S2(0.4, u => { const k = Math.sin(Math.PI * u); G.body.scale.set(1 + 0.15 * k, 1 - 0.18 * k, 1 + 0.15 * k); hold(); flick(); G.legs.forEach(l => l.rotation.x = 0); }, () => { thudSfx(0.6); bubble(`🎂 This one's for ${nm}…`); });
+  // ---- 2. THE SONG (about two minutes) ----
+  let sT0 = 0, sNext = 0, curV = null, skipTo = -1;
+  const songEl = () => actx ? actx.currentTime - sT0 : (performance.now() / 1000 - sT0);
+  const pump = () => {
+    const el = songEl();
+    if (skipTo >= 0) { sT0 -= skipTo - el; skipTo = -1; while (sNext < SONG.ev.length && SONG.ev[sNext].t < songEl() - 0.05) { const e = SONG.ev[sNext++]; if (e.lyr) lyr.textContent = e.lyr; } }
+    const now = songEl();
+    while (sNext < SONG.ev.length && SONG.ev[sNext].t < now + 0.25) { const e = SONG.ev[sNext++]; const w = (actx ? actx.currentTime : 0) + Math.max(0, e.t - now);
+      if (e.a) e.a(w); if (e.lyr) { const txt = e.lyr; setTimeout(() => { lyr.textContent = txt; lyr.classList.remove('pop'); void lyr.offsetWidth; lyr.classList.add('pop'); }, Math.max(0, e.t - now) * 1000); } }
+    for (const v of SONG.vs) if (v.t <= now) curV = v; return now;
+  };
+  steps.push({ d: SONG.holdAt, wait: () => songEl() >= SONG.holdAt, f: () => {
+    const el = pump(); flick();
+    const v = curV || { st: 'classic', b: .42, t: 0, vi: -1 }, ph = (el - v.t) / v.b * Math.PI; // ph: half a turn per beat
+    G.body.position.y = 0.45; G.body.rotation.set(0, 0, 0); G.head.rotation.set(0, 0, 0); G.body.scale.set(1, 1, 1); hold();
+    G.jaw.scale.y = 0.3 + 0.7 * Math.abs(Math.sin(el * (v.st === 'rap' ? 22 : 12)));
+    if (v.st === 'ballad') { G.body.rotation.z = 0.16 * Math.sin(ph / 3); G.head.rotation.z = 0.3; G.head.rotation.x = -0.15; G.jaw.scale.y = 0.3 + 0.4 * Math.abs(Math.sin(el * 5)); }
+    else if (v.st === 'bounce') { G.body.position.y = 0.45 + 0.35 * Math.abs(Math.sin(ph)); G.legs.forEach((l, i) => l.rotation.x = 0.5 * Math.sin(ph + i * Math.PI)); }
+    else if (v.st === 'rap') { G.head.rotation.x = 0.35 * Math.abs(Math.sin(ph * 2)); G.body.rotation.x = 0.15; G.body.position.y = 0.38; G.root.rotation.y = camYaw + 0.4 * Math.sin(ph / 2); }
+    else if (v.st === 'opera') { const k = Math.min(1, (el - v.t) / 2); G.body.scale.set(1 + 0.25 * k, 1 + 0.08 * k, 1 + 0.25 * k); G.body.position.y = 0.45 + 0.25 * k; G.head.rotation.x = -0.45 * k; G.jaw.scale.y = 0.9 + 0.25 * Math.sin(el * 35); G.root.position.x = stand.x + (Math.random() - .5) * 0.03 * k; }
+    else if (v.st === 'final') { G.body.position.y = 0.45 + 0.2 * Math.abs(Math.sin(ph)); G.body.rotation.z = 0.12 * Math.sin(ph); G.head.rotation.x = -0.3; G.jaw.scale.y = 1.0; }
+    else { G.body.rotation.z = 0.13 * Math.sin(ph); G.head.rotation.z = -0.2 * Math.sin(ph); G.legs[0].rotation.x = 0.25 * Math.max(0, Math.sin(ph)); G.legs[1].rotation.x = 0.25 * Math.max(0, -Math.sin(ph)); }
+    if (v.st !== 'rap') G.root.rotation.y = camYaw;
+    // backup singers: up for the ballad onwards
+    const bOn = v.vi >= 3;
+    backs.forEach((bk, i) => { if (bOn && !bk.B.root.visible) { bk.B.root.visible = true; tone('sine', 300, 900, 0.3, 0.06); spawnParts(bk.p.clone().add(new THREE.Vector3(0, 0.1, 0)), 10, { colors: ['#c8a06a', '#8a6a3a'], size: 0.06, speed: 1.6, up: 2, life: 0.8, gravity: -6 }); }
+      if (!bk.B.root.visible) return; bk.up = Math.min(1, bk.up + 1 / 40); bk.B.root.position.y = TOP - 3 * (1 - ease(bk.up));
+      const a = bk.B.arms[bk.s < 0 ? 0 : 1]; a.rotation.x = -2.7; a.rotation.z = 0.35 * Math.sin(ph / (v.st === 'ballad' ? 3 : 1) + i); bk.B.body.rotation.z = 0.15 * Math.sin(ph / (v.st === 'ballad' ? 3 : 1) + i);
+      bk.B.jaw.scale.y = 0.3 + 0.5 * Math.abs(Math.sin(el * 7 + i)); const s = 0.8 + 0.3 * Math.sin(performance.now() / 50 + i); bk.lf.scale.set(s, 1.8 * s, s); });
+  }, start: () => { $('#bubble').classList.remove('on'); bdBus = null; sT0 = actx ? actx.currentTime + 0.05 : performance.now() / 1000; sNext = 0; lyr.textContent = ''; lyr.classList.add('on'); $('#bdaySkip').style.display = '';
+    $('#bdaySkip').onclick = () => { if (songEl() < SONG.vs[SONG.vs.length - 1].t - 0.2) skipTo = SONG.vs[SONG.vs.length - 1].t; else { skipTo = SONG.holdAt; } };
+    addLog(`🎂 A goblin sang ${nm} a birthday song`); } });
+  // ---- 3. the big final note… while the flosser creeps up behind him ----
+  let flossOn = false;
+  steps.push({ d: SONG.holdLen - 0.4, wait: () => songEl() >= SONG.holdAt + SONG.holdLen - 0.4, f: (_, u) => {
+    pump(); flick(); hold(); G.root.rotation.y = camYaw; G.body.position.y = 0.45 + 0.25 * u; G.body.scale.set(1 + 0.3 * u, 1 + 0.1 * u, 1 + 0.3 * u); G.head.rotation.x = -0.5; G.jaw.scale.y = 1.1 + 0.15 * Math.sin(performance.now() / 30);
+    G.root.position.x = stand.x + (Math.random() - .5) * 0.04 * u;
+    F.root.position.lerpVectors(fStart, fStop, ease(Math.min(1, u * 1.15))); F.root.rotation.y = yawTo(F.root.position, fStop.distanceTo(F.root.position) > 0.05 ? fStop : stand);
+    F.legs.forEach((l, i) => l.rotation.x = 0.5 * Math.sin(u * 40 + i * Math.PI) * (u < 0.85 ? 1 : 0)); floss(9);
+    backs.forEach((bk, i) => { if (u > 0.55 && !bk.gone) { bk.gone = true; bk.B.jaw.scale.y = 1.1; tone('sine', 900, 400, 0.25, 0.05); } if (bk.gone) { bk.B.root.position.y -= 0.06; bk.B.root.rotation.y += 0.2; } });
+  }, start: () => { F.root.visible = true; F.root.rotation.y = yawTo(fStart, fStop); dressFlosser(); } });
+  // TWANG — the floss whips out and the singer is YEETED into orbit (the song stops dead)
+  const launch = new THREE.Vector3();
+  S2(0.35, u => { F.arms.forEach((a, i) => a.rotation.set(-1.95 - 1.2 * ease(u), 0, (i ? 1 : -1) * 0.9)); F.root.rotation.y = yawTo(F.root.position, stand); flick(); },
+    () => { lyr.textContent = 'YOUUUUU—'; backs.forEach(bk => { if (bk.B.root.visible) spawnParts(bk.B.root.position.clone().add(new THREE.Vector3(0, 0.8, 0)), 14, { colors: ['#ffffff', '#cccccc'], size: 0.08, speed: 2, up: 1.5, life: 0.7, gravity: -1 }); bk.B.root.visible = false; }); tone('square', 900, 120, 0.3, 0.12); noiseSfx('highpass', 5000, 2000, 0.15, 0.3, 2); });
+  S2(1.5, u => {
+    G.root.position.copy(launch).add(new THREE.Vector3(rt.x * 6 * u, 14 * u - 4 * u * u, rt.z * 6 * u)); G.root.rotation.x += 0.35; G.root.rotation.z += 0.2;
+    G.arms.forEach(a => a.rotation.x = -2.8); G.legs.forEach((l, i) => l.rotation.x = Math.sin(u * 50 + i * 3)); floss(4, 1 / 60, 0.1);
+  }, () => {
+    launch.copy(G.root.position); bdCut(); sNext = SONG.ev.length; lyr.classList.remove('on'); $('#bdaySkip').style.display = 'none';
+    noiseSfx('bandpass', 3000, 300, 0.35, 0.45, 3); tone('sawtooth', 600, 2400, 0.6, 0.08); shake = 0.35;
+    // drop the cake where he stood
+    G.root.updateMatrixWorld(true); scene.attach(cake); cake.rotation.set(0, cake.rotation.y, 0); cake.position.set(stand.x + fw.x * 0.5, TOP, stand.z + fw.z * 0.5); extras.push(cake);
+    spawnParts(wpos(G.head), 18, { colors: sp, size: 0.05, shape: 'plane', speed: 3, up: 3, life: 1.4, gravity: -4 });
+  });
+  S2(0.6, u => { G.root.visible = u < 0.4; floss(4, 1 / 60, 0.1); flick(); }, () => { tone('sine', 2600, 2600, 0.15, 0.08); setTimeout(() => tone('sine', 3200, 3200, 0.2, 0.06), 120); });
+  // the tombstone rises out of the pizza box
+  S2(1.6, u => { const tp = at(-0.2, -side * 1.3); tomb.position.set(tp.x, TOP - 1.6 * (1 - ease(u)), tp.z); tomb.rotation.y = camYaw; flick(); F.jaw.scale.y = 0.4; F.root.rotation.y = lerpAng(F.root.rotation.y, camYaw, 0.08); floss(3, 1 / 60, 0.08); },
+    () => { tomb.visible = true; thudSfx(0.8); noiseSfx('lowpass', 600, 80, 1.4, 0.4, 1); musicStyle('horror'); jazzDuck(false); spawnParts(new THREE.Vector3(stand.x, TOP + 0.1, stand.z), 24, { colors: ['#c8a06a', '#8a6a3a', '#666'], size: 0.07, speed: 2, up: 2.5, life: 1.0, gravity: -6 }); });
+  // ---- 4. the flosser's orders ----
+  const camAt = (p, t) => { goblin.cam = goblin.cam || { pos: new THREE.Vector3(), tgt: new THREE.Vector3() }; goblin.cam.pos.copy(p); goblin.cam.tgt.copy(t); };
+  let tgt = 0, tname = '';
+  S2(5.2, u => {
+    F.root.rotation.y = lerpAng(F.root.rotation.y, camYaw, 0.15); floss(6); F.jaw.scale.y = 0.35 + 0.6 * Math.abs(Math.sin(u * 40)) * (u > 0.08 && u < 0.85);
+    const hp2 = wpos(F.head); camAt(hp2.clone().add(new THREE.Vector3(Math.sin(F.root.rotation.y) * (3.4 - 0.8 * u) + 0.3, 0.45, Math.cos(F.root.rotation.y) * (3.4 - 0.8 * u))), hp2.clone().add(new THREE.Vector3(0, -0.05, 0)));
+  }, () => {
+    const t = bdayTarget(hp); tgt = t.score; tname = t.name;
+    bubble(`${nm}. Pizza Box Dash. Beat ${tgt.toLocaleString()}${tname ? ` (${tname}'s record)` : ''}. Now. 🦷`);
+    speak(`${nm}. Pizza Box Dash. Beat ${tgt.toLocaleString()}. Now.`, 0.35, 0.75);
+  });
+  // ---- 5. the run: on Hooman's phone, mirrored live on the big screen ----
+  S2(0.01, () => {}, () => { $('#bubble').classList.remove('on'); goblin.cam = null; bdayStart(hp, nm, tgt, tname); });
+  steps.push({ d: 600, wait: () => !BDAY || BDAY.closed, f: () => { floss(5); } });
+  // ---- 6. "minty fresh" and gone ----
+  S2(2.0, u => { F.root.rotation.y = camYaw; floss(5); F.jaw.scale.y = 0.6; }, () => { bubble('Minty… fresh. 🦷'); speak('Minty fresh.', 0.3, 0.7); });
+  S2(1.2, u => { F.root.position.y = TOP - 2.5 * ease(u); tomb.position.y = TOP - 1.8 * ease(u); cake.position.y = TOP - 1 * ease(u); floss(8); }, () => { $('#bubble').classList.remove('on'); musicStyle('jazz'); noiseSfx('lowpass', 500, 80, 1.0, 0.3, 1); });
+  cleanups.push(() => { extras.forEach(o => { if (o.parent) o.parent.remove(o); }); lyr.classList.remove('on'); $('#bdaySkip').style.display = 'none'; if (BDAY && !BDAY.closed) bdayClose(); });
+  goblin = { G, steps, i: 0, t: 0, started: false, hold: false, bubble: true, camR: 8, after: () => cleanups.forEach(f => { try { f(); } catch (e) {} }) };
+  renderUI();
+}
+// what Hooman has to beat: the best Pizza Box Dash score anyone at the party has (phones report theirs)
+const dashBests = {};
+function dashLocalBest() { try { const s = JSON.parse(localStorage.getItem('pbdash-v2') || '{}'); return s.best | 0; } catch (e) { return 0; } }
+function bdayTarget(hp) {
+  let score = dashLocalBest(), name = score ? 'the big screen' : '';
+  for (const pid in dashBests) { const v = dashBests[pid] | 0; if (v > score) { score = v; const p = state.players.find(q => String(q.id) === pid) || state.lobby.find(q => String(q.id) === pid); name = p ? p.name : 'someone'; } }
+  if (score < 1500) { score = 3000; name = ''; }
+  return { score, name: hp && name === hp.name ? 'your own' : name };
+}
+function bdayStart(hp, nm, target, tname) {
+  const pid = hp ? String(hp.id) : null, phone = !!(pid && owners[pid]);
+  BDAY = { pid, nm, target, tname, seed: 1 + Math.floor(Math.random() * 1e6), phone, last: null, lastAt: 0, score: 0, done: false, closed: false, color: hp ? hp.color : '#e83e8c' };
+  const ov = $('#bdayOv'); ov.classList.add('on');
+  $('#bdayTitle').textContent = `🎂 ${nm.toUpperCase()}'S BIRTHDAY RUN`;
+  $('#bdayGoal').textContent = `Beat ${target.toLocaleString()}${tname ? ` · ${tname === 'your own' ? 'your own record' : tname + '\'s record'}` : ''}`;
+  $('#bdayScore').textContent = '0'; $('#bdayEnd').style.display = 'none';
+  $('#bdayWait').textContent = phone ? `📱 ${nm}, look at your phone and tap START!` : `${nm}: swipe or use the arrow keys on this screen!`; $('#bdayWait').style.display = '';
+  $('#bdayFrame').src = 'dash.html?mode=' + (phone ? 'watch' : 'challenge') + '&seed=' + BDAY.seed;
+  jazzDuck(true); musicStyle('jazz'); hostPublish(); renderUI();
+}
+function bdayFeed(s) { // a snapshot of Hooman's run (from his phone, or from the frame itself when he plays on the big screen)
+  if (!BDAY || BDAY.done) return;
+  if (BDAY.phone) { try { $('#bdayFrame').contentWindow.postMessage({ pbdash: 1, s }, '*'); } catch (e) {} }
+  BDAY.score = s.sc | 0; BDAY.lastAt = Date.now(); $('#bdayWait').style.display = 'none';
+  $('#bdayScore').textContent = BDAY.score.toLocaleString(); $('#bdayScore').classList.toggle('beat', BDAY.score > BDAY.target);
+}
+function bdayOver(score) {
+  if (!BDAY || BDAY.done) return; BDAY.done = true; BDAY.score = score | 0;
+  if (BDAY.phone) { try { $('#bdayFrame').contentWindow.postMessage({ pbdash: 1, over: 1 }, '*'); } catch (e) {} }
+  const won = BDAY.score > BDAY.target, hp = state.players.find(p => String(p.id) === BDAY.pid);
+  $('#bdayScore').textContent = BDAY.score.toLocaleString();
+  $('#bdayEnd').innerHTML = won ? `🏆 NEW RECORD! ${BDAY.score.toLocaleString()}<small>Happy birthday ${esc(BDAY.nm)} — everyone else drinks! 🍻</small>` : `😬 ${BDAY.score.toLocaleString()}<small>Short of ${BDAY.target.toLocaleString()}. ${esc(BDAY.nm)} drinks! 🍺</small>`;
+  $('#bdayEnd').style.display = '';
+  if (won) { state.players.filter(p => p !== hp).forEach(p => drink(p)); cheerSfx(); } else if (hp) drink(hp);
+  showResult(won ? `🏆 ${BDAY.nm} beat the record!` : `😬 ${BDAY.nm} didn't beat it`, won ? `${BDAY.score.toLocaleString()} points — everyone else drinks!` : `${BDAY.score.toLocaleString()} / ${BDAY.target.toLocaleString()} — ${BDAY.nm} drinks!`, BDAY.color);
+  addLog(`🏃 ${BDAY.nm}'s birthday run: ${BDAY.score.toLocaleString()} ${won ? '— new record!' : `(needed ${BDAY.target.toLocaleString()})`}`);
+  save(); hostPublish(); renderUI();
+  setTimeout(bdayClose, 6500);
+}
+$('#bdayX').onclick = () => { if (BDAY && !BDAY.done) bdayOver(BDAY.score); else bdayClose(); };
+function bdayClose() { if (!BDAY) return; BDAY.closed = true; $('#bdayOv').classList.remove('on'); $('#bdayFrame').src = 'about:blank'; jazzDuck(false); BDAY = null; hostPublish(); renderUI(); }
+addEventListener('message', e => {
+  const d = e.data; if (!d || !d.pbdash || CTRL || !BDAY || BDAY.phone) return; // Hooman playing on the big screen
+  if (d.s) bdayFeed(d.s); if (d.over) bdayOver(d.score);
+});
+
 // ---------- first time the coin lands on Yugo: a welcome ----------
 function buildGuy() {
   const M = (c, r = 0.6) => new THREE.MeshStandardMaterial({ color: c, roughness: r });
@@ -9689,6 +10025,7 @@ function hostPublish() {
     role: 'host', since: hostSince, phase: gamePhase(), turn: cur ? cur.id : null, obey: obey ? { pid: obey.pid, pids: obey.pids, name: obey.name, text: obey.text, drink: obey.drink ? 1 : 0 } : null,
     ruleFor: pendingRule ? pendingRule.tosser.id : null, cd: phoneTimer(), trip: TRIP ? 1 : 0, gift: GIFT ? { pid: GIFT.pid } : null, qte: QTE ? { pid: QTE.pid, z: +QTE.z.toFixed(3), w: QTE.w, sp: QTE.sp, done: QTE.done, hit: QTE.hit, lbl: QTE.lbl, btn: QTE.btn, ok: QTE.okLbl } : null, started: !!state.started, tl: turnClock && turnClock.on ? turnClock.shown : null, fr: +fairR().toFixed(2), fm: +maxDrawR().toFixed(2), owners, roundRule: state.roundRule ? [String(state.roundRule.text).slice(0, 80), state.roundRule.left] : null,
     mini: mini ? { type: mini.type, stage: mini.stage, holder: mini.holder ? mini.holder.id : null, hp: mini.hp, max: mini.max, left: Math.ceil(mini.type === 'cups' ? (mini.pickLeft || 0) : mini.left), sub: mini.sub || null, who: mini.who != null ? mini.who : null, n: mini.n || 0, card: mini.card ? cardTxt(mini.card) : null, cardS: mini.card ? mini.card.s : null, next: mini.next ? cardTxt(mini.next) : null, q: mini.q || null, asker: mini.asker != null ? mini.asker : null, verdict: mini.verdict || null, vb: mini.vb || 0, vl: mini.vl || 0, voted: mini.votes ? Object.keys(mini.votes) : [], ...(mini.type === 'runway' ? { th: mini.theme, rn: mini.rid, lk: mini.sub === 'dress' ? mini.looks : undefined, wk: mini.walker, wo: mini.walker != null && mini.sub !== 'dress' ? mini.outfits[mini.walker] : undefined, wl: mini.walker != null ? mini.looks[mini.walker] : undefined, rank: mini.rank } : {}), ...(mini.type === 'trivia' && mini.qs ? (() => { const Q = mini.qs[Math.min(mini.k, mini.qs.length - 1)] || {}; return { q: Q.q, cat: Q.cat, opts: Q.opts, multi: Q.multi ? 1 : 0, ans: mini.sub === 'reveal' ? Q.ans : undefined, lv: mini.lives, lost: mini.sub === 'reveal' ? mini.lastLost : undefined, sd: mini.sd ? mini.sdIds : undefined, losers: mini.losers, escaped: mini.escaped }; })() : {}) } : null,
+    bday: BDAY && BDAY.phone && !BDAY.done ? { pid: BDAY.pid, seed: BDAY.seed, target: BDAY.target } : null,
     started: state.started ? 1 : 0, vote: state.started ? null : votePublic(), lidAck: lidArtPublic(),
     lobby: state.lobby.map(p => ({ id: p.id, name: p.name, color: p.color })), drawer: drawerId(),
     players: state.players.map(p => ({ id: p.id, name: p.name, color: p.color, x: +p.x.toFixed(2), z: +p.z.toFixed(2), r: +p.r.toFixed(2) })),
@@ -9747,6 +10084,8 @@ function onHostPeers(peers) {
   if (ownChanged) setTimeout(hostPublish, 0);
   for (const p of ctrls) {
     const c = p.presence.g, cmd = c.cmd;
+    if (c.db) dashBests[String(c.pid)] = c.db | 0;
+    if (BDAY && BDAY.phone && !BDAY.done && String(c.pid) === BDAY.pid && owners[BDAY.pid] === String(c.cid) && c.dash && c.dash.seed === BDAY.seed) { if (c.dash.over) bdayOver(c.dash.score); else if (c.dash.at !== BDAY.lastSnap) { BDAY.lastSnap = c.dash.at; bdayFeed(c.dash); } }
     const tp = c.taps | 0;
     if (lastTaps[p.peer] === undefined) lastTaps[p.peer] = tp;
     else if (tp > lastTaps[p.peer]) { const d = Math.min(tp - lastTaps[p.peer], 40); lastTaps[p.peer] = tp; if (mini && owners[String(c.pid)] === String(c.cid)) bossHit(d, c.pid); }
@@ -10118,7 +10457,7 @@ function drawPlacer(body, players) {
   $('#cPut').onclick = () => { if (cPlace.x == null) return; if (cPlace.lobbyId) { cSend('place', { x: +cPlace.x.toFixed(2), z: +cPlace.z.toFixed(2), r: +cPlace.r.toFixed(2) }); cPlace = null; return; } me.joining = cName; cSend('join', { name: cName, x: +cPlace.x.toFixed(2), z: +cPlace.z.toFixed(2), r: +cPlace.r.toFixed(2) }); cPlace = null; renderCtrl(); };
   draw();
 }
-function sendCtrl() { if (room) room.presence({ g: { role: 'ctrl', pid: me.pid, cid: me.cid, cmd: me.cmd, taps: me.taps } }).catch(() => {}); }
+function sendCtrl() { if (room) room.presence({ g: { role: 'ctrl', pid: me.pid, cid: me.cid, cmd: me.cmd, taps: me.taps, db: dashLocalBest() || undefined, dash: me.dash || undefined } }).catch(() => {}); }
 function cSend(type, extra) { me.n++; me.cmd = Object.assign({ n: me.n, type }, extra || {}); sendCtrl(); }
 function setPid(id) { me.pid = id == null ? null : String(id); try { if (me.pid) localStorage.setItem('pizzabox-pid', me.pid); else localStorage.removeItem('pizzabox-pid'); } catch (e) {} sendCtrl(); renderCtrl(); }
 function onCtrlPeers(peers) {
@@ -10258,7 +10597,25 @@ function dashSync() {
   slot.innerHTML = '<button class="c-btn" id="cDashBtn" style="width:100%">🏃 Play Pizza Box Dash while you wait</button><div style="text-align:center;font-size:12px;opacity:.7;margin-top:5px">it closes by itself when the game starts</div>';
   slot.querySelector('#cDashBtn').onclick = dashOpen;
 }
-function renderCtrl() { renderCtrl0(); fitCtrl(); lidpSync(); ctrlTimerSync(); dashSync(); }
+// the birthday run on Hooman's own phone
+let bdChalSeed = 0, bdDoneSeed = 0, bdSendT = 0;
+function bdaySync() {
+  if (!CTRL) return;
+  const b = H && H.bday, mine = b && me.pid != null && String(b.pid) === String(me.pid);
+  if (mine && b.seed !== bdChalSeed && b.seed !== bdDoneSeed) {
+    bdChalSeed = b.seed; dashClose(); let ov = document.getElementById('dashChal'); if (ov) ov.remove();
+    ov = document.createElement('div'); ov.id = 'dashChal'; ov.style.cssText = 'position:fixed;inset:0;z-index:9300;background:#000';
+    ov.innerHTML = `<iframe src="dash.html?mode=challenge&seed=${b.seed}" allow="autoplay; fullscreen" style="border:0;width:100%;height:100%;display:block"></iframe><div style="position:fixed;left:50%;top:max(10px,env(safe-area-inset-top));transform:translateX(-50%);z-index:9301;background:#e83e8c;color:#fff;border:3px solid #fff;border-radius:999px;font:800 14px Inter,system-ui,sans-serif;padding:6px 14px;white-space:nowrap;pointer-events:none">🎂 Birthday run · beat ${(b.target | 0).toLocaleString()}</div>`;
+    document.body.appendChild(ov); try { navigator.vibrate && navigator.vibrate([200, 80, 200]); } catch (e) {}
+  }
+  if (!mine && bdChalSeed && document.getElementById('dashChal') && bdChalSeed !== bdDoneSeed) { document.getElementById('dashChal').remove(); bdChalSeed = 0; me.dash = null; sendCtrl(); }
+}
+addEventListener('message', e => {
+  const d = e.data; if (!CTRL || !d || !d.pbdash || !bdChalSeed) return;
+  if (d.s) { me.dash = Object.assign({ seed: bdChalSeed }, d.s); const n = Date.now(); if (n - bdSendT > 90) { bdSendT = n; sendCtrl(); } }
+  if (d.over) { me.dash = { seed: bdChalSeed, over: 1, score: d.score | 0 }; bdDoneSeed = bdChalSeed; sendCtrl(); setTimeout(() => { const ov = document.getElementById('dashChal'); if (ov) ov.remove(); bdChalSeed = 0; setTimeout(() => { me.dash = null; sendCtrl(); }, 4000); }, 3500); }
+});
+function renderCtrl() { renderCtrl0(); fitCtrl(); lidpSync(); ctrlTimerSync(); dashSync(); bdaySync(); }
 function renderCtrl0() {
   if (!CTRL) return;
   if (cPlace && cPlace.lobbyId && H && !(H.lobby || []).some(p => String(p.id) === String(cPlace.lobbyId))) cPlace = null; // got drawn already
@@ -10460,7 +10817,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796585957';
+const BUILD = '1796652943';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
