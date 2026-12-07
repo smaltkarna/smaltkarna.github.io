@@ -9250,7 +9250,7 @@ const previewIntro = () => { ensureAudio(); if (toss || goblin || placing) retur
 $('#tryHot').onclick = () => { if (!canAim() && !mini) return toast('Start a game with 2+ players first (and wait for the turn to finish)'); startMini('hot'); };
 $('#cupRows').onclick = e => { const b = e.target.closest('[data-cp]'); if (!b) return; if (b.dataset.n === '0') { if (mini && mini.picks) { delete mini.picks[String(b.dataset.cp)]; renderCupPanel(); } return; } cupPick(b.dataset.cp, b.dataset.n); };
 $('#tryHolo').onclick = () => sayYugo(true);
-const JACK_ACTS = [['hooman', '🎂 Hooman\'s birthday: the 2-minute song, the flosser and the birthday run'], ['chair', '🪑 Chair lift: the coin gets hoisted up for the hora'], ['maccabees', '🕎 The Maccabees: the story of Hanukkah'], ['gelt', '🍫 The coin is… Hanukkah gelt?'], ['dreidel', '🔷 Spins a dreidel — Gimel, takes it all'], ['ufo', '🛸 A flying saucer beams the coin up'], ['scroll', '📱 Doom-scrolls Reels, forgets the coin'], ['sick', '🚽 Food poisoning in Marrakesh (the coin comes looking)'], ['floss', '🦷 The Flosser (horror)'], ['love', '💕 A love story: the goblin & the coin'], ['acid2', '🌀 Acid trip #2: realises he\'s in a drinking game'], ['cold', '🚔 Steals the coin… arrested 47 years later'], ['stream', '🔴 Goes live: plays as a goblin and steals the coin on stream'], ['acid', '🌀 Takes an acid tab — trippy for a turn'], ['xmas', '🎄 Christmas: rip his present open — coin or coal?'], ['vip', '🪩 VIP room: does a line… so does the coin'], ['debate', '🎓 Campus debate: snipes the coin… ricochet!'], ['swipe', '💚 Dating app: swipes left on every goblin… until the coin'], ['duel', '⚔️ Pizza-cutter sword duel over the coin'], ['smite', '⚡ Dictator goblin steals it… and gets smitten'], ['sting', '📺 Dateline GBC: To Catch a Coin Thief'], ['neptune', '🔱 Steals Neptune\'s trident in Bologna'], ['plane', '✈️ Steals it in a plane… and crashes'], ['eat', '💩 Eats the coin, poops it out'], ['burp', '🤢 Swallows it, burps it up'], ['juggle', '🤹 Juggles the coin'], ['bite', '🦷 Bites it and chucks it'],
+const JACK_ACTS = [['hooman', '🎂 Hooman\'s birthday: the song, the flosser and the birthday run'], ['chair', '🪑 Chair lift: the coin gets hoisted up for the hora'], ['maccabees', '🕎 The Maccabees: the story of Hanukkah'], ['gelt', '🍫 The coin is… Hanukkah gelt?'], ['dreidel', '🔷 Spins a dreidel — Gimel, takes it all'], ['ufo', '🛸 A flying saucer beams the coin up'], ['scroll', '📱 Doom-scrolls Reels, forgets the coin'], ['sick', '🚽 Food poisoning in Marrakesh (the coin comes looking)'], ['floss', '🦷 The Flosser (horror)'], ['love', '💕 A love story: the goblin & the coin'], ['acid2', '🌀 Acid trip #2: realises he\'s in a drinking game'], ['cold', '🚔 Steals the coin… arrested 47 years later'], ['stream', '🔴 Goes live: plays as a goblin and steals the coin on stream'], ['acid', '🌀 Takes an acid tab — trippy for a turn'], ['xmas', '🎄 Christmas: rip his present open — coin or coal?'], ['vip', '🪩 VIP room: does a line… so does the coin'], ['debate', '🎓 Campus debate: snipes the coin… ricochet!'], ['swipe', '💚 Dating app: swipes left on every goblin… until the coin'], ['duel', '⚔️ Pizza-cutter sword duel over the coin'], ['smite', '⚡ Dictator goblin steals it… and gets smitten'], ['sting', '📺 Dateline GBC: To Catch a Coin Thief'], ['neptune', '🔱 Steals Neptune\'s trident in Bologna'], ['plane', '✈️ Steals it in a plane… and crashes'], ['eat', '💩 Eats the coin, poops it out'], ['burp', '🤢 Swallows it, burps it up'], ['juggle', '🤹 Juggles the coin'], ['bite', '🦷 Bites it and chucks it'],
   ['hat', '🎩 Wears the coin as a hat'], ['polish', '✨ Polishes the coin'], ['casino', '🎰 Loses a coin flip, tantrum'], ['surf', '🏄 Surfs the coin around'], ['golf', '⛳ Golfs the coin'], ['wedding', '💍 Proposes to the coin'],
   ['summon', '🔮 Summons a demon'], ['sneeze', '🤧 Giant sneeze'], ['booger', '👃 Booger flick'], ['fartcannon', '💨 Fart cannon'], ['rockstar', '🎸 Rock star guitar solo'], ['ballet', '🩰 Ballet'], ['breakdance', '🕺 Breakdance'],
   ['opera', '🎭 Opera'], ['thief', '🦹 Steals it and hides'], ['insult', '🗯️ Roasts the players'], ['clones', '👯 Clones himself'], ['giant', '🗿 Turns giant']];
@@ -9324,25 +9324,25 @@ function startJosh(coinPos, josh) {
   goblin = { G, steps, i: 0, t: 0, started: false, hold: false, bubble: true }; jazzDuck(true); renderUI();
 }
 
-// ---------- Hooman's birthday (Dec 7): the first time the coin lands on Hooman/Hoo, a goblin sings him a 2-minute song… ----------
+// ---------- Hooman's birthday (Dec 7): the first time the coin lands on Hooman/Hoo, a goblin sings him a 20-second song… ----------
 const isHoomanName = p => ['hooman', 'hoo'].includes(normName(p));
 const isHoomanBday = () => { const d = new Date(); return d.getMonth() === 11 && (d.getDate() === 7 || (d.getDate() === 8 && d.getHours() < 7)); };
 const HB_MEL = [[67, .75], [67, .25], [69, 1], [67, 1], [72, 1], [71, 2], [67, .75], [67, .25], [69, 1], [67, 1], [74, 1], [72, 2], [67, .75], [67, .25], [79, 1], [76, 1], [72, 1], [71, 1], [69, 2], [77, .75], [77, .25], [76, 1], [72, 1], [74, 1], [72, 2]];
 const HB_LINE_AT = [0, 6, 12, 19];
 const HB_BARS = ['C', 'G', 'G', 'C', 'C', 'F', 'CCG', 'C']; // after a one-beat pickup, 3 beats a bar
 const HB_CH = { C: [48, [60, 64, 67]], G: [43, [59, 62, 67]], F: [41, [60, 65, 69]] };
-const BDAY_VERSES = N => [
-  { st: 'classic', b: .42, tr: 0, L: ['Happy birthday to you 🎂', 'Happy birthday to you', `Happy birthday dear ${N}`, 'Happy birthday to you!'] },
-  { st: 'normal', b: .42, tr: 0, L: ['You look older than dirt', 'and you smell like my shirt', `I'm a goblin, I'm honest`, 'now go drink, it won\'t hurt 🍺'] },
-  { st: 'normal', b: .42, tr: 0, L: ['I baked you this cake', 'out of mud from the lake', 'and the candles are fireworks', 'that was my mistake 🎆'] },
-  { st: 'ballad', b: .62, tr: -2, L: [`Oh ${N}, my sweet friend…`, 'your youth\'s at an end…', 'your knees make a noise now', 'that no doctor can mend 🕯️'] },
-  { st: 'bounce', b: .36, tr: 2, L: ['Everybody raise a cup!', `${N} is turning up!`, 'if you\'re not drinking right now', 'then you\'re messing it up! 🍻'] },
-  { st: 'rap', b: .3, tr: 2, L: ['Signed you up for a timeshare', 'bought a goat with your card', `the goat's name is also ${N}`, 'and he\'s taking it hard 🐐'] },
-  { st: 'normal', b: .42, tr: 3, L: ['All your friends chipped in', 'for a gift made of tin', 'it\'s a can and it\'s empty', 'cause we drank what was in 🥫'] },
-  { st: 'opera', b: .7, tr: 3, L: ['Haaaappy biiiirthdaaaay', 'the goblin sings, it\'s truuue', `oh ${N}, oh ${N}`, 'I am cryiiing, it\'s youuu 😭'] },
-  { st: 'normal', b: .4, tr: 5, L: ['We love you a ton', 'you\'re the goblin\'s number one', 'now we\'ll stand here forever', 'till this song is all done'] },
-  { st: 'final', b: .5, tr: 5, L: ['HAPPY BIRTHDAY TO YOU', 'HAPPY BIRTHDAY TO YOU', `HAPPY BIRTHDAY DEAR ${N.toUpperCase()}`, 'HAPPY BIRTHDAY TO YOUUUUUUU'] }
+const BDAY_VERSES = N => [ // about 20 seconds in all, counting the big held note at the end
+  { st: 'bounce', b: .34, tr: 0, L: ['You look older than dirt', 'and you smell like my shirt', `happy birthday dear ${N}`, 'now go drink, it won\'t hurt 🍺'] },
+  { st: 'final', b: .34, tr: 2, L: ['HAPPY BIRTHDAY TO YOU', 'HAPPY BIRTHDAY TO YOU', `HAPPY BIRTHDAY DEAR ${N.toUpperCase()}`, 'HAPPY BIRTHDAY TO YOUUUUUUU'] }
 ];
+// the goblin's voice: strips emoji, unsticks Chrome's speech queue, uses the same voice picker as the trivia host
+function hSay(text, pitch = 0.6, rate = 1.05, keep) {
+  const clean = String(text).replace(/[\u{1F000}-\u{1FFFF}\u2600-\u27BF\uFE0F…—]/gu, ' ').replace(/\s+/g, ' ').trim(); if (!clean) return;
+  try { if (window.__mute || !window.speechSynthesis) return; if (!keep) speechSynthesis.cancel(); speechSynthesis.resume();
+    const ut = new SpeechSynthesisUtterance(clean); ut.lang = 'en-US'; ut.pitch = pitch; ut.rate = rate; ut.volume = 1;
+    let v = null; try { v = typeof pickVoice === 'function' ? pickVoice('coin') : null; } catch (e) {} if (!v) v = speechSynthesis.getVoices().find(x => /^en/i.test(x.lang)); if (v) { ut.voice = v; ut.lang = v.lang; }
+    speechSynthesis.speak(ut); } catch (e) {}
+}
 let bdNoise = null, bdBus = null;
 const bdOut = () => { if (!bdBus) { bdBus = actx.createGain(); bdBus.connect(actx.destination); } return bdBus; };
 function bdCut() { if (!bdBus || !actx) return; const g = bdBus; g.gain.setValueAtTime(g.gain.value, actx.currentTime); g.gain.linearRampToValueAtTime(0, actx.currentTime + 0.06); setTimeout(() => { try { g.disconnect(); } catch (e) {} }, 400); bdBus = null; }
@@ -9369,8 +9369,8 @@ function bhit(when, kind) {
 function bdaySongBuild(N) {
   const ev = [], vs = [], V = BDAY_VERSES(N); let t = 0, holdAt = 0, holdLen = 0;
   // two bars of oom-pah-pah to count in
-  for (let k = 0; k < 6; k++) { const at = k * .42; ev.push({ t: at, a: w => k % 3 === 0 ? bnote('triangle', 36, w, .35, .22) : [60, 64, 67].forEach(m => bnote('square', m - 12, w, .12, .025)) }); }
-  ev.push({ t: 0, lyr: '🎤 ahem…' }); t = 6 * .42;
+  for (let k = 0; k < 3; k++) { const at = k * .36; ev.push({ t: at, a: w => k % 3 === 0 ? bnote('triangle', 36, w, .3, .22) : [60, 64, 67].forEach(m => bnote('square', m - 12, w, .1, .025)) }); }
+  ev.push({ t: 0, lyr: '🎤 ahem…' }); t = 3 * .36;
   V.forEach((v, vi) => {
     const b = v.b, tr = v.tr, t0 = t; vs.push({ t: t0, st: v.st, b, vi });
     // backing: bars after the 1-beat pickup
@@ -9389,7 +9389,7 @@ function bdaySongBuild(N) {
     HB_MEL.forEach(([m, d], i) => {
       const li = HB_LINE_AT.indexOf(i); if (li >= 0) ev.push({ t: mt, lyr: v.L[li], vi });
       let dur = d * b; const last = vi === V.length - 1 && i === HB_MEL.length - 1;
-      if (last) { dur = 5.2; holdAt = mt; holdLen = dur; }
+      if (last) { dur = 3.6; holdAt = mt; holdLen = dur; }
       const mm = m + tr, st = v.st;
       ev.push({ t: mt, a: w => {
         if (st === 'opera') { bnote('sine', mm + 12, w, dur * .97, .13, .018); bnote('triangle', mm, w, dur * .97, .06, .012); }
@@ -9491,7 +9491,7 @@ function startHooman(coinPos, hp, preview) {
   });
   // ---- the flosser (red MOROCCO shirt) waits off the box ----
   const F = buildGoblin({ skin: SKINS[Math.floor(Math.random() * SKINS.length)], eye: '#ff5a3c', hat: 'none', outfit: 'none', size: 1.3 });
-  const fStart = at(-6, -side * 3.5), fStop = at(-0.95, 0.35);
+  const fStart = at(-4, -side * 2.4), fStop = at(-0.95, 0.35);
   F.root.position.set(fStart.x, TOP, fStart.z); F.root.visible = false; addX(F.root);
   let jersey = null, fl = [];
   const dressFlosser = () => {
@@ -9526,7 +9526,7 @@ function startHooman(coinPos, hp, preview) {
     if (skipTo >= 0) { sT0 -= skipTo - el; skipTo = -1; while (sNext < SONG.ev.length && SONG.ev[sNext].t < songEl() - 0.05) { const e = SONG.ev[sNext++]; if (e.lyr) lyr.textContent = e.lyr; } }
     const now = songEl();
     while (sNext < SONG.ev.length && SONG.ev[sNext].t < now + 0.25) { const e = SONG.ev[sNext++]; const w = (actx ? actx.currentTime : 0) + Math.max(0, e.t - now);
-      if (e.a) e.a(w); if (e.lyr) { const txt = e.lyr; setTimeout(() => { lyr.textContent = txt; lyr.classList.remove('pop'); void lyr.offsetWidth; lyr.classList.add('pop'); }, Math.max(0, e.t - now) * 1000); } }
+      if (e.a) e.a(w); if (e.lyr) { const txt = e.lyr; setTimeout(() => { if (txt.indexOf('ahem') < 0) hSay(txt.toLowerCase(), 1.25, 1.3); lyr.textContent = txt; lyr.classList.remove('pop'); void lyr.offsetWidth; lyr.classList.add('pop'); }, Math.max(0, e.t - now) * 1000); } }
     for (const v of SONG.vs) if (v.t <= now) curV = v; return now;
   };
   steps.push({ d: SONG.holdAt, wait: () => songEl() >= SONG.holdAt, f: () => {
@@ -9542,13 +9542,13 @@ function startHooman(coinPos, hp, preview) {
     else { G.body.rotation.z = 0.13 * Math.sin(ph); G.head.rotation.z = -0.2 * Math.sin(ph); G.legs[0].rotation.x = 0.25 * Math.max(0, Math.sin(ph)); G.legs[1].rotation.x = 0.25 * Math.max(0, -Math.sin(ph)); }
     if (v.st !== 'rap') G.root.rotation.y = camYaw;
     // backup singers: up for the ballad onwards
-    const bOn = v.vi >= 3;
+    const bOn = v.vi >= 1;
     backs.forEach((bk, i) => { if (bOn && !bk.B.root.visible) { bk.B.root.visible = true; tone('sine', 300, 900, 0.3, 0.06); spawnParts(bk.p.clone().add(new THREE.Vector3(0, 0.1, 0)), 10, { colors: ['#c8a06a', '#8a6a3a'], size: 0.06, speed: 1.6, up: 2, life: 0.8, gravity: -6 }); }
       if (!bk.B.root.visible) return; bk.up = Math.min(1, bk.up + 1 / 40); bk.B.root.position.y = TOP - 3 * (1 - ease(bk.up));
       const a = bk.B.arms[bk.s < 0 ? 0 : 1]; a.rotation.x = -2.7; a.rotation.z = 0.35 * Math.sin(ph / (v.st === 'ballad' ? 3 : 1) + i); bk.B.body.rotation.z = 0.15 * Math.sin(ph / (v.st === 'ballad' ? 3 : 1) + i);
       bk.B.jaw.scale.y = 0.3 + 0.5 * Math.abs(Math.sin(el * 7 + i)); const s = 0.8 + 0.3 * Math.sin(performance.now() / 50 + i); bk.lf.scale.set(s, 1.8 * s, s); });
   }, start: () => { $('#bubble').classList.remove('on'); bdBus = null; sT0 = actx ? actx.currentTime + 0.05 : performance.now() / 1000; sNext = 0; lyr.textContent = ''; lyr.classList.add('on'); $('#bdaySkip').style.display = '';
-    $('#bdaySkip').onclick = () => { if (songEl() < SONG.vs[SONG.vs.length - 1].t - 0.2) skipTo = SONG.vs[SONG.vs.length - 1].t; else { skipTo = SONG.holdAt; } };
+    $('#bdaySkip').onclick = () => { skipTo = SONG.holdAt; try { speechSynthesis.cancel(); } catch (e) {} };
     addLog(`🎂 A goblin sang ${nm} a birthday song`); } });
   // ---- 3. the big final note… while the flosser creeps up behind him ----
   let flossOn = false;
@@ -9562,7 +9562,7 @@ function startHooman(coinPos, hp, preview) {
   // TWANG — the floss whips out and the singer is YEETED into orbit (the song stops dead)
   const launch = new THREE.Vector3();
   S2(0.35, u => { F.arms.forEach((a, i) => a.rotation.set(-1.95 - 1.2 * ease(u), 0, (i ? 1 : -1) * 0.9)); F.root.rotation.y = yawTo(F.root.position, stand); flick(); },
-    () => { lyr.textContent = 'YOUUUUU—'; backs.forEach(bk => { if (bk.B.root.visible) spawnParts(bk.B.root.position.clone().add(new THREE.Vector3(0, 0.8, 0)), 14, { colors: ['#ffffff', '#cccccc'], size: 0.08, speed: 2, up: 1.5, life: 0.7, gravity: -1 }); bk.B.root.visible = false; }); tone('square', 900, 120, 0.3, 0.12); noiseSfx('highpass', 5000, 2000, 0.15, 0.3, 2); });
+    () => { lyr.textContent = 'YOUUUUU—'; try { speechSynthesis.cancel(); } catch (e) {} backs.forEach(bk => { if (bk.B.root.visible) spawnParts(bk.B.root.position.clone().add(new THREE.Vector3(0, 0.8, 0)), 14, { colors: ['#ffffff', '#cccccc'], size: 0.08, speed: 2, up: 1.5, life: 0.7, gravity: -1 }); bk.B.root.visible = false; }); tone('square', 900, 120, 0.3, 0.12); noiseSfx('highpass', 5000, 2000, 0.15, 0.3, 2); });
   S2(1.5, u => {
     G.root.position.copy(launch).add(new THREE.Vector3(rt.x * 6 * u, 14 * u - 4 * u * u, rt.z * 6 * u)); G.root.rotation.x += 0.35; G.root.rotation.z += 0.2;
     G.arms.forEach(a => a.rotation.x = -2.8); G.legs.forEach((l, i) => l.rotation.x = Math.sin(u * 50 + i * 3)); floss(4, 1 / 60, 0.1);
@@ -9586,13 +9586,13 @@ function startHooman(coinPos, hp, preview) {
   }, () => {
     const t = bdayTarget(preview ? null : hp); tgt = t.score; tname = t.name;
     bubble(`${nm}. Pizza Box Dash. Beat ${tgt.toLocaleString()}${tname ? ` (${tname}'s record)` : ''}. Now. 🦷`);
-    speak(`${nm}. Pizza Box Dash. Beat ${tgt.toLocaleString()}. Now.`, 0.35, 0.75);
+    hSay(`${nm}. Pizza Box Dash. Beat ${tgt.toLocaleString()}. Now.`, 0.35, 0.8);
   });
   // ---- 5. the run: on Hooman's phone, mirrored live on the big screen ----
   S2(0.01, () => {}, () => { $('#bubble').classList.remove('on'); goblin.cam = null; bdayStart(hp, nm, tgt, tname, preview); });
   steps.push({ d: 600, wait: () => !BDAY || BDAY.closed, f: () => { floss(5); } });
   // ---- 6. "minty fresh" and gone ----
-  S2(2.0, u => { F.root.rotation.y = camYaw; floss(5); F.jaw.scale.y = 0.6; }, () => { bubble('Minty… fresh. 🦷'); speak('Minty fresh.', 0.3, 0.7); });
+  S2(2.0, u => { F.root.rotation.y = camYaw; floss(5); F.jaw.scale.y = 0.6; }, () => { bubble('Minty… fresh. 🦷'); hSay('Minty fresh.', 0.3, 0.75); });
   S2(1.2, u => { F.root.position.y = TOP - 2.5 * ease(u); tomb.position.y = TOP - 1.8 * ease(u); cake.position.y = TOP - 1 * ease(u); floss(8); }, () => { $('#bubble').classList.remove('on'); musicStyle('jazz'); noiseSfx('lowpass', 500, 80, 1.0, 0.3, 1); });
   cleanups.push(() => { extras.forEach(o => { if (o.parent) o.parent.remove(o); }); lyr.classList.remove('on'); $('#bdaySkip').style.display = 'none'; if (BDAY && !BDAY.closed) bdayClose(); });
   goblin = { G, steps, i: 0, t: 0, started: false, hold: false, bubble: true, camR: 8, after: () => cleanups.forEach(f => { try { f(); } catch (e) {} }) };
@@ -10819,7 +10819,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796654006';
+const BUILD = '1796654206';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
