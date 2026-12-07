@@ -9250,7 +9250,7 @@ const previewIntro = () => { ensureAudio(); if (toss || goblin || placing) retur
 $('#tryHot').onclick = () => { if (!canAim() && !mini) return toast('Start a game with 2+ players first (and wait for the turn to finish)'); startMini('hot'); };
 $('#cupRows').onclick = e => { const b = e.target.closest('[data-cp]'); if (!b) return; if (b.dataset.n === '0') { if (mini && mini.picks) { delete mini.picks[String(b.dataset.cp)]; renderCupPanel(); } return; } cupPick(b.dataset.cp, b.dataset.n); };
 $('#tryHolo').onclick = () => sayYugo(true);
-const JACK_ACTS = [['chair', '🪑 Chair lift: the coin gets hoisted up for the hora'], ['maccabees', '🕎 The Maccabees: the story of Hanukkah'], ['gelt', '🍫 The coin is… Hanukkah gelt?'], ['dreidel', '🔷 Spins a dreidel — Gimel, takes it all'], ['ufo', '🛸 A flying saucer beams the coin up'], ['scroll', '📱 Doom-scrolls Reels, forgets the coin'], ['sick', '🚽 Food poisoning in Marrakesh (the coin comes looking)'], ['floss', '🦷 The Flosser (horror)'], ['love', '💕 A love story: the goblin & the coin'], ['acid2', '🌀 Acid trip #2: realises he\'s in a drinking game'], ['cold', '🚔 Steals the coin… arrested 47 years later'], ['stream', '🔴 Goes live: plays as a goblin and steals the coin on stream'], ['acid', '🌀 Takes an acid tab — trippy for a turn'], ['xmas', '🎄 Christmas: rip his present open — coin or coal?'], ['vip', '🪩 VIP room: does a line… so does the coin'], ['debate', '🎓 Campus debate: snipes the coin… ricochet!'], ['swipe', '💚 Dating app: swipes left on every goblin… until the coin'], ['duel', '⚔️ Pizza-cutter sword duel over the coin'], ['smite', '⚡ Dictator goblin steals it… and gets smitten'], ['sting', '📺 Dateline GBC: To Catch a Coin Thief'], ['neptune', '🔱 Steals Neptune\'s trident in Bologna'], ['plane', '✈️ Steals it in a plane… and crashes'], ['eat', '💩 Eats the coin, poops it out'], ['burp', '🤢 Swallows it, burps it up'], ['juggle', '🤹 Juggles the coin'], ['bite', '🦷 Bites it and chucks it'],
+const JACK_ACTS = [['hooman', '🎂 Hooman\'s birthday: the 2-minute song, the flosser and the birthday run'], ['chair', '🪑 Chair lift: the coin gets hoisted up for the hora'], ['maccabees', '🕎 The Maccabees: the story of Hanukkah'], ['gelt', '🍫 The coin is… Hanukkah gelt?'], ['dreidel', '🔷 Spins a dreidel — Gimel, takes it all'], ['ufo', '🛸 A flying saucer beams the coin up'], ['scroll', '📱 Doom-scrolls Reels, forgets the coin'], ['sick', '🚽 Food poisoning in Marrakesh (the coin comes looking)'], ['floss', '🦷 The Flosser (horror)'], ['love', '💕 A love story: the goblin & the coin'], ['acid2', '🌀 Acid trip #2: realises he\'s in a drinking game'], ['cold', '🚔 Steals the coin… arrested 47 years later'], ['stream', '🔴 Goes live: plays as a goblin and steals the coin on stream'], ['acid', '🌀 Takes an acid tab — trippy for a turn'], ['xmas', '🎄 Christmas: rip his present open — coin or coal?'], ['vip', '🪩 VIP room: does a line… so does the coin'], ['debate', '🎓 Campus debate: snipes the coin… ricochet!'], ['swipe', '💚 Dating app: swipes left on every goblin… until the coin'], ['duel', '⚔️ Pizza-cutter sword duel over the coin'], ['smite', '⚡ Dictator goblin steals it… and gets smitten'], ['sting', '📺 Dateline GBC: To Catch a Coin Thief'], ['neptune', '🔱 Steals Neptune\'s trident in Bologna'], ['plane', '✈️ Steals it in a plane… and crashes'], ['eat', '💩 Eats the coin, poops it out'], ['burp', '🤢 Swallows it, burps it up'], ['juggle', '🤹 Juggles the coin'], ['bite', '🦷 Bites it and chucks it'],
   ['hat', '🎩 Wears the coin as a hat'], ['polish', '✨ Polishes the coin'], ['casino', '🎰 Loses a coin flip, tantrum'], ['surf', '🏄 Surfs the coin around'], ['golf', '⛳ Golfs the coin'], ['wedding', '💍 Proposes to the coin'],
   ['summon', '🔮 Summons a demon'], ['sneeze', '🤧 Giant sneeze'], ['booger', '👃 Booger flick'], ['fartcannon', '💨 Fart cannon'], ['rockstar', '🎸 Rock star guitar solo'], ['ballet', '🩰 Ballet'], ['breakdance', '🕺 Breakdance'],
   ['opera', '🎭 Opera'], ['thief', '🦹 Steals it and hides'], ['insult', '🗯️ Roasts the players'], ['clones', '👯 Clones himself'], ['giant', '🗿 Turns giant']];
@@ -9258,7 +9258,7 @@ function watchJack(act) {
   if (goblin || toss || mini) return toast('Wait for the current scene to finish first');
   const saved = { p: coin.position.clone(), v: coin.visible, r: coin.rotation.clone() };
   coin.position.set(1.1, TOP + COIN_T / 2, 0.5); coin.rotation.set(0, 0, 0); coin.visible = true;
-  startGoblin(coin.position.clone(), act);
+  if (act === 'hooman') startHooman(coin.position.clone(), null, true); else startGoblin(coin.position.clone(), act);
   const a0 = goblin && goblin.after; if (goblin) goblin.after = () => { a0 && a0(); coin.position.copy(saved.p); coin.rotation.copy(saved.r); coin.visible = saved.v; };
 }
 $('#jackList').onclick = () => {
@@ -9444,9 +9444,9 @@ function hoomanify(G) {
   const collar = new THREE.Mesh(new THREE.TorusGeometry(r * 0.55, r * 0.11, 8, 24), new THREE.MeshStandardMaterial({ map: tex, roughness: 0.85 })); collar.rotation.x = Math.PI / 2; collar.position.copy(ctr).add(new THREE.Vector3(0, sz.y * 0.43, 0)); scene.add(collar); G.body.attach(collar);
 }
 let BDAY = null; // the birthday challenge on the big screen
-function startHooman(coinPos, hp) {
+function startHooman(coinPos, hp, preview) {
   const nm = hp ? hp.name : 'Hooman', SONG = bdaySongBuild(nm);
-  state.hoomanSung = true; save();
+  if (!preview) { state.hoomanSung = true; save(); }
   const G = buildGoblin({ skin: SKINS[Math.floor(Math.random() * SKINS.length)], eye: '#ffe14d', hat: 'none', outfit: 'none', size: 1.35, look: { head: 'round', ears: 'droopy', nose: 'long', body: 'skinny' } });
   scene.add(G.root); try { hoomanify(G); } catch (e) { console.warn(e); }
   const extras = [], cleanups = [], addX = o => { scene.add(o); extras.push(o); return o; };
@@ -9584,12 +9584,12 @@ function startHooman(coinPos, hp) {
     F.root.rotation.y = lerpAng(F.root.rotation.y, camYaw, 0.15); floss(6); F.jaw.scale.y = 0.35 + 0.6 * Math.abs(Math.sin(u * 40)) * (u > 0.08 && u < 0.85);
     const hp2 = wpos(F.head); camAt(hp2.clone().add(new THREE.Vector3(Math.sin(F.root.rotation.y) * (3.4 - 0.8 * u) + 0.3, 0.45, Math.cos(F.root.rotation.y) * (3.4 - 0.8 * u))), hp2.clone().add(new THREE.Vector3(0, -0.05, 0)));
   }, () => {
-    const t = bdayTarget(hp); tgt = t.score; tname = t.name;
+    const t = bdayTarget(preview ? null : hp); tgt = t.score; tname = t.name;
     bubble(`${nm}. Pizza Box Dash. Beat ${tgt.toLocaleString()}${tname ? ` (${tname}'s record)` : ''}. Now. 🦷`);
     speak(`${nm}. Pizza Box Dash. Beat ${tgt.toLocaleString()}. Now.`, 0.35, 0.75);
   });
   // ---- 5. the run: on Hooman's phone, mirrored live on the big screen ----
-  S2(0.01, () => {}, () => { $('#bubble').classList.remove('on'); goblin.cam = null; bdayStart(hp, nm, tgt, tname); });
+  S2(0.01, () => {}, () => { $('#bubble').classList.remove('on'); goblin.cam = null; bdayStart(hp, nm, tgt, tname, preview); });
   steps.push({ d: 600, wait: () => !BDAY || BDAY.closed, f: () => { floss(5); } });
   // ---- 6. "minty fresh" and gone ----
   S2(2.0, u => { F.root.rotation.y = camYaw; floss(5); F.jaw.scale.y = 0.6; }, () => { bubble('Minty… fresh. 🦷'); speak('Minty fresh.', 0.3, 0.7); });
@@ -9607,14 +9607,14 @@ function bdayTarget(hp) {
   if (score < 1500) { score = 3000; name = ''; }
   return { score, name: hp && name === hp.name ? 'your own' : name };
 }
-function bdayStart(hp, nm, target, tname) {
-  const pid = hp ? String(hp.id) : null, phone = !!(pid && owners[pid]);
-  BDAY = { pid, nm, target, tname, seed: 1 + Math.floor(Math.random() * 1e6), phone, last: null, lastAt: 0, score: 0, done: false, closed: false, color: hp ? hp.color : '#e83e8c' };
+function bdayStart(hp, nm, target, tname, preview) {
+  const pid = hp && !preview ? String(hp.id) : null, phone = !!(pid && owners[pid]);
+  BDAY = { pid, nm, target, tname, seed: 1 + Math.floor(Math.random() * 1e6), phone, preview: !!preview, last: null, lastAt: 0, score: 0, done: false, closed: false, color: hp ? hp.color : '#e83e8c' };
   const ov = $('#bdayOv'); ov.classList.add('on');
   $('#bdayTitle').textContent = `🎂 ${nm.toUpperCase()}'S BIRTHDAY RUN`;
   $('#bdayGoal').textContent = `Beat ${target.toLocaleString()}${tname ? ` · ${tname === 'your own' ? 'your own record' : tname + '\'s record'}` : ''}`;
   $('#bdayScore').textContent = '0'; $('#bdayEnd').style.display = 'none';
-  $('#bdayWait').textContent = phone ? `📱 ${nm}, look at your phone and tap START!` : `${nm}: swipe or use the arrow keys on this screen!`; $('#bdayWait').style.display = '';
+  $('#bdayWait').textContent = phone ? `📱 ${nm}, look at your phone and tap START!` : `${nm}: swipe or use the arrow keys on this screen!`; $('#bdayWait').style.display = ''; $('#bdayWait').style.top = phone ? '' : '30%'; $('#bdayWait').style.fontSize = phone ? '' : 'clamp(14px,1.6vw,22px)';
   $('#bdayFrame').src = 'dash.html?mode=' + (phone ? 'watch' : 'challenge') + '&seed=' + BDAY.seed;
   jazzDuck(true); musicStyle('jazz'); hostPublish(); renderUI();
 }
@@ -9631,7 +9631,9 @@ function bdayOver(score) {
   $('#bdayScore').textContent = BDAY.score.toLocaleString();
   $('#bdayEnd').innerHTML = won ? `🏆 NEW RECORD! ${BDAY.score.toLocaleString()}<small>Happy birthday ${esc(BDAY.nm)} — everyone else drinks! 🍻</small>` : `😬 ${BDAY.score.toLocaleString()}<small>Short of ${BDAY.target.toLocaleString()}. ${esc(BDAY.nm)} drinks! 🍺</small>`;
   $('#bdayEnd').style.display = '';
-  if (won) { state.players.filter(p => p !== hp).forEach(p => drink(p)); cheerSfx(); } else if (hp) drink(hp);
+  if (won) cheerSfx();
+  if (BDAY.preview) { setTimeout(bdayClose, 6500); return; }
+  if (won) state.players.filter(p => p !== hp).forEach(p => drink(p)); else if (hp) drink(hp);
   showResult(won ? `🏆 ${BDAY.nm} beat the record!` : `😬 ${BDAY.nm} didn't beat it`, won ? `${BDAY.score.toLocaleString()} points — everyone else drinks!` : `${BDAY.score.toLocaleString()} / ${BDAY.target.toLocaleString()} — ${BDAY.nm} drinks!`, BDAY.color);
   addLog(`🏃 ${BDAY.nm}'s birthday run: ${BDAY.score.toLocaleString()} ${won ? '— new record!' : `(needed ${BDAY.target.toLocaleString()})`}`);
   save(); hostPublish(); renderUI();
@@ -10817,7 +10819,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796652943';
+const BUILD = '1796654006';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
