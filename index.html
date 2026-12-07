@@ -2959,28 +2959,66 @@ GROUND_MORE.temple = () => canvasTex(1024, 1024, (g, w) => {   // worn stone fla
   const S = 128; for (let y = 0; y < w; y += S / 2) for (let x = (y / (S / 2)) % 2 ? -S / 2 : 0; x < w; x += S) { const v = 0.85 + r() * 0.25; g.fillStyle = `rgb(${158 * v | 0},${150 * v | 0},${136 * v | 0})`; g.fillRect(x + 3, y + 3, S - 6, S / 2 - 6);
     for (let i = 0; i < 40; i++) { g.fillStyle = `rgba(${r() < 0.5 ? '60,70,50' : '255,250,235'},${r() * 0.08})`; g.fillRect(x + r() * S, y + r() * S / 2, 3 + r() * 6, 2 + r() * 4); } }
   for (let i = 0; i < 70; i++) { g.fillStyle = `rgba(80,110,60,${0.05 + r() * 0.1})`; g.beginPath(); g.arc(r() * w, r() * w, 4 + r() * 18, 0, 7); g.fill(); } }, 3);
-// a cheap little goblin monk: saffron robe, shaved green head, big ears, eyes closed
+// a goblin monk: saffron robe with folds, sleeves and hands in a mudra, big ears, eyes closed — and a messy mop of dark curls with a bald spot
+const MONK_MATS = {};
+const monkMat = (c, o) => MONK_MATS[c + JSON.stringify(o || {})] || (MONK_MATS[c + JSON.stringify(o || {})] = mstd(c, o));
+const MONK_CURL = new THREE.IcosahedronGeometry(1, 1);
 function mkMonk(seed, pose = 'sit') {
-  const r = mulberry32(seed), g = new THREE.Group();
+  const r = mulberry32(seed), g = new THREE.Group(), body = new THREE.Group(); g.add(body);
   const robeC = ['#d8580c', '#c84a0a', '#e06a10', '#b8400a'][seed % 4], skin = ['#6aa84f', '#7fb85a', '#5c9a46', '#8ab862'][(seed >> 2) % 4];
-  const robe = mstd(robeC, { roughness: 0.85 }), sash = mstd('#7a1a0a', { roughness: 0.85 }), sk = mstd(skin, { roughness: 0.6 }), dark = mstd('#1a2a12');
+  const robe = monkMat(robeC, { roughness: 0.85 }), robeD = monkMat('#8a2a08', { roughness: 0.85 }), sash = monkMat('#7a1a0a', { roughness: 0.8 }), sk = monkMat(skin, { roughness: 0.6 }), skD = monkMat('#3e6a2c', { roughness: 0.7 }), dark = monkMat('#1a2a12'), gold = monkMat('#d8a838', { metalness: 0.8, roughness: 0.3 });
+  // robe with soft vertical folds
+  const folds = (geo, amt, n) => { const pa = geo.attributes.position; for (let k = 0; k < pa.count; k++) { const x = pa.getX(k), z = pa.getZ(k), a = Math.atan2(z, x), f = 1 + amt * Math.sin(a * n + seed); pa.setX(k, x * f); pa.setZ(k, z * f); } geo.computeVertexNormals(); return geo; };
+  const lathe = pts => new THREE.LatheGeometry(pts.map(([x, y]) => new THREE.Vector2(x, y)), 28);
+  let y0, sh;
   if (pose === 'sit') {
-    addM(g, new THREE.CylinderGeometry(0.62, 0.7, 0.32, 16), robe, 0, 0.16, 0);                           // crossed legs / lap
-    addM(g, new THREE.CylinderGeometry(0.28, 0.5, 0.95, 14), robe, 0, 0.75, 0);                            // torso
-    [-1, 1].forEach(s => { addM(g, new THREE.SphereGeometry(0.13, 10, 8), sk, s * 0.12, 0.42, 0.34); }); // hands in the lap
+    addM(body, folds(lathe([[0, 0], [0.72, 0.02], [0.78, 0.12], [0.7, 0.3], [0.4, 0.36], [0, 0.36]]), 0.05, 9), robe, 0, 0, 0);                 // crossed legs under the robe
+    addM(body, new THREE.TorusGeometry(0.74, 0.035, 6, 32), robeD, 0, 0.05, 0).rotation.x = Math.PI / 2;                                         // hem trim
+    [-1, 1].forEach(s => { const f = addM(body, new THREE.SphereGeometry(0.12, 10, 8), sk, s * 0.3, 0.3, 0.42); f.scale.set(0.8, 0.5, 1.3); });     // bare feet on top
+    addM(body, folds(lathe([[0, 0.3], [0.5, 0.3], [0.46, 0.6], [0.38, 0.95], [0.3, 1.12], [0.16, 1.2], [0, 1.2]]), 0.04, 7), robe, 0, 0, 0);     // torso
+    y0 = 1.2; sh = 1.05;
+    // sleeves down to the lap, hands meeting in a mudra
+    [-1, 1].forEach(s => { const sl = addM(body, new THREE.CylinderGeometry(0.12, 0.2, 0.7, 10), robe, s * 0.42, 0.82, 0.12); sl.rotation.z = s * 0.35; sl.rotation.x = -0.45;
+      const fa = addM(body, new THREE.CylinderGeometry(0.1, 0.13, 0.45, 10), robe, s * 0.26, 0.5, 0.36); fa.rotation.z = s * 1.2;
+      addM(body, new THREE.SphereGeometry(0.1, 10, 8), sk, s * 0.07, 0.46, 0.44).scale.set(1.2, 0.6, 1); });
+    addM(body, new THREE.TorusGeometry(0.05, 0.018, 6, 12), sk, 0, 0.53, 0.46);                                                                  // touching thumbs
   } else {
-    addM(g, new THREE.CylinderGeometry(0.28, 0.62, 1.55, 16), robe, 0, 0.78, 0);
-    [-1, 1].forEach(s => addM(g, new THREE.SphereGeometry(0.11, 8, 6), mstd('#3a2a1a'), s * 0.18, 0.06, 0.12));  // sandals peeking out
+    addM(body, folds(lathe([[0, 0], [0.62, 0], [0.6, 0.4], [0.48, 1.0], [0.36, 1.4], [0.2, 1.55], [0, 1.55]]), 0.05, 9), robe, 0, 0, 0);
+    addM(body, new THREE.TorusGeometry(0.62, 0.035, 6, 32), robeD, 0, 0.05, 0).rotation.x = Math.PI / 2;
+    [-1, 1].forEach(s => addM(body, new THREE.SphereGeometry(0.11, 8, 6), monkMat('#3a2a1a'), s * 0.18, 0.06, 0.32));                           // sandals
+    [-1, 1].forEach(s => { const sl = addM(body, new THREE.CylinderGeometry(0.11, 0.18, 0.9, 10), robe, s * 0.42, 1.0, 0.05); sl.rotation.z = s * 0.18; addM(body, new THREE.SphereGeometry(0.1, 8, 6), sk, s * 0.5, 0.52, 0.08); });
+    y0 = 1.55; sh = 1.38;
   }
-  const y0 = pose === 'sit' ? 1.22 : 1.55;
-  const sh = addM(g, new THREE.BoxGeometry(0.14, 1.0, 0.62), sash, 0.05, y0 - 0.5, 0); sh.rotation.z = 0.55;   // sash over one shoulder
-  const head = new THREE.Group(); head.position.y = y0 + 0.28; g.add(head); g.userData.head = head;
-  addM(head, new THREE.SphereGeometry(0.34, 16, 12), sk, 0, 0, 0).scale.set(1, 1.05, 0.95);
-  [-1, 1].forEach(s => { const e = addM(head, new THREE.ConeGeometry(0.1, 0.42, 8), sk, s * 0.4, 0.04, -0.02); e.rotation.z = s * -1.35; });   // pointy ears
-  addM(head, new THREE.ConeGeometry(0.07, 0.24, 8), sk, 0, -0.04, 0.36).rotation.x = Math.PI / 2;           // nose
-  [-1, 1].forEach(s => { const l = addM(head, new THREE.BoxGeometry(0.11, 0.018, 0.02), dark, s * 0.13, 0.07, 0.31); l.rotation.z = s * 0.15; });   // calm closed eyes
-  addM(head, new THREE.BoxGeometry(0.1, 0.012, 0.02), dark, 0, -0.15, 0.31);
-  if (r() < 0.35) { const b = addM(head, new THREE.TorusGeometry(0.2, 0.03, 6, 16), mstd('#5a2a12'), 0, -0.4, 0.05); b.rotation.x = 1.3; }   // prayer beads round the neck
+  addM(body, new THREE.BoxGeometry(0.16, 0.5, 0.6), sash, 0.28, sh, 0).rotation.z = -0.2;                                                         // over the shoulder
+  addM(body, new THREE.CylinderGeometry(0.12, 0.14, 0.18, 10), sk, 0, y0 + 0.02, 0);                                                              // neck
+  for (let i = 0; i < 18; i++) { const a = i / 18 * Math.PI * 2; addM(body, new THREE.SphereGeometry(0.035, 6, 5), monkMat('#5a2a12', { roughness: 0.4 }), Math.sin(a) * 0.2, y0 - 0.06 - (Math.cos(a) > 0 ? Math.cos(a) * 0.22 : 0), Math.cos(a) * 0.17 + 0.05); }   // prayer beads
+  // ---- head ----
+  const head = new THREE.Group(); head.position.y = y0 + 0.3; g.add(head); g.userData.head = head;
+  addM(head, new THREE.SphereGeometry(0.34, 20, 16), sk, 0, 0, 0).scale.set(1, 1.05, 0.95);
+  [-1, 1].forEach(s => { const e = addM(head, new THREE.ConeGeometry(0.11, 0.46, 10), sk, s * 0.42, 0.04, -0.02); e.rotation.z = s * -1.35; const ei = addM(head, new THREE.ConeGeometry(0.06, 0.3, 8), skD, s * 0.43, 0.04, 0.03); ei.rotation.z = s * -1.35; });
+  addM(head, new THREE.ConeGeometry(0.07, 0.24, 10), sk, 0, -0.04, 0.37).rotation.x = Math.PI / 2;                                                // nose
+  [-1, 1].forEach(s => addM(head, new THREE.SphereGeometry(0.018, 6, 5), dark, s * 0.03, -0.09, 0.35));                                         // nostrils
+  [-1, 1].forEach(s => { const lid = addM(head, new THREE.TorusGeometry(0.06, 0.012, 5, 12, Math.PI), dark, s * 0.13, 0.06, 0.31); lid.rotation.z = Math.PI; });   // closed eyes
+  [-1, 1].forEach(s => { const br = addM(head, new THREE.BoxGeometry(0.12, 0.025, 0.03), monkMat('#1c120a'), s * 0.13, 0.15, 0.31); br.rotation.z = s * -0.12; });  // eyebrows
+  const sm = addM(head, new THREE.TorusGeometry(0.07, 0.012, 5, 12, Math.PI), dark, 0, -0.14, 0.3); sm.rotation.z = Math.PI;                    // calm smile
+  [-1, 1].forEach(s => addM(head, new THREE.SphereGeometry(0.05, 8, 6), monkMat('#c87a6a', { roughness: 0.7, transparent: true, opacity: 0.35 }), s * 0.2, -0.06, 0.27));   // rosy cheeks
+  // hair: a messy mop of dark curls all round, a bald crown on top, a shaggy fringe
+  const hairM = [monkMat('#21150c', { roughness: 0.8 }), monkMat('#2b1b10', { roughness: 0.8 }), monkMat('#160e08', { roughness: 0.8 }), monkMat('#3a2616', { roughness: 0.75 })];
+  const RX = 0.34, RY = 0.357, RZ = 0.323;
+  for (let i = 0; i < 95; i++) {
+    const th = 0.46 + r() * 1.08, phi = r() * Math.PI * 2, front = Math.cos(phi);
+    if (front > 0.5 && th > 0.9) continue;                                                                    // keep the face clear
+    const rr = 1.0 + r() * 0.12, d = new THREE.Vector3(Math.sin(th) * Math.sin(phi) * RX, Math.cos(th) * RY, Math.sin(th) * Math.cos(phi) * RZ);
+    const c = addM(head, MONK_CURL, hairM[i % 4], 0, 0, 0); const sz = 0.06 + r() * 0.045; c.position.copy(d).multiplyScalar(rr); c.scale.set(sz, sz * (0.8 + r() * 0.4), sz); c.rotation.set(r() * 3, r() * 3, r() * 3);
+  }
+  for (let i = 0; i < 12; i++) { const x = (i / 11 - 0.5) * 0.5, c = addM(head, MONK_CURL, hairM[i % 4], x, 0.22 + r() * 0.05 - Math.abs(x) * 0.25, 0.24 + r() * 0.03); const sz = 0.055 + r() * 0.025; c.scale.set(sz, sz * 1.35, sz * 0.8); c.rotation.z = r() * 3; }   // fringe
+  [-1, 1].forEach(s => { for (let i = 0; i < 5; i++) { const c = addM(head, MONK_CURL, hairM[(i + 1) % 4], s * (0.33 + r() * 0.04), -0.08 - i * 0.05, -0.06 + r() * 0.1); const sz = 0.05 + r() * 0.02; c.scale.set(sz * 0.8, sz * 1.3, sz); } });   // sideburn tufts
+  const shine = addM(head, new THREE.SphereGeometry(0.13, 14, 8, 0, Math.PI * 2, 0, 0.6), monkMat('#ffffff', { roughness: 0.15, transparent: true, opacity: 0.16, depthWrite: false }), 0, 0.235, 0); shine.scale.set(1, 0.5, 1);   // the bald spot catches the light
+  if (r() < 0.35) {   // some of them wear little round gold glasses too
+    [-1, 1].forEach(s => { addM(head, new THREE.TorusGeometry(0.085, 0.01, 6, 20), gold, s * 0.13, 0.06, 0.33); addM(head, new THREE.BoxGeometry(0.012, 0.012, 0.3), gold, s * 0.22, 0.07, 0.18); });
+    addM(head, new THREE.TorusGeometry(0.03, 0.008, 5, 10, Math.PI), gold, 0, 0.07, 0.34);
+  }
+  mergeStatic(body); mergeStatic(head);
   g.scale.setScalar(0.95 + r() * 0.15); return g;
 }
 MAP_BUILD.temple = g => {
@@ -10978,7 +11016,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796670757';
+const BUILD = '1796671858';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
