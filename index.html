@@ -371,6 +371,10 @@
   #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:24}
   #cutCap{position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:26;font-family:"Permanent Marker",cursive;font-size:clamp(30px,4vw,60px);color:#fff;text-shadow:0 4px 22px #000,0 0 3px #000;opacity:0;transition:opacity .7s;pointer-events:none;text-align:center;white-space:nowrap}
   #cutCap.on{opacity:1}
+  #pauseOv{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(10,8,20,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)} #pauseOv.on{display:flex}
+  #pauseOv .pz-in{text-align:center;color:#fff} #pauseOv .pz-t{font:900 clamp(44px,7vw,110px) Inter,system-ui,sans-serif;letter-spacing:2px;text-shadow:0 6px 30px rgba(0,0,0,.5)}
+  #pauseGo{margin-top:18px;background:#ffd84a;color:#2a1a05;border:0;border-radius:999px;padding:14px 34px;font:900 clamp(18px,2vw,26px) Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 0 #a8861a} #pauseOv .pz-h{margin-top:12px;opacity:.7;font:700 14px Inter,system-ui,sans-serif}
+  body.ctrl #pauseOv{display:none!important}
   #bdayLyr{position:fixed;left:50%;bottom:27%;transform:translateX(-50%);z-index:26;font-family:"Permanent Marker",cursive;font-size:clamp(26px,3.6vw,54px);color:#fff;text-shadow:0 0 18px #ff4fa3,0 4px 14px #000,0 0 3px #000;opacity:0;transition:opacity .4s;pointer-events:none;text-align:center;white-space:nowrap;max-width:96vw}
   #bdayLyr.on{opacity:1} #bdayLyr.pop{animation:bdPop .35s cubic-bezier(.2,1.6,.4,1)} @keyframes bdPop{0%{transform:translateX(-50%) scale(1.25)}}
   #bdaySkip{position:fixed;right:18px;bottom:84px;z-index:27;background:rgba(0,0,0,.55);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:7px 14px;font:700 13px Inter,system-ui,sans-serif;cursor:pointer}
@@ -713,7 +717,7 @@
 <div id="eTicket"><div class="et-h">🍕 ORDER #<span id="etNo">001</span></div><div class="et-sub" id="etSub"></div><div id="etList"></div><div class="et-foot" id="etFoot"></div></div>
 <div id="eRules"><div class="er-h" id="erHead">📜 RULE IN PLAY</div><div id="erText"></div><div class="er-by" id="erBy"></div></div>
 <div id="eTurn"><div id="etSign"></div><div id="etLast"></div></div>
-<div id="eBtns"><button id="ebView" title="Bird's-eye view">🦅</button><button id="ebMusic" title="Music">🎵</button><button id="ebPhones" title="Invite phones">📱</button><button id="ebMenu" title="Menu">☰</button></div>
+<div id="eBtns"><button id="ebView" title="Bird's-eye view">🦅</button><button id="ebPause" title="Pause (P)">⏸</button><button id="ebMusic" title="Music">🎵</button><button id="ebPhones" title="Invite phones">📱</button><button id="ebMenu" title="Menu">☰</button></div>
 <button id="jazzBtn">🎵 Groove</button>
 <button id="inviteBtn">📱 Invite phones</button>
 <button id="installBtn">⬇️ Install app</button>
@@ -762,7 +766,7 @@
 <div id="miniCount"></div>
 <div id="slot"><div class="slot-top">🎰 RULE ROULETTE 🎰</div><div class="slot-win"><div id="slotText"></div></div></div>
 <div id="roundRule"></div>
-<div id="fade"></div><div id="cutCap"></div><div id="bdayLyr"></div><button id="bdaySkip" style="display:none">⏭ Skip song</button>
+<div id="pauseOv"><div class="pz-in"><div class="pz-t">⏸ PAUSED</div><button id="pauseGo">▶ Resume</button><div class="pz-h">press P or Space</div></div></div><div id="fade"></div><div id="cutCap"></div><div id="bdayLyr"></div><button id="bdaySkip" style="display:none">⏭ Skip song</button>
 <div id="bdayOv"><iframe id="bdayFrame" allow="autoplay" title="Birthday run"></iframe><div id="bdayTop"><div id="bdayTitle"></div><div id="bdayGoal"></div></div><div id="bdayScore">0</div><div id="bdayWait"></div><div id="bdayEnd" style="display:none"></div><button id="bdayX">End run</button></div>
 <div id="lowerThird"><span class="lt-logo">GBC</span><span class="lt-text"><b>HANK GRIMSBY</b> · Dateline GBC<br><small>TO CATCH A COIN THIEF · LIVE</small></span></div><div id="tvRec">● REC</div>
 <div id="gamePanel"><div id="gpTitle"></div><div id="gpBody"></div><div id="gpBtns"></div></div><div id="fgWind"></div><div id="fgFail"></div><div id="fgMeter"><div id="fgFill"></div><span>POWER</span></div>
@@ -4039,6 +4043,21 @@ $('#saveRule').onclick = () => {
 };
 
 $('#tossBtn').onclick = flipPressed;
+// ---------- pause (big screen): freezes the game clock, turn timer, goblins, mini-games, sound and phone input ----------
+var PAUSED = false;
+function setPause(on) {
+  if (CTRL || on === PAUSED) return; PAUSED = !!on; $('#pauseOv').classList.toggle('on', PAUSED); $('#ebPause').textContent = PAUSED ? '▶' : '⏸';
+  try { if (actx) PAUSED ? actx.suspend() : actx.resume(); } catch (e) {}
+  try { if (window.speechSynthesis) PAUSED ? speechSynthesis.pause() : speechSynthesis.resume(); } catch (e) {}
+  document.querySelectorAll('audio,video').forEach(m => { if (PAUSED) { if (!m.paused) { m.dataset.pz = 1; m.pause(); } } else if (m.dataset.pz) { delete m.dataset.pz; m.play().catch(() => {}); } });
+  try { hostPublish(); } catch (e) {}
+}
+$('#ebPause').onclick = () => setPause(!PAUSED); $('#pauseGo').onclick = () => setPause(false);
+addEventListener('keydown', e => {
+  if (CTRL || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
+  if (e.code === 'KeyP' || (PAUSED && (e.code === 'Space' || e.code === 'Escape'))) { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) setPause(!PAUSED); return; }
+  if (PAUSED) { e.preventDefault(); e.stopImmediatePropagation(); }
+}, true);
 addEventListener('keydown', e => { if (e.code === 'Space' && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); if (!e.repeat) flipPressed(); } if (e.key === 'Escape') { if (placing) endPlacing(); else if (aim.mode === 'lock') { aim.mode = 'wander'; renderUI(); } } });
 addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); fitCam(); });
 
@@ -10047,6 +10066,7 @@ function prewarm() {
 }
 function loop() {
   if (CTRL) return;
+  if (PAUSED) { clock.getDelta(); requestAnimationFrame(loop); return; }   // frozen: keep the last frame on screen
   const raw = clock.getDelta(), dt = Math.min(raw, 0.05); adaptRes(raw);
   syncExtMusic(); stepPizza(dt); stepToss(dt); stepAim(dt); stepGoblin(dt); stepBurgers(dt); stepGuts(dt); stepParts(dt); stepHolo(dt); stepMini(dt); if (BOLSET) BOLSET.tick(dt); stepLid(dt); stepMap(dt); stepEvents(dt); hostLive(dt);
   if (!gameOver && !mini && state.players.length >= 2) { state.playTime += dt;   // mini-games don't count toward the end-of-game clock
@@ -10227,7 +10247,7 @@ function hostPublish() {
   const cur = state.players.length ? current() : null;
   const g = {
     role: 'host', since: hostSince, phase: gamePhase(), turn: cur ? cur.id : null, obey: obey ? { pid: obey.pid, pids: obey.pids, name: obey.name, text: obey.text, drink: obey.drink ? 1 : 0 } : null,
-    ruleFor: pendingRule ? pendingRule.tosser.id : null, qm: (() => { const q = state.qm != null && state.players.find(p => p.id === state.qm); return q ? [q.id, q.name] : null; })(), cd: phoneTimer(), trip: TRIP ? 1 : 0, gift: GIFT ? { pid: GIFT.pid } : null, qte: QTE ? { pid: QTE.pid, z: +QTE.z.toFixed(3), w: QTE.w, sp: QTE.sp, done: QTE.done, hit: QTE.hit, lbl: QTE.lbl, btn: QTE.btn, ok: QTE.okLbl } : null, started: !!state.started, tl: turnClock && turnClock.on ? turnClock.shown : null, fr: +fairR().toFixed(2), fm: +maxDrawR().toFixed(2), owners, roundRule: state.roundRule ? [String(state.roundRule.text).slice(0, 80), state.roundRule.left] : null,
+    ruleFor: pendingRule ? pendingRule.tosser.id : null, paused: PAUSED ? 1 : 0, qm: (() => { const q = state.qm != null && state.players.find(p => p.id === state.qm); return q ? [q.id, q.name] : null; })(), cd: phoneTimer(), trip: TRIP ? 1 : 0, gift: GIFT ? { pid: GIFT.pid } : null, qte: QTE ? { pid: QTE.pid, z: +QTE.z.toFixed(3), w: QTE.w, sp: QTE.sp, done: QTE.done, hit: QTE.hit, lbl: QTE.lbl, btn: QTE.btn, ok: QTE.okLbl } : null, started: !!state.started, tl: turnClock && turnClock.on ? turnClock.shown : null, fr: +fairR().toFixed(2), fm: +maxDrawR().toFixed(2), owners, roundRule: state.roundRule ? [String(state.roundRule.text).slice(0, 80), state.roundRule.left] : null,
     mini: mini ? { type: mini.type, stage: mini.stage, holder: mini.holder ? mini.holder.id : null, hp: mini.hp, max: mini.max, left: Math.ceil(mini.type === 'cups' ? (mini.pickLeft || 0) : mini.left), sub: mini.sub || null, who: mini.who != null ? mini.who : null, n: mini.n || 0, card: mini.card ? cardTxt(mini.card) : null, cardS: mini.card ? mini.card.s : null, next: mini.next ? cardTxt(mini.next) : null, q: mini.q || null, asker: mini.asker != null ? mini.asker : null, verdict: mini.verdict || null, vb: mini.vb || 0, vl: mini.vl || 0, voted: mini.votes ? Object.keys(mini.votes) : [], ...(mini.type === 'runway' ? { th: mini.theme, rn: mini.rid, lk: mini.sub === 'dress' ? mini.looks : undefined, wk: mini.walker, wo: mini.walker != null && mini.sub !== 'dress' ? mini.outfits[mini.walker] : undefined, wl: mini.walker != null ? mini.looks[mini.walker] : undefined, rank: mini.rank } : {}), ...(mini.type === 'trivia' && mini.qs ? (() => { const Q = mini.qs[Math.min(mini.k, mini.qs.length - 1)] || {}; return { q: Q.q, cat: Q.cat, opts: Q.opts, multi: Q.multi ? 1 : 0, ans: mini.sub === 'reveal' ? Q.ans : undefined, lv: mini.lives, lost: mini.sub === 'reveal' ? mini.lastLost : undefined, sd: mini.sd ? mini.sdIds : undefined, losers: mini.losers, escaped: mini.escaped }; })() : {}) } : null,
     bday: BDAY && BDAY.phone && !BDAY.done ? { pid: BDAY.pid, seed: BDAY.seed, target: BDAY.target } : null,
     started: state.started ? 1 : 0, vote: state.started ? null : votePublic(), lidAck: lidArtPublic(),
@@ -10292,10 +10312,10 @@ function onHostPeers(peers) {
     if (BDAY && BDAY.phone && !BDAY.done && String(c.pid) === BDAY.pid && owners[BDAY.pid] === String(c.cid) && c.dash && c.dash.seed === BDAY.seed) { if (c.dash.over) bdayOver(c.dash.score); else if (c.dash.at !== BDAY.lastSnap) { BDAY.lastSnap = c.dash.at; bdayFeed(c.dash); } }
     const tp = c.taps | 0;
     if (lastTaps[p.peer] === undefined) lastTaps[p.peer] = tp;
-    else if (tp > lastTaps[p.peer]) { const d = Math.min(tp - lastTaps[p.peer], 40); lastTaps[p.peer] = tp; if (mini && owners[String(c.pid)] === String(c.cid)) bossHit(d, c.pid); }
+    else if (tp > lastTaps[p.peer]) { const d = Math.min(tp - lastTaps[p.peer], 40); lastTaps[p.peer] = tp; if (mini && !PAUSED && owners[String(c.pid)] === String(c.cid)) bossHit(d, c.pid); }
     if (!cmd || typeof cmd.n !== 'number') { if (lastCmd[p.peer] === undefined) lastCmd[p.peer] = 0; continue; }
     if (lastCmd[p.peer] === undefined) { lastCmd[p.peer] = cmd.n; continue; } // don't replay old presses
-    if (cmd.n > lastCmd[p.peer]) { lastCmd[p.peer] = cmd.n; handleCmd(c, cmd); }
+    if (cmd.n > lastCmd[p.peer]) { lastCmd[p.peer] = cmd.n; if (!PAUSED) handleCmd(c, cmd); }   // presses while paused are dropped
   }
   const nowClaimed = new Set(ctrls.map(p => String(p.presence.g.pid)).filter(x => x && x !== 'null'));
   const changed = nowClaimed.size !== claimed.size || [...nowClaimed].some(x => !claimed.has(x));
@@ -10819,7 +10839,10 @@ addEventListener('message', e => {
   if (d.s) { me.dash = Object.assign({ seed: bdChalSeed }, d.s); const n = Date.now(); if (n - bdSendT > 90) { bdSendT = n; sendCtrl(); } }
   if (d.over) { me.dash = { seed: bdChalSeed, over: 1, score: d.score | 0 }; bdDoneSeed = bdChalSeed; sendCtrl(); setTimeout(() => { const ov = document.getElementById('dashChal'); if (ov) ov.remove(); bdChalSeed = 0; setTimeout(() => { me.dash = null; sendCtrl(); }, 4000); }, 3500); }
 });
-function renderCtrl() { renderCtrl0(); fitCtrl(); lidpSync(); ctrlTimerSync(); dashSync(); bdaySync(); }
+function ctrlPauseSync() { let el = document.getElementById('cPaused'); const on = !!(H && H.paused);
+  if (on && !el) { el = document.createElement('div'); el.id = 'cPaused'; el.style.cssText = 'position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;flex-direction:column;background:rgba(10,8,20,.82);color:#fff;font:900 40px Inter,system-ui,sans-serif;text-align:center'; el.innerHTML = '⏸ PAUSED<div style="font:700 15px Inter,system-ui,sans-serif;opacity:.75;margin-top:10px">waiting for the big screen…</div>'; document.body.appendChild(el); }
+  if (!on && el) el.remove(); }
+function renderCtrl() { renderCtrl0(); fitCtrl(); lidpSync(); ctrlTimerSync(); dashSync(); bdaySync(); ctrlPauseSync(); }
 function renderCtrl0() {
   if (!CTRL) return;
   if (cPlace && cPlace.lobbyId && H && !(H.lobby || []).some(p => String(p.id) === String(cPlace.lobbyId))) cPlace = null; // got drawn already
@@ -11022,7 +11045,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796768694';
+const BUILD = '1796768976';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
