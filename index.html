@@ -3546,7 +3546,7 @@ push('desert', () => { // a stern old goblin in a wheelchair rolls by, furiously
     const rate = fast ? 0.12 : 0.4; if (t - lastD > rate) { lastD = t; dings++; bb.position.y = -0.01; tone('sine', 2637, 2637, 0.35, 0.06); tone('sine', 3951, 3951, 0.2, 0.025); } else bb.position.y = 0;
   } });
 });
-window.__look = { simToss: (ax, az, rx = 0) => { const dir = new THREE.Vector3(camera.position.x, 0, camera.position.z); if (dir.lengthSq() < 1) dir.set(0, 0, 1); dir.normalize();
+window.__look = { forceRoll: (on = true) => { window.__forceRoll = on; }, simToss: (ax, az, rx = 0) => { const dir = new THREE.Vector3(camera.position.x, 0, camera.position.z); if (dir.lengthSq() < 1) dir.set(0, 0, 1); dir.normalize();
     const start = dir.clone().multiplyScalar(9.5).add(new THREE.Vector3(rx, 3.2, 0)), f = simRest(start, planToss(start, ax, az)); return [+f.x.toFixed(2), +f.z.toFixed(2)]; }, hooChk: n => isHoomanBday() && isHoomanName({ name: n }), bday: () => BDAY, bdayStart: (pid) => { const hp = state.players.find(p => String(p.id) === String(pid)); bdayStart(hp, hp.name, 3000, ''); }, gobJump: (i, frac) => { while (goblin && goblin.i < i) { const s = goblin.steps[goblin.i]; if (!goblin.started) { goblin.started = true; s.start && s.start(); } s.f(1, 1); goblin.i++; goblin.t = 0; goblin.started = false; } if (goblin) { const s = goblin.steps[goblin.i]; if (!goblin.started) { goblin.started = true; s.start && s.start(); } goblin.t = s.d * frac; } }, hooman: (x = 1, z = 1, pid) => startHooman(new THREE.Vector3(x, TOP, z), state.players.find(p => String(p.id) === String(pid)) || { name: 'Hooman', color: '#e83e8c' }), renderer, extMusic: () => [extKey, jazz.on, !!actx, state.map, jazz.style, extAud && extAud.src, extAud && extAud.paused, extAud && extAud.readyState, extAud && +extAud.currentTime.toFixed(1)], get WR() { return WR; }, get mini() { return mini; }, get RW() { return RW; }, proj: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return [+v.x.toFixed(2), +v.y.toFixed(2)]; }, landAt: (kind) => { const R0 = Math.random; Math.random = () => 0.95; try { let x, z; if (kind === 'person') { const p = state.players[1]; x = p.x + 0.1; z = p.z; } else { const r = state.rules.find(r => !state.players.some(p => Math.hypot(p.x - r.x, p.z - r.z) < p.r + r.r + 0.4)) || state.rules[0]; x = r.x; z = r.z; } coin.visible = true; coin.position.set(x, TOP + 0.03, z); coin.rotation.set(0, 0.4, 0); evaluate(x, z); renderUI(); } finally { Math.random = R0; } }, testObey: () => startObey(state.players[0], state.rules[2]), testMusic: () => { ensureAudio(); if (!jazz.out) jazzGraph(); mBus(); const errs = []; Object.entries(MAP_MUSIC).forEach(([k, tr]) => { try { for (let b = 0; b < 72; b++) tr.fn(b, actx.currentTime + 1 + b * 0.01); } catch (e) { errs.push(k + ': ' + e.message); } }); return errs.join(' | ') || 'all ok ' + Object.keys(MAP_MUSIC).length; }, testModels: () => { const K = ['pigeon', 'gull', 'dove', 'jay', 'vulture', 'stork']; K.forEach((k, i) => { const b = mkBirdPro(k, 1.6); b.position.set(-5 + i * 2, 2.5, 2); b.userData.wings.forEach(w => w.rotation.x = w.userData.s * 0.5); scene.add(b); }); const bt = mkBat(1.6); bt.position.set(7, 2.5, 2); scene.add(bt); const pg2 = mkPigeon(); pg2.position.set(-3, 1, 4.5); pg2.scale.setScalar(2); scene.add(pg2); const d = MAP_EVENTS.ucsc[0](); d.t = 0; d.tick(0.5, 1); return evGroup.children.length; }, MAP_EVENTS: () => MAP_EVENTS, evT: v => { if (EV) EV.t = v; }, EVS: () => [EV && EV.t, EV && EV.dur, evGroup.children.map(c => c.position.toArray().map(v => +v.toFixed(1)))], fireEvent: (k) => { evClear(); const l = MAP_EVENTS[state.map || 'party']; const e = l[k % l.length](); e.t = 0; EV = e; }, setMap, applySkin, LIDCTL, castVote, get goal() { return goal; }, get mapGroup() { return mapGroup; }, buildGoblin: o => buildGoblin(o), scene, get VOTE() { return VOTE; }, lidCmd: (pid, c) => lidArtCmd(String(pid), c), pizza: () => spawnPizza(), pizzaTake: (x, z) => pizzaTake(x, z), gob: a => { if (!goblin) startGoblin(coin.position.clone(), a); }, rescue: k => { if (goblin) return; coin.visible = true; coin.position.set(7.5, COIN_T / 2, 2); startRescue(coin.position.clone(), state.players[0], k); }, makeLid: () => makeLid() };
 LIDCTL.pos = LIDCTL.want = (CTRL || WATCH || state.started) ? 1 : 0; stepLid(0);
 if (!CTRL && state.map && state.map !== 'party') setTimeout(() => setMap(state.map), 0);
@@ -3875,7 +3875,7 @@ function startToss(ax, az) {
   const vel = planToss(start, ax, az);
   toss = { p: start.clone(), v: vel, spin: 26 + Math.random() * 14, ang: Math.random() * 6, yaw: Math.random() * Math.PI * 2, t: 0, rest: 0, settle: -1, flat: 0, lastSnd: 0, wob: 0 };
   coin.visible = true; coin.position.copy(start);
-  spinSfx(tf);
+  spinSfx(1.25 + start.distanceTo(new THREE.Vector3(ax, TOP, az)) * 0.02);
   renderUI();
 }
 // aim the throw so the coin comes to REST on the chosen spot: a higher, steeper arc, then a few quick dry runs of the real
@@ -3945,10 +3945,48 @@ function physStep(h) {
   }
   return supported;
 }
+// rare: the coin lands on its edge and goes ROLLING around the box, curving, bouncing off the walls, until it topples
+const ROLL_CHANCE = 0.07;
+const _qa = new THREE.Quaternion(), _qb = new THREE.Quaternion(), _qc = new THREE.Quaternion(), _ax = new THREE.Vector3(1, 0, 0), _ay = new THREE.Vector3(0, 1, 0);
+function startRoll() {
+  const V = toss.v, sp = Math.hypot(V.x, V.z);
+  const h = sp > 0.5 && Math.random() < 0.6 ? Math.atan2(V.z, V.x) : Math.random() * Math.PI * 2;
+  toss.roll = { h, sp: 3.2 + Math.random() * 2.2, curv: (Math.random() < 0.5 ? -1 : 1) * (0.25 + Math.random() * 0.5), spin: 0, lean: 0.05, t: 0, tick: 0, fall: -1 };
+  toast('🪙 It landed on its edge — it\'s ROLLING!'); addLog('🪙 The coin went rolling around the box'); clink(0.8, false);
+}
+function stepRoll(dt) {
+  const R = toss.roll, P = toss.p, lim = HALF - COIN_R * 0.75;
+  R.t += dt;
+  if (R.fall < 0) {
+    R.sp *= Math.exp(-0.42 * dt); R.lean = Math.min(1.2, 0.05 + Math.pow(Math.max(0, 1 - R.sp / 5.4), 1.6) * 1.25);
+    R.h += (R.curv + Math.sin(R.t * 1.3) * 0.25) * (0.5 + R.lean * 2.2) * dt;                 // leaning more = curling tighter, like a real coin
+    let dx = Math.cos(R.h), dz = Math.sin(R.h);
+    P.x += dx * R.sp * dt; P.z += dz * R.sp * dt;
+    if (Math.abs(P.x) > lim) { P.x = Math.sign(P.x) * lim; dx = -dx; R.sp *= 0.72; R.curv *= -1; clink(0.6, false); }
+    if (Math.abs(P.z) > lim) { P.z = Math.sign(P.z) * lim; dz = -dz; R.sp *= 0.72; R.curv *= -1; clink(0.6, false); }
+    R.h = Math.atan2(dz, dx); R.spin += R.sp / COIN_R * dt;
+    R.tick += R.sp * dt; if (R.tick > 0.9) { R.tick = 0; clink(0.12 + R.sp * 0.03, false); }
+    if (R.sp < 0.55 || R.t > 9) { R.fall = 0; R.lean0 = R.lean; thudSfx(0.3); }
+  } else {
+    R.fall += dt; const u = Math.min(1, R.fall / 0.45); R.lean = R.lean0 + (Math.PI / 2 - R.lean0) * u * u;   // wobble… and flop flat
+    if (u < 1 && Math.floor(R.fall * 20) % 3 === 0) clink(0.08 * (1 - u), false);
+  }
+  P.y = TOP + Math.max(COIN_T / 2, Math.cos(R.lean) * COIN_R);
+  const psi = Math.atan2(-Math.sin(R.h), Math.cos(R.h));
+  _qa.setFromAxisAngle(_ay, psi); _qb.setFromAxisAngle(_ax, Math.PI / 2 - R.lean); _qc.setFromAxisAngle(_ay, R.spin);
+  coin.quaternion.copy(_qa).multiply(_qb).multiply(_qc); coin.position.copy(P);
+  return R.fall >= 0.5;
+}
 function stepToss(dt) {
   if (!toss) return;
+  if (toss.roll) {
+    if (stepRoll(dt)) { const f = toss.p.clone(); toss = null; coin.rotation.set(0, coin.rotation.y, 0, 'YXZ'); coin.position.y = TOP + COIN_T / 2;
+      if (state.playTime - (state.contAt || 0) >= DOOM_AFTER && Math.random() < 0.1) startDoom(); else evaluate(f.x, f.z); }
+    return;
+  }
   const n = 6, h = dt / n; let sup = false;
   for (let i = 0; i < n; i++) sup = physStep(h) || sup;
+  if (sup && !toss.rollChecked && toss.t > 0.3) { toss.rollChecked = true; const P0 = toss.p; if (Math.abs(P0.x) < HALF - 0.4 && Math.abs(P0.z) < HALF - 0.4 && Math.abs(P0.y - TOP) < 0.3 && (Math.random() < ROLL_CHANCE || window.__forceRoll)) { startRoll(); return; } }
   toss.t += dt;
   const P = toss.p, V = toss.v, speed = V.length();
   coin.position.copy(P);
@@ -11069,7 +11107,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796769430';
+const BUILD = '1796769692';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
