@@ -9222,12 +9222,14 @@ function spinRoulette() {
 }
 function miniKey() { if (!mini || mini.stage !== 'play') return; if (mini.type === 'hot') passHot(); else if (mini.type === 'boss') bossHit(1, null); else if (mini.type === 'fieldgoal') fgPress(null); }
 // 15-second turn clock: too slow and you drink, and the turn moves on
-var TURN_SECS = 15, turnClock = { pid: null, left: TURN_SECS, on: false, shown: null };
+var TURN_SECS = 20, turnClock = { pid: null, left: TURN_SECS, on: false, shown: null };
 function stepTurnClock(dt) {
   const el = $('#turnClock'), cur = current();
   const live = canAim() && cur && !state.lobby.length && !document.body.classList.contains('intro');
   if (!live || !cur) { turnClock.on = false; if (el.classList.contains('on')) el.classList.remove('on'); if (turnClock.shown !== null) { turnClock.shown = null; hostPublishSoon(); } return; }
-  if (!turnClock.on || turnClock.pid !== cur.id) { turnClock = { pid: cur.id, left: TURN_SECS, on: true, shown: null }; }
+  if (!turnClock.on || turnClock.pid !== cur.id) { if (turnClock.pid !== cur.id || !turnClock.done) turnClock = { pid: cur.id, left: TURN_SECS, on: true, shown: null }; else turnClock.on = true; }
+  if (aim.mode === 'lock') turnClock.done = true;   // they picked their drop spot: no more clock this turn
+  if (turnClock.done) { if (el.classList.contains('on')) el.classList.remove('on'); if (turnClock.shown !== null) { turnClock.shown = null; hostPublishSoon(); } return; }
   turnClock.left -= dt;
   const n = Math.max(0, Math.ceil(turnClock.left));
   if (n !== turnClock.shown) { turnClock.shown = n; el.innerHTML = `⏱ <b>${n}</b>`; el.classList.toggle('low', n <= 5); el.classList.add('on'); if (n <= 5 && n > 0) tone('square', 880, 880, 0.06, 0.05); hostPublishSoon(); }
@@ -11045,7 +11047,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796768976';
+const BUILD = '1796769252';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
