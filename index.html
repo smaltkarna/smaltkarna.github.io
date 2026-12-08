@@ -3739,7 +3739,6 @@ function renderUI() {
   if (obey && !mini) { $('#tossBtn').disabled = false; $('#tossBtn').innerHTML = obey.drink ? `🍺 ${esc(obey.name)} drank — next turn <kbd>Space</kbd>` : `✅ Rule done — next turn <kbd>Space</kbd>`; }
   const rr = $('#roundRule'); if (rr) { const qp = state.qm != null && state.players.find(p => p.id === state.qm), lines = [];
     if (state.roundRule) lines.push(`🎰 This round, everyone: <b>${esc(state.roundRule.text)}</b> · ${state.roundRule.left} turn${state.roundRule.left === 1 ? '' : 's'} left`);
-    if (qp) lines.push(`❓ <b>${esc(qp.name)}</b> is question master — answer their question, you drink · until their next turn`);
     if (lines.length && !mini) { rr.innerHTML = lines.join('<br>'); rr.classList.add('on'); } else rr.classList.remove('on'); }
   try { renderE(); } catch (e) {}
   hostPublish(); if (typeof renderLobby === 'function') renderLobby();
@@ -11023,7 +11022,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796768611';
+const BUILD = '1796768694';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
