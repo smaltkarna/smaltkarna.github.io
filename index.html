@@ -10920,7 +10920,7 @@ function renderCtrl0() {
   if (myTurn && !cWasMine) { try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (e) {} }
   cWasMine = myTurn;
   let html = H.roundRule ? `<div class="c-card" style="border-color:#ffd84a;background:rgba(60,40,8,.9)"><p style="margin:0;color:#fff3c4">🎰 <b style="color:#ffd84a">This round, everyone:</b> ${esc(H.roundRule[0])} <span style="color:var(--muted)">(${H.roundRule[1]} turn${H.roundRule[1] === 1 ? '' : 's'} left)</span></p></div>` : '';
-  if (H.qm) html += `<div class="c-card" style="border-color:#9b7bff;background:rgba(36,20,70,.9)"><p style="margin:0;color:#e8e0ff">❓ ${String(H.qm[0]) === String(me.pid) ? '<b style="color:#c8b4ff">You are question master</b> — anyone who answers your question drinks, until your next turn' : `<b style="color:#c8b4ff">${esc(H.qm[1])}</b> is question master — don't answer their questions!`}</p></div>`;
+  if (H.qm && String(H.qm[0]) === String(me.pid)) html += `<div class="c-card" style="border-color:#9b7bff;background:rgba(36,20,70,.9)"><p style="margin:0;color:#e8e0ff">❓ <b style="color:#c8b4ff">You are question master</b> — anyone who answers your question drinks, until your next turn</p></div>`;
   const tEl = $('#cTurn');
   const obMine = H.obey && (H.obey.pids || [H.obey.pid]).map(String).includes(String(mine.id));
   if (H.phase === 'over' || (H.phase === 'rule' && String(H.ruleFor) === String(mine.id))) tEl.innerHTML = '';
@@ -11023,7 +11023,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796768520';
+const BUILD = '1796768611';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
