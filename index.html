@@ -1868,7 +1868,7 @@ function finishCountdown() {
   const mapId = resolveRandom('map', voteWinner('map')), skinId = resolveRandom('skin', voteWinner('skin'));
   setMap(mapId); applySkin(skinId); if (window.__fillLook) window.__fillLook();
   tone('triangle', 520, 1040, 0.35, 0.12);
-  state.started = true; state.seeded = false; state.gobPid = null; save(); goblinTargetId(); renderUI(); renderLobby(); ensureAudio(); makeLid(); lidAckUntil = performance.now() + 30000; spawnPizza();
+  state.started = true; state.seeded = false; state.qm = null; state.gobPid = null; save(); goblinTargetId(); renderUI(); renderLobby(); ensureAudio(); makeLid(); lidAckUntil = performance.now() + 30000; spawnPizza();
   showResult(`${vEmoji(mapById(mapId))} ${vName(mapById(mapId))}`, `${vEmoji(skinById(skinId))} ${vName(skinById(skinId))} box — let's go!`);
   LIDCTL.hold = true; LIDCTL.want = 0; setTimeout(() => { LIDCTL.hold = false; LIDCTL.want = 1; whooshSfx(0.8); setTimeout(() => thudSfx(0.6), 1000); }, 1500);
   setTimeout(() => startIntro(() => showResult('Game on! 🍕', state.lobby.length ? 'Everyone draw your circle — on your phone, or ✏️ / 🎲 next to your name here.' : 'Flip the coin!')), 3600);
@@ -3737,7 +3737,10 @@ function renderUI() {
   $('#tossBtn').innerHTML = (mini ? (mini.type === 'hot' ? '🔥 Pass it!' : mini.type === 'roulette' ? '🎰 Spinning…' : mini.type === 'cups' ? '🥤 Pick a cup' : mini.type === 'hilo' ? '🃏 Higher or lower?' : mini.type === 'tos' ? '🥃 Truth or shot?' : mini.type === 'fieldgoal' ? '🏈 Kick!' : '👊 Hit!') : aim.mode === 'lock' ? '🪙 Throw!' : '🎯 Flip the coin') + ' <kbd>Space</kbd>';
   if (mini) $('#tossBtn').disabled = mini.stage !== 'play' || mini.type === 'roulette' || mini.type === 'cups';
   if (obey && !mini) { $('#tossBtn').disabled = false; $('#tossBtn').innerHTML = obey.drink ? `🍺 ${esc(obey.name)} drank — next turn <kbd>Space</kbd>` : `✅ Rule done — next turn <kbd>Space</kbd>`; }
-  const rr = $('#roundRule'); if (rr) { if (state.roundRule && !mini) { rr.innerHTML = `🎰 This round, everyone: <b>${esc(state.roundRule.text)}</b> · ${state.roundRule.left} turn${state.roundRule.left === 1 ? '' : 's'} left`; rr.classList.add('on'); } else rr.classList.remove('on'); }
+  const rr = $('#roundRule'); if (rr) { const qp = state.qm != null && state.players.find(p => p.id === state.qm), lines = [];
+    if (state.roundRule) lines.push(`🎰 This round, everyone: <b>${esc(state.roundRule.text)}</b> · ${state.roundRule.left} turn${state.roundRule.left === 1 ? '' : 's'} left`);
+    if (qp) lines.push(`❓ <b>${esc(qp.name)}</b> is question master — answer their question, you drink · until their next turn`);
+    if (lines.length && !mini) { rr.innerHTML = lines.join('<br>'); rr.classList.add('on'); } else rr.classList.remove('on'); }
   try { renderE(); } catch (e) {}
   hostPublish(); if (typeof renderLobby === 'function') renderLobby();
 }
@@ -3973,7 +3976,8 @@ function evaluate(x, z) {
   } else if (rh.length) {
     const r = rh[0]; pulse(r);
     state.rounds++; showResult(`📜 ${r.text}`, `👉 ${tosser.name} has to do it!  ·  rule #${state.rules.indexOf(r) + 1}, written by ${r.byId === tosser.id ? 'you 😈' : r.by}`, r.color, 'big'); addLog(`📜 ${tosser.name} → "${r.text}"`);
-    if (/field\s*-?\s*goal/i.test(r.text)) { const kid = tosser.id; setTimeout(() => { if (mini || goblin || toss || gameOver) return; startMini('fieldgoal'); if (mini) mini.who = kid; }, 2400); advance(); }
+    if (/question\s*master/i.test(r.text)) { state.qm = tosser.id; addLog(`❓ ${tosser.name} is question master until their next turn`); advance(); }
+    else if (/field\s*-?\s*goal/i.test(r.text)) { const kid = tosser.id; setTimeout(() => { if (mini || goblin || toss || gameOver) return; startMini('fieldgoal'); if (mini) mini.who = kid; }, 2400); advance(); }
     else startObey(tosser, r);
   } else openRuleModal(x, z, tosser);
 }
@@ -4001,6 +4005,7 @@ function finishObey() {
 function advance() {
   if (TRIP) tripEnd();
   if (state.players.length) state.turn = (state.turn + 1) % state.players.length;
+  if (state.qm != null) { const q = state.players.find(p => p.id === state.qm), cur = state.players[state.turn]; if (!q || (cur && cur.id === state.qm)) { if (q) { addLog(`❓ ${q.name} is no longer question master`); toast(`❓ ${q.name}'s question master is over`); } state.qm = null; } }
   if (state.roundRule) { state.roundRule.left--; if (state.roundRule.left <= 0) { addLog(`🎰 Round rule over: ${state.roundRule.text}`); toast('🎰 The round rule is over!'); state.roundRule = null; } }
   save(); renderUI();
 }
@@ -8129,7 +8134,7 @@ function resetAfterDoom(full) {
   if (full === 'cont') { state.contAt = state.playTime; coin.visible = false; coin.scale.set(1, 1, 1); addLog('▶ The game goes on…'); advance(); save(); renderUI(); hostPublish(); return; }   // keep everything, another 30 min before the goblin can strike again
   if (full) state = { players: [], rules: [], turn: 0, log: [], playTime: 0, rounds: 0, drinks: {}, clockV2: true, lobby: [], started: false };
   else Object.assign(state, { contAt: 0, rules: [], turn: 0, log: [], playTime: 0, rounds: 0, drinks: {}, clockV2: true, lastRule: null });
-  coin.visible = false; coin.scale.set(1, 1, 1); state.yugoWelcomed = false; state.seeded = false; if (!full) seedRules(); drawTop(); save(); renderUI();
+  coin.visible = false; coin.scale.set(1, 1, 1); state.yugoWelcomed = false; state.seeded = false; state.qm = null; if (!full) seedRules(); drawTop(); save(); renderUI();
 }
 $('#goCont').onclick = () => resetAfterDoom('cont');
 $('#goAgain').onclick = () => resetAfterDoom(false);
@@ -10223,7 +10228,7 @@ function hostPublish() {
   const cur = state.players.length ? current() : null;
   const g = {
     role: 'host', since: hostSince, phase: gamePhase(), turn: cur ? cur.id : null, obey: obey ? { pid: obey.pid, pids: obey.pids, name: obey.name, text: obey.text, drink: obey.drink ? 1 : 0 } : null,
-    ruleFor: pendingRule ? pendingRule.tosser.id : null, cd: phoneTimer(), trip: TRIP ? 1 : 0, gift: GIFT ? { pid: GIFT.pid } : null, qte: QTE ? { pid: QTE.pid, z: +QTE.z.toFixed(3), w: QTE.w, sp: QTE.sp, done: QTE.done, hit: QTE.hit, lbl: QTE.lbl, btn: QTE.btn, ok: QTE.okLbl } : null, started: !!state.started, tl: turnClock && turnClock.on ? turnClock.shown : null, fr: +fairR().toFixed(2), fm: +maxDrawR().toFixed(2), owners, roundRule: state.roundRule ? [String(state.roundRule.text).slice(0, 80), state.roundRule.left] : null,
+    ruleFor: pendingRule ? pendingRule.tosser.id : null, qm: (() => { const q = state.qm != null && state.players.find(p => p.id === state.qm); return q ? [q.id, q.name] : null; })(), cd: phoneTimer(), trip: TRIP ? 1 : 0, gift: GIFT ? { pid: GIFT.pid } : null, qte: QTE ? { pid: QTE.pid, z: +QTE.z.toFixed(3), w: QTE.w, sp: QTE.sp, done: QTE.done, hit: QTE.hit, lbl: QTE.lbl, btn: QTE.btn, ok: QTE.okLbl } : null, started: !!state.started, tl: turnClock && turnClock.on ? turnClock.shown : null, fr: +fairR().toFixed(2), fm: +maxDrawR().toFixed(2), owners, roundRule: state.roundRule ? [String(state.roundRule.text).slice(0, 80), state.roundRule.left] : null,
     mini: mini ? { type: mini.type, stage: mini.stage, holder: mini.holder ? mini.holder.id : null, hp: mini.hp, max: mini.max, left: Math.ceil(mini.type === 'cups' ? (mini.pickLeft || 0) : mini.left), sub: mini.sub || null, who: mini.who != null ? mini.who : null, n: mini.n || 0, card: mini.card ? cardTxt(mini.card) : null, cardS: mini.card ? mini.card.s : null, next: mini.next ? cardTxt(mini.next) : null, q: mini.q || null, asker: mini.asker != null ? mini.asker : null, verdict: mini.verdict || null, vb: mini.vb || 0, vl: mini.vl || 0, voted: mini.votes ? Object.keys(mini.votes) : [], ...(mini.type === 'runway' ? { th: mini.theme, rn: mini.rid, lk: mini.sub === 'dress' ? mini.looks : undefined, wk: mini.walker, wo: mini.walker != null && mini.sub !== 'dress' ? mini.outfits[mini.walker] : undefined, wl: mini.walker != null ? mini.looks[mini.walker] : undefined, rank: mini.rank } : {}), ...(mini.type === 'trivia' && mini.qs ? (() => { const Q = mini.qs[Math.min(mini.k, mini.qs.length - 1)] || {}; return { q: Q.q, cat: Q.cat, opts: Q.opts, multi: Q.multi ? 1 : 0, ans: mini.sub === 'reveal' ? Q.ans : undefined, lv: mini.lives, lost: mini.sub === 'reveal' ? mini.lastLost : undefined, sd: mini.sd ? mini.sdIds : undefined, losers: mini.losers, escaped: mini.escaped }; })() : {}) } : null,
     bday: BDAY && BDAY.phone && !BDAY.done ? { pid: BDAY.pid, seed: BDAY.seed, target: BDAY.target } : null,
     started: state.started ? 1 : 0, vote: state.started ? null : votePublic(), lidAck: lidArtPublic(),
@@ -10915,6 +10920,7 @@ function renderCtrl0() {
   if (myTurn && !cWasMine) { try { navigator.vibrate && navigator.vibrate([120, 60, 120]); } catch (e) {} }
   cWasMine = myTurn;
   let html = H.roundRule ? `<div class="c-card" style="border-color:#ffd84a;background:rgba(60,40,8,.9)"><p style="margin:0;color:#fff3c4">🎰 <b style="color:#ffd84a">This round, everyone:</b> ${esc(H.roundRule[0])} <span style="color:var(--muted)">(${H.roundRule[1]} turn${H.roundRule[1] === 1 ? '' : 's'} left)</span></p></div>` : '';
+  if (H.qm) html += `<div class="c-card" style="border-color:#9b7bff;background:rgba(36,20,70,.9)"><p style="margin:0;color:#e8e0ff">❓ ${String(H.qm[0]) === String(me.pid) ? '<b style="color:#c8b4ff">You are question master</b> — anyone who answers your question drinks, until your next turn' : `<b style="color:#c8b4ff">${esc(H.qm[1])}</b> is question master — don't answer their questions!`}</p></div>`;
   const tEl = $('#cTurn');
   const obMine = H.obey && (H.obey.pids || [H.obey.pid]).map(String).includes(String(mine.id));
   if (H.phase === 'over' || (H.phase === 'rule' && String(H.ruleFor) === String(mine.id))) tEl.innerHTML = '';
@@ -11012,12 +11018,12 @@ $('#lbAdd').addEventListener('submit', e => { e.preventDefault(); const n = $('#
 $('#startBtn').onclick = () => {
   if ([...state.lobby, ...state.players].length < 2 && !CD) return;
   startCountdown(); return;
-  state.started = true; state.seeded = false; state.gobPid = null; save(); goblinTargetId(); renderUI(); renderLobby(); ensureAudio();
+  state.started = true; state.seeded = false; state.qm = null; state.gobPid = null; save(); goblinTargetId(); renderUI(); renderLobby(); ensureAudio();
   startIntro(() => showResult('Game on! 🍕', state.lobby.length ? 'Everyone draw your circle — on your phone, or ✏️ / 🎲 next to your name here.' : 'Flip the coin!'));
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796768195';
+const BUILD = '1796768520';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
