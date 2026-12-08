@@ -4157,7 +4157,7 @@ function stepAim(dt) {
 const aimTri = u => Math.asin(0.985 * Math.sin(u)) / Math.asin(0.985);
 function aimPath(t, ph) {
   const R = OUT + 1.2 * IN;
-  return [R * (0.93 * aimTri(0.62 * t + ph[0]) + 0.07 * Math.sin(2.9 * t + ph[2])), R * (0.93 * aimTri(0.47 * t + ph[3]) + 0.07 * Math.sin(3.4 * t + ph[1]))];
+  return [R * (0.93 * aimTri(1.19 * t + ph[0]) + 0.07 * Math.sin(5.57 * t + ph[2])), R * (0.93 * aimTri(0.9 * t + ph[3]) + 0.07 * Math.sin(6.53 * t + ph[1]))];   // tuned to the same average speed as the old sweep
 }
 function flipPressed() {
   ensureAudio();
@@ -11107,7 +11107,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1796769692';
+const BUILD = '1796769983';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
