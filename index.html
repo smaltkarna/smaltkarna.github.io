@@ -371,6 +371,12 @@
   #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:24}
   #cutCap{position:fixed;left:50%;top:12%;transform:translateX(-50%);z-index:26;font-family:"Permanent Marker",cursive;font-size:clamp(30px,4vw,60px);color:#fff;text-shadow:0 4px 22px #000,0 0 3px #000;opacity:0;transition:opacity .7s;pointer-events:none;text-align:center;white-space:nowrap}
   #cutCap.on{opacity:1}
+  #slBoard{position:fixed;right:18px;top:50%;transform:translateY(-50%);z-index:28;width:min(360px,34vw);background:rgba(29,20,48,.9);border:3px solid #ffd23f;border-radius:18px;padding:12px 14px;color:#fff;font:800 16px Inter,system-ui,sans-serif;display:none;box-shadow:0 10px 40px rgba(0,0,0,.45)}
+  #slBoard.on{display:block} #slBoard .sl-h{display:flex;justify-content:space-between;align-items:center;font-size:20px;margin-bottom:8px;color:#ffd23f} #slBoard .sl-h b{font-size:26px;color:#fff;font-variant-numeric:tabular-nums}
+  #slBoard .sl-r{position:relative;display:flex;align-items:center;gap:8px;padding:6px 8px;margin:4px 0;border-radius:10px;background:rgba(255,255,255,.07);overflow:hidden}
+  #slBoard .sl-r i{width:10px;height:10px;border-radius:50%;flex:none} #slBoard .sl-r span{flex:1;z-index:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} #slBoard .sl-r b{z-index:1;font-size:20px;font-variant-numeric:tabular-nums}
+  #slBoard .sl-r em{position:absolute;left:0;top:0;bottom:0;opacity:.28;transition:width .3s} #slBoard .sl-r.lose{outline:3px solid #ff4b3e;animation:slL .6s ease-in-out infinite alternate} @keyframes slL{to{background:rgba(255,75,62,.35)}}
+  body.ctrl #slBoard{display:none!important}
   #pauseOv{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;background:rgba(10,8,20,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)} #pauseOv.on{display:flex}
   #pauseOv .pz-in{text-align:center;color:#fff} #pauseOv .pz-t{font:900 clamp(44px,7vw,110px) Inter,system-ui,sans-serif;letter-spacing:2px;text-shadow:0 6px 30px rgba(0,0,0,.5)}
   #pauseGo{margin-top:18px;background:#ffd84a;color:#2a1a05;border:0;border-radius:999px;padding:14px 34px;font:900 clamp(18px,2vw,26px) Inter,system-ui,sans-serif;cursor:pointer;box-shadow:0 6px 0 #a8861a} #pauseOv .pz-h{margin-top:12px;opacity:.7;font:700 14px Inter,system-ui,sans-serif}
@@ -766,7 +772,7 @@
 <div id="miniCount"></div>
 <div id="slot"><div class="slot-top">🎰 RULE ROULETTE 🎰</div><div class="slot-win"><div id="slotText"></div></div></div>
 <div id="roundRule"></div>
-<div id="pauseOv"><div class="pz-in"><div class="pz-t">⏸ PAUSED</div><button id="pauseGo">▶ Resume</button><div class="pz-h">press P or Space</div></div></div><div id="fade"></div><div id="cutCap"></div><div id="bdayLyr"></div><button id="bdaySkip" style="display:none">⏭ Skip song</button>
+<div id="pauseOv"><div class="pz-in"><div class="pz-t">⏸ PAUSED</div><button id="pauseGo">▶ Resume</button><div class="pz-h">press P or Space</div></div></div><div id="slBoard"></div><div id="fade"></div><div id="cutCap"></div><div id="bdayLyr"></div><button id="bdaySkip" style="display:none">⏭ Skip song</button>
 <div id="bdayOv"><iframe id="bdayFrame" allow="autoplay" title="Birthday run"></iframe><div id="bdayTop"><div id="bdayTitle"></div><div id="bdayGoal"></div></div><div id="bdayScore">0</div><div id="bdayWait"></div><div id="bdayEnd" style="display:none"></div><button id="bdayX">End run</button></div>
 <div id="lowerThird"><span class="lt-logo">GBC</span><span class="lt-text"><b>HANK GRIMSBY</b> · Dateline GBC<br><small>TO CATCH A COIN THIEF · LIVE</small></span></div><div id="tvRec">● REC</div>
 <div id="gamePanel"><div id="gpTitle"></div><div id="gpBody"></div><div id="gpBtns"></div></div><div id="fgWind"></div><div id="fgFail"></div><div id="fgMeter"><div id="fgFill"></div><span>POWER</span></div>
@@ -3692,7 +3698,7 @@ push('desert', () => { // a stern old goblin in a wheelchair rolls by, furiously
     const rate = fast ? 0.12 : 0.4; if (t - lastD > rate) { lastD = t; dings++; bb.position.y = -0.01; tone('sine', 2637, 2637, 0.35, 0.06); tone('sine', 3951, 3951, 0.2, 0.025); } else bb.position.y = 0;
   } });
 });
-window.__look = { forceRoll: (on = true) => { window.__forceRoll = on; }, simToss: (ax, az, rx = 0) => { const dir = new THREE.Vector3(camera.position.x, 0, camera.position.z); if (dir.lengthSq() < 1) dir.set(0, 0, 1); dir.normalize();
+window.__look = { miniGo: t => startMini(t), own: pid => { owners[String(pid)] = 'test'; }, slFake: (pid, sc, done) => mini && slScore(pid, { rid: mini.rid, s: sc, done }), forceRoll: (on = true) => { window.__forceRoll = on; }, simToss: (ax, az, rx = 0) => { const dir = new THREE.Vector3(camera.position.x, 0, camera.position.z); if (dir.lengthSq() < 1) dir.set(0, 0, 1); dir.normalize();
     const start = dir.clone().multiplyScalar(9.5).add(new THREE.Vector3(rx, 3.2, 0)), f = simRest(start, planToss(start, ax, az)); return [+f.x.toFixed(2), +f.z.toFixed(2)]; }, hooChk: n => isHoomanBday() && isHoomanName({ name: n }), bday: () => BDAY, bdayStart: (pid) => { const hp = state.players.find(p => String(p.id) === String(pid)); bdayStart(hp, hp.name, 3000, ''); }, gobJump: (i, frac) => { while (goblin && goblin.i < i) { const s = goblin.steps[goblin.i]; if (!goblin.started) { goblin.started = true; s.start && s.start(); } s.f(1, 1); goblin.i++; goblin.t = 0; goblin.started = false; } if (goblin) { const s = goblin.steps[goblin.i]; if (!goblin.started) { goblin.started = true; s.start && s.start(); } goblin.t = s.d * frac; } }, hooman: (x = 1, z = 1, pid) => startHooman(new THREE.Vector3(x, TOP, z), state.players.find(p => String(p.id) === String(pid)) || { name: 'Hooman', color: '#e83e8c' }), renderer, extMusic: () => [extKey, jazz.on, !!actx, state.map, jazz.style, extAud && extAud.src, extAud && extAud.paused, extAud && extAud.readyState, extAud && +extAud.currentTime.toFixed(1)], get WR() { return WR; }, get mini() { return mini; }, get RW() { return RW; }, proj: (x, y, z) => { const v = new THREE.Vector3(x, y, z).project(camera); return [+v.x.toFixed(2), +v.y.toFixed(2)]; }, landAt: (kind) => { const R0 = Math.random; Math.random = () => 0.95; try { let x, z; if (kind === 'person') { const p = state.players[1]; x = p.x + 0.1; z = p.z; } else { const r = state.rules.find(r => !state.players.some(p => Math.hypot(p.x - r.x, p.z - r.z) < p.r + r.r + 0.4)) || state.rules[0]; x = r.x; z = r.z; } coin.visible = true; coin.position.set(x, TOP + 0.03, z); coin.rotation.set(0, 0.4, 0); evaluate(x, z); renderUI(); } finally { Math.random = R0; } }, testObey: () => startObey(state.players[0], state.rules[2]), testMusic: () => { ensureAudio(); if (!jazz.out) jazzGraph(); mBus(); const errs = []; Object.entries(MAP_MUSIC).forEach(([k, tr]) => { try { for (let b = 0; b < 72; b++) tr.fn(b, actx.currentTime + 1 + b * 0.01); } catch (e) { errs.push(k + ': ' + e.message); } }); return errs.join(' | ') || 'all ok ' + Object.keys(MAP_MUSIC).length; }, testModels: () => { const K = ['pigeon', 'gull', 'dove', 'jay', 'vulture', 'stork']; K.forEach((k, i) => { const b = mkBirdPro(k, 1.6); b.position.set(-5 + i * 2, 2.5, 2); b.userData.wings.forEach(w => w.rotation.x = w.userData.s * 0.5); scene.add(b); }); const bt = mkBat(1.6); bt.position.set(7, 2.5, 2); scene.add(bt); const pg2 = mkPigeon(); pg2.position.set(-3, 1, 4.5); pg2.scale.setScalar(2); scene.add(pg2); const d = MAP_EVENTS.ucsc[0](); d.t = 0; d.tick(0.5, 1); return evGroup.children.length; }, MAP_EVENTS: () => MAP_EVENTS, evT: v => { if (EV) EV.t = v; }, EVS: () => [EV && EV.t, EV && EV.dur, evGroup.children.map(c => c.position.toArray().map(v => +v.toFixed(1)))], fireEvent: (k) => { evClear(); const l = MAP_EVENTS[state.map || 'party']; const e = l[k % l.length](); e.t = 0; EV = e; }, setMap, applySkin, LIDCTL, castVote, get goal() { return goal; }, get mapGroup() { return mapGroup; }, buildGoblin: o => buildGoblin(o), scene, get VOTE() { return VOTE; }, lidCmd: (pid, c) => lidArtCmd(String(pid), c), pizza: () => spawnPizza(), pizzaTake: (x, z) => pizzaTake(x, z), gob: a => { if (!goblin) startGoblin(coin.position.clone(), a); }, rescue: k => { if (goblin) return; coin.visible = true; coin.position.set(7.5, COIN_T / 2, 2); startRescue(coin.position.clone(), state.players[0], k); }, makeLid: () => makeLid() };
 LIDCTL.pos = LIDCTL.want = (CTRL || WATCH || state.started) ? 1 : 0; stepLid(0);
 if (!CTRL && state.map && state.map !== 'party') setTimeout(() => setMap(state.map), 0);
@@ -3885,7 +3891,7 @@ function renderUI() {
   $('#turn').innerHTML = ok ? `Turn: <b style="color:${lighten(cur.color)}">${esc(cur.name)}</b>` : 'Add at least 2 players';
   $('#tossBtn').disabled = !ok || !!toss || !!goblin;
   document.body.classList.toggle('mini', !!mini);
-  $('#tossBtn').innerHTML = (mini ? (mini.type === 'hot' ? '🔥 Pass it!' : mini.type === 'roulette' ? '🎰 Spinning…' : mini.type === 'cups' ? '🥤 Pick a cup' : mini.type === 'hilo' ? '🃏 Higher or lower?' : mini.type === 'tos' ? '🥃 Truth or shot?' : mini.type === 'fieldgoal' ? '🏈 Kick!' : '👊 Hit!') : aim.mode === 'lock' ? '🪙 Throw!' : '🎯 Flip the coin') + ' <kbd>Space</kbd>';
+  $('#tossBtn').innerHTML = (mini ? (mini.type === 'hot' ? '🔥 Pass it!' : mini.type === 'roulette' ? '🎰 Spinning…' : mini.type === 'cups' ? '🥤 Pick a cup' : mini.type === 'hilo' ? '🃏 Higher or lower?' : mini.type === 'tos' ? '🥃 Truth or shot?' : mini.type === 'fieldgoal' ? '🏈 Kick!' : mini.type === 'slice' ? '🍕 Slicing on phones…' : '👊 Hit!') : aim.mode === 'lock' ? '🪙 Throw!' : '🎯 Flip the coin') + ' <kbd>Space</kbd>';
   if (mini) $('#tossBtn').disabled = mini.stage !== 'play' || mini.type === 'roulette' || mini.type === 'cups';
   if (obey && !mini) { $('#tossBtn').disabled = false; $('#tossBtn').innerHTML = obey.drink ? `🍺 ${esc(obey.name)} drank — next turn <kbd>Space</kbd>` : `✅ Rule done — next turn <kbd>Space</kbd>`; }
   const rr = $('#roundRule'); if (rr) { const qp = state.qm != null && state.players.find(p => p.id === state.qm), lines = [];
@@ -8807,7 +8813,7 @@ function maybeStartMini() {
 }
 function startMini(type) {
   if (mini || goblin || toss) return;
-  type = type || bagPick('mini', ['hot', 'boss', 'roulette', 'cups', 'hilo', 'tos', 'runway', 'trivia']);
+  type = type || bagPick('mini', ['hot', 'boss', 'roulette', 'cups', 'hilo', 'tos', 'runway', 'trivia', 'slice']);
   musicStyle({ fieldgoal: 'metal', boss: 'boss', roulette: 'tension' }[type] || 'gameshow'); state.lastMini = type;
   // the cups can't be read from straight above: tilt to the normal view for this game, then go back after
   if (type === 'cups' && topView) { cupsWasTop = true; $('#viewBtn').click(); }
@@ -8822,11 +8828,68 @@ function startMini(type) {
   else if (type === 'trivia') miniBanner('🦇 THE GOBLIN\'S QUIZ DUNGEON 🦇', 'Answer on your phone — wrong answers blow out your candles 🕯️');
   else if (type === 'runway') miniBanner('👗 GOBLIN RUNWAY! 👗', 'Dress your goblin on your phone, then strut — everyone rates the look ⭐');
   else if (type === 'fieldgoal') miniBanner('🏈 FIELD GOAL! 🏈', 'Kick it through the posts — miss and you drink');
+  else if (type === 'slice') miniBanner('🍕 PIZZA SLICE! 🍕', `Everyone slice on your phone — ${SL_DUR} seconds. Don't hit the goblins! <b>Lowest score drinks</b>`);
   else miniBanner('👹 GOBLIN BOSS FIGHT! 👹', 'Mash <b>HIT</b> on your phones (or <b>Space</b>) — beat him in 10 seconds!');
   [0, 0.18, 0.36, 0.7].forEach((d, i) => tone('square', i === 3 ? 880 : 660, i === 3 ? 880 : 660, 0.14, 0.12, d));
-  addLog(type === 'hilo' ? '🃏 Mini-game: Higher or Lower!' : type === 'tos' ? '🥃 Mini-game: Truth or Shot!' : type === 'fieldgoal' ? '🏈 Field goal time!' : type === 'cups' ? '🥤 Mini-game: Coin Under the Cup!' : type === 'hot' ? '🔥 Mini-game: Hot Goblin!' : type === 'roulette' ? '🎰 Mini-game: Rule Roulette!' : '👹 Mini-game: Goblin Boss Fight!');
+  addLog(type === 'hilo' ? '🃏 Mini-game: Higher or Lower!' : type === 'tos' ? '🥃 Mini-game: Truth or Shot!' : type === 'fieldgoal' ? '🏈 Field goal time!' : type === 'cups' ? '🥤 Mini-game: Coin Under the Cup!' : type === 'hot' ? '🔥 Mini-game: Hot Goblin!' : type === 'roulette' ? '🎰 Mini-game: Rule Roulette!' : type === 'slice' ? '🍕 Mini-game: Pizza Slice!' : type === 'trivia' ? '🦇 Mini-game: Quiz Dungeon!' : type === 'runway' ? '👗 Mini-game: Goblin Runway!' : '👹 Mini-game: Goblin Boss Fight!');
   renderUI(); hostPublish();
 }
+
+// ---------- mini-game: PIZZA SLICE (the Pizza Box Slice game, played on everyone's phone at once; lowest score drinks) ----------
+const SL_DUR = 30;
+function slBegin() {
+  mini.rid = 1 + Math.floor(Math.random() * 1e6); mini.scores = {}; mini.done = {}; mini.left = SL_DUR; mini.sub = 'play';
+  miniPlayers().forEach(p => { if (owners[String(p.id)]) mini.scores[String(p.id)] = 0; });
+  if (!Object.keys(mini.scores).length) { miniBanner('🍕 PIZZA SLICE 🍕', 'Nobody has a phone connected — no slicing this time!'); mini.stage = 'done'; mini.t = 0; renderUI(); hostPublish(); return; }
+  miniBanner('🍕 SLICE! 🍕', 'Swipe on your phone! Lowest score drinks 🍺'); $('#slBoard').classList.add('on'); slDraw(); renderUI(); hostPublish();
+}
+function slScore(pid, cmd) {
+  if (!mini || mini.type !== 'slice' || mini.stage !== 'play' || +cmd.rid !== mini.rid) return; pid = String(pid);
+  if (!(pid in mini.scores)) mini.scores[pid] = 0;
+  mini.scores[pid] = Math.max(0, cmd.s | 0); if (cmd.done) mini.done[pid] = 1; slDraw(); hostPublishSoon();
+}
+function slDraw() {
+  const el = $('#slBoard'); if (!el || !mini || !mini.scores) return;
+  const rows = Object.keys(mini.scores).map(id => ({ p: pById(+id) || pById(id), s: mini.scores[id], d: !!mini.done[id] })).filter(r => r.p).sort((a, b) => b.s - a.s);
+  const top = Math.max(1, ...rows.map(r => r.s)), low = Math.min(...rows.map(r => r.s));
+  el.innerHTML = `<div class="sl-h"><span>🍕 PIZZA SLICE</span><b>${mini.stage === 'done' ? 'FINAL' : Math.ceil(mini.left) + 's'}</b></div>` + rows.map((r, i) => `<div class="sl-r${mini.stage === 'done' && r.s === low ? ' lose' : ''}"><i style="background:${r.p.color}"></i><span>${esc(r.p.name)}${r.d && mini.stage !== 'done' ? ' ✅' : ''}</span><em style="width:${Math.round(r.s / top * 100)}%;background:${r.p.color}"></em><b>${r.s}</b></div>`).join('');
+}
+function stepSL(dt) {
+  mini.left = Math.max(0, SL_DUR - mini.t);
+  mini._d = (mini._d || 0) + dt; if (mini._d > 0.25) { mini._d = 0; slDraw(); }
+  const ids = Object.keys(mini.scores), allDone = ids.length && ids.every(id => mini.done[id]);
+  if (allDone || mini.t > SL_DUR + 9) slResults();          // a little grace for slow phones to report in
+}
+function slResults() {
+  mini.stage = 'done'; mini.t = 0; mini.sub = 'done';
+  const ids = Object.keys(mini.scores), low = Math.min(...ids.map(id => mini.scores[id])), losers = ids.filter(id => mini.scores[id] === low).map(id => pById(+id) || pById(id)).filter(Boolean);
+  const best = ids.reduce((a, id) => mini.scores[id] > (a ? mini.scores[a] : -1) ? id : a, null), bp = pById(+best) || pById(best);
+  losers.forEach(p => drink(p));
+  const names = losers.map(p => p.name).join(' & ');
+  miniBanner('🍕 TIME! 🍕', `${esc(names)} ${losers.length > 1 ? 'tied for the' : 'got the'} lowest score (${low}) — drink! 🍺`);
+  showResult(`🍕 ${names} drink${losers.length > 1 ? '' : 's'}!`, `Lowest score: ${low}${bp && losers.length < ids.length ? ` · ${bp.name} won with ${mini.scores[best]}` : ''}`, losers[0] ? losers[0].color : '#ffd84a');
+  addLog(`🍕 Pizza Slice: ${ids.map(id => { const p = pById(+id) || pById(id); return p ? `${p.name} ${mini.scores[id]}` : ''; }).filter(Boolean).join(', ')} — ${names} drank`);
+  booSfx(); slDraw(); renderUI(); hostPublish();
+}
+function slCleanup() { $('#slBoard').classList.remove('on'); }
+// phone side: open the game full screen while the round runs, report the score as it goes
+let slRid = 0, slDoneRid = 0, slSendT = 0, slLast = -1;
+function slSync() {
+  if (!CTRL) return; const M = H && H.phase === 'mini' && H.mini, live = M && M.type === 'slice' && M.stage === 'play' && M.rn && M.sc && (String(me.pid) in M.sc);
+  let ov = document.getElementById('sliceOv');
+  if (live && M.rn !== slRid && M.rn !== slDoneRid) {
+    slRid = M.rn; slLast = -1; if (ov) ov.remove(); dashClose && dashClose();
+    ov = document.createElement('div'); ov.id = 'sliceOv'; ov.style.cssText = 'position:fixed;inset:0;z-index:9400;background:#5a341c';
+    ov.innerHTML = `<iframe src="slice.html?mode=party&dur=${M.dur || SL_DUR}" allow="autoplay" style="border:0;width:100%;height:100%;display:block"></iframe>`; document.body.appendChild(ov);
+    try { navigator.vibrate && navigator.vibrate(150); } catch (e) {}
+  }
+  if (ov && (!M || M.type !== 'slice' || M.stage !== 'play')) { setTimeout(() => { const o = document.getElementById('sliceOv'); if (o && !(H && H.mini && H.mini.type === 'slice' && H.mini.stage === 'play')) o.remove(); }, M && M.type === 'slice' ? 2500 : 0); }
+}
+addEventListener('message', e => {
+  const d = e.data; if (!CTRL || !d || !d.pbslice || !slRid) return;
+  if (d.over) { slDoneRid = slRid; cSend('sl', { rid: slRid, s: d.score | 0, done: 1 }); return; }
+  const n = Date.now(); if (d.score !== slLast && n - slSendT > 250) { slLast = d.score; slSendT = n; cSend('sl', { rid: slRid, s: d.score | 0 }); }
+});
 function circleSpot(p) { return new THREE.Vector3(p.x, TOP, p.z); }
 function beginMiniPlay() {
   const ps = miniPlayers();
@@ -8838,6 +8901,7 @@ function beginMiniPlay() {
   if (mini.type === 'runway') { mini.n = 0; mini.rid = Math.floor(Math.random() * 1e6); rwBegin(); return; }
   if (mini.type === 'tos') { tosBegin(); return; }
   if (mini.type === 'fieldgoal') { fgBegin(); return; }
+  if (mini.type === 'slice') { slBegin(); return; }
   if (mini.type === 'hot') {
     const G = buildGoblin({ skin: '#d9542a', eye: '#fff36b', hat: 'none', size: 1.25 }); scene.add(G.root); mini.G = G;
     mini.mats = []; G.root.traverse(o => { if (o.isMesh && o.material.emissive) mini.mats.push(o.material); });
@@ -9405,6 +9469,7 @@ function endMini() {
   if (mini.type === 'fieldgoal') fgCleanup();
   if (mini.type === 'runway') rwCleanup();
   if (mini.type === 'trivia') tqCleanup();
+  if (mini.type === 'slice') slCleanup();
   gpOff();
   if (mini.type === 'boss') restoreWorld();
   if (mini.G) scene.remove(mini.G.root);
@@ -9478,6 +9543,7 @@ function stepMini(dt) {
   if (mini.type === 'trivia') { if (mini.stage === 'done') { if (mini.t > 1.5) endMini(); } else stepTQ(dt); return; }
   if (mini.type === 'tos') { if (mini.stage === 'done') { if (mini.t > 2.5) endMini(); } else stepTOS(dt); return; }
   if (mini.type === 'fieldgoal') { stepFG(dt); if (mini && mini.stage === 'done' && mini.t > 2.6) endMini(); return; }
+  if (mini.type === 'slice') { if (mini.stage === 'done') { if (mini.t > 7) endMini(); } else stepSL(dt); return; }
   if (mini.type === 'hot') {
     if (mini.stage === 'play') {
       const frac = Math.min(1, mini.t / mini.fuse);
@@ -10469,7 +10535,7 @@ function hostPublish() {
   const g = {
     role: 'host', since: hostSince, phase: gamePhase(), turn: cur ? cur.id : null, obey: obey ? { pid: obey.pid, pids: obey.pids, name: obey.name, text: obey.text, drink: obey.drink ? 1 : 0 } : null,
     ruleFor: pendingRule ? pendingRule.tosser.id : null, paused: PAUSED ? 1 : 0, qm: (() => { const q = state.qm != null && state.players.find(p => p.id === state.qm); return q ? [q.id, q.name] : null; })(), cd: phoneTimer(), trip: TRIP ? 1 : 0, gift: GIFT ? { pid: GIFT.pid } : null, qte: QTE ? { pid: QTE.pid, z: +QTE.z.toFixed(3), w: QTE.w, sp: QTE.sp, done: QTE.done, hit: QTE.hit, lbl: QTE.lbl, btn: QTE.btn, ok: QTE.okLbl } : null, started: !!state.started, tl: turnClock && turnClock.on ? turnClock.shown : null, fr: +fairR().toFixed(2), fm: +maxDrawR().toFixed(2), owners, roundRule: state.roundRule ? [String(state.roundRule.text).slice(0, 80), state.roundRule.left] : null,
-    mini: mini ? { type: mini.type, stage: mini.stage, holder: mini.holder ? mini.holder.id : null, hp: mini.hp, max: mini.max, left: Math.ceil(mini.type === 'cups' ? (mini.pickLeft || 0) : mini.left), sub: mini.sub || null, who: mini.who != null ? mini.who : null, n: mini.n || 0, card: mini.card ? cardTxt(mini.card) : null, cardS: mini.card ? mini.card.s : null, next: mini.next ? cardTxt(mini.next) : null, q: mini.q || null, asker: mini.asker != null ? mini.asker : null, verdict: mini.verdict || null, vb: mini.vb || 0, vl: mini.vl || 0, voted: mini.votes ? Object.keys(mini.votes) : [], ...(mini.type === 'runway' ? { th: mini.theme, rn: mini.rid, lk: mini.sub === 'dress' ? mini.looks : undefined, wk: mini.walker, wo: mini.walker != null && mini.sub !== 'dress' ? mini.outfits[mini.walker] : undefined, wl: mini.walker != null ? mini.looks[mini.walker] : undefined, rank: mini.rank } : {}), ...(mini.type === 'trivia' && mini.qs ? (() => { const Q = mini.qs[Math.min(mini.k, mini.qs.length - 1)] || {}; return { q: Q.q, cat: Q.cat, opts: Q.opts, multi: Q.multi ? 1 : 0, ans: mini.sub === 'reveal' ? Q.ans : undefined, lv: mini.lives, lost: mini.sub === 'reveal' ? mini.lastLost : undefined, sd: mini.sd ? mini.sdIds : undefined, losers: mini.losers, escaped: mini.escaped }; })() : {}) } : null,
+    mini: mini ? { type: mini.type, stage: mini.stage, holder: mini.holder ? mini.holder.id : null, hp: mini.hp, max: mini.max, left: Math.ceil(mini.type === 'cups' ? (mini.pickLeft || 0) : mini.left), sub: mini.sub || null, who: mini.who != null ? mini.who : null, n: mini.n || 0, card: mini.card ? cardTxt(mini.card) : null, cardS: mini.card ? mini.card.s : null, next: mini.next ? cardTxt(mini.next) : null, q: mini.q || null, asker: mini.asker != null ? mini.asker : null, verdict: mini.verdict || null, vb: mini.vb || 0, vl: mini.vl || 0, voted: mini.votes ? Object.keys(mini.votes) : [], ...(mini.type === 'slice' ? { rn: mini.rid, dur: SL_DUR, sc: mini.scores } : {}), ...(mini.type === 'runway' ? { th: mini.theme, rn: mini.rid, lk: mini.sub === 'dress' ? mini.looks : undefined, wk: mini.walker, wo: mini.walker != null && mini.sub !== 'dress' ? mini.outfits[mini.walker] : undefined, wl: mini.walker != null ? mini.looks[mini.walker] : undefined, rank: mini.rank } : {}), ...(mini.type === 'trivia' && mini.qs ? (() => { const Q = mini.qs[Math.min(mini.k, mini.qs.length - 1)] || {}; return { q: Q.q, cat: Q.cat, opts: Q.opts, multi: Q.multi ? 1 : 0, ans: mini.sub === 'reveal' ? Q.ans : undefined, lv: mini.lives, lost: mini.sub === 'reveal' ? mini.lastLost : undefined, sd: mini.sd ? mini.sdIds : undefined, losers: mini.losers, escaped: mini.escaped }; })() : {}) } : null,
     bday: BDAY && BDAY.phone && !BDAY.done ? { pid: BDAY.pid, seed: BDAY.seed, target: BDAY.target } : null,
     started: state.started ? 1 : 0, vote: state.started ? null : votePublic(), lidAck: lidArtPublic(),
     lobby: state.lobby.map(p => ({ id: p.id, name: p.name, color: p.color })), drawer: drawerId(),
@@ -10493,6 +10559,7 @@ function handleCmd(c, cmd) {
   if (cmd.type === 'tqa') { tqAnswer(pid, cmd.a); return; }
   if (cmd.type === 'tos') { tosChoose(pid, ['truth', 'shot', 'done'].includes(cmd.v) ? cmd.v : null); return; }
   if (cmd.type === 'kick') { fgPress(pid); return; }
+  if (cmd.type === 'sl') { slScore(pid, cmd); return; }
   if (cmd.type === 'gift') { giftPick(+cmd.i, pid); return; }
   if (cmd.type === 'deflect') { if (QTE && (QTE.pid == null || String(QTE.pid) === pid)) qtePress(typeof cmd.hit === 'boolean' ? cmd.hit : undefined); return; }
   if (cmd.type === 'vote') { tosVote(pid, cmd.v); return; }
@@ -10769,6 +10836,11 @@ function renderMiniCtrl(body, mine, players) {
     if (M.stage === 'done') html = `<div class="c-card c-result" id="cMini" style="border-color:#ffd84a"><div class="t" style="color:#ffd84a">${H.result ? esc(H.result.t) : ''}</div><p>${H.result ? esc(H.result.s) : ''}</p></div>`;
     else if (M.sub === 'pick') html = `<div class="c-card" id="cMini" style="text-align:center"><h3>🥤 Where's the coin?</h3><p>Tap a cup · <b id="cCupT">${M.left}s</b></p></div><div class="c-cups">${[1, 2, 3].map(n => `<button data-cup="${n}" class="${me.cupPick === n ? 'sel' : ''}">🥤<br>${n}</button>`).join('')}</div>`;
     else { me.cupPick = 0; html = `<div class="c-card" id="cMini" style="text-align:center"><h3>🥤 COIN UNDER THE CUP</h3><p>Watch the big screen — follow the coin! 👀</p></div>`; }
+  } else if (M.type === 'slice') {
+    const mineIn = M.sc && (String(mine.id) in M.sc);
+    if (M.stage === 'intro') html = `<div class="c-card" id="cMini" style="text-align:center"><h3>🍕 PIZZA SLICE 🍕</h3><p>Get ready — swipe to slice pizza for ${M.dur || SL_DUR} seconds. Don't slice the goblins (−10)! Lowest score drinks.</p></div>`;
+    else if (M.stage === 'done') html = resCard();
+    else html = `<div class="c-card" id="cMini" style="text-align:center"><h3>🍕 Slicing…</h3><p>${mineIn ? 'Your game is open full screen.' : 'Your phone joined too late for this round — watch the big screen!'}</p></div>`;
   } else if (M.type === 'roulette') {
     html = M.stage === 'done' && H.result ? `<div class="c-card c-result" id="cMini" style="border-color:#ffd84a"><div class="t" style="color:#ffd84a">🎰 This round, everyone:</div><p style="font-size:20px;font-weight:800;color:#fff">${esc((H.result.s || '').split(' — ')[0])}</p></div>` : `<div class="c-card" id="cMini" style="text-align:center"><h3>🎰 RULE ROULETTE! 🎰</h3><p>Watch the big screen… spinning!</p></div>`;
   } else if (M.type === 'hot') {
@@ -11062,7 +11134,7 @@ addEventListener('message', e => {
 function ctrlPauseSync() { let el = document.getElementById('cPaused'); const on = !!(H && H.paused);
   if (on && !el) { el = document.createElement('div'); el.id = 'cPaused'; el.style.cssText = 'position:fixed;inset:0;z-index:9000;display:flex;align-items:center;justify-content:center;flex-direction:column;background:rgba(10,8,20,.82);color:#fff;font:900 40px Inter,system-ui,sans-serif;text-align:center'; el.innerHTML = '⏸ PAUSED<div style="font:700 15px Inter,system-ui,sans-serif;opacity:.75;margin-top:10px">waiting for the big screen…</div>'; document.body.appendChild(el); }
   if (!on && el) el.remove(); }
-function renderCtrl() { renderCtrl0(); fitCtrl(); lidpSync(); ctrlTimerSync(); dashSync(); bdaySync(); ctrlPauseSync(); }
+function renderCtrl() { renderCtrl0(); fitCtrl(); lidpSync(); ctrlTimerSync(); dashSync(); bdaySync(); slSync(); ctrlPauseSync(); }
 function renderCtrl0() {
   if (!CTRL) return;
   if (cPlace && cPlace.lobbyId && H && !(H.lobby || []).some(p => String(p.id) === String(cPlace.lobbyId))) cPlace = null; // got drawn already
@@ -11265,7 +11337,7 @@ $('#startBtn').onclick = () => {
 };
 
 // ---------- installable app + automatic updates (website version only) ----------
-const BUILD = '1797013945';
+const BUILD = '1797014193';
 if (STANDALONE) {
   try { if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {}); } catch (e) {}
   let deferredInstall = null;
