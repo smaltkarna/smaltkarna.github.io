@@ -1615,68 +1615,217 @@ function palm(g, x, z, h, rnd) {
 }
 const MAP_BUILD = {
   bologna(g) {
-    // ---- Piazza Maggiore: San Petronio behind, Palazzo d'Accursio left, Palazzo dei Banchi right, Palazzo del Podestà in front, the Crescentone underfoot ----
-    const wallFront = (w, h, d, tex, x, z, ry, side) => { const sm = mstd(side || '#8a4b2e'); return addM(g, new THREE.BoxGeometry(w, h, d), [sm, sm, sm, sm, new THREE.MeshStandardMaterial({ map: tex, roughness: 0.9 }), sm], x, h / 2, z, ry); };
-    const merlons = (w, x, y, z, ry, col) => { const t = canvasTex(1024, 96, (q, W, H) => { q.fillStyle = col; const n = Math.round(w / 1.4), mw = W / n; for (let i = 0; i < n; i++) { const x0 = i * mw + mw * 0.15, x1 = x0 + mw * 0.7; q.beginPath(); q.moveTo(x0, H); q.lineTo(x0, 10); q.lineTo(x0 + mw * 0.22, 10); q.lineTo((x0 + x1) / 2, 40); q.lineTo(x1 - mw * 0.22, 10); q.lineTo(x1, 10); q.lineTo(x1, H); q.fill(); } }); const m = addM(g, new THREE.PlaneGeometry(w, 1.8), new THREE.MeshStandardMaterial({ map: t, alphaTest: 0.5, side: THREE.DoubleSide, roughness: 0.9 }), x, y, z, ry); return m; };
-    const brickBase = (q, w, h, col) => { q.fillStyle = col; q.fillRect(0, 0, w, h); const r = mulberry32(w + h); for (let y = 0; y < h; y += 8) for (let x = (y / 8 % 2) * 10; x < w; x += 20) { q.fillStyle = `rgba(${r() < .5 ? '60,20,10' : '230,150,110'},${r() * 0.12})`; q.fillRect(x, y, 19, 7); } };
-    const arch = (q, x, y, w, h, fill) => { q.fillStyle = fill; q.beginPath(); q.moveTo(x, y + h); q.lineTo(x, y + w / 2); q.arc(x + w / 2, y + w / 2, w / 2, Math.PI, 0); q.lineTo(x + w, y + h); q.fill(); };
-    // San Petronio (unfinished facade: marble bottom, bare brick top)
-    const petTex = canvasTex(1024, 768, (q, w, h) => {
-      brickBase(q, w, h, '#9a5a3a'); for (let i = 0; i < 40; i++) { q.fillStyle = 'rgba(40,20,10,0.5)'; q.fillRect((i * 97) % w, 60 + (i * 53) % 300, 8, 8); }
-      const mb = h * 0.5; q.fillStyle = '#efe4d8'; q.fillRect(0, mb, w, h - mb);
-      for (let i = 0; i < 16; i++) { q.fillStyle = i % 2 ? '#e3c3bc' : '#f4ece4'; q.fillRect(i * 64 + 6, mb + 20, 52, h - mb - 30); }
-      q.fillStyle = '#c9a39a'; for (let i = 0; i <= 16; i++) q.fillRect(i * 64 - 4, mb, 8, h - mb);
-      q.fillStyle = '#ddd0c4'; q.fillRect(0, mb - 10, w, 20);
-      [[w / 2, 120, 230], [w * 0.2, 80, 170], [w * 0.8, 80, 170]].forEach(([cx, pw, ph]) => { q.fillStyle = '#d8c8b8'; arch(q, cx - pw / 2 - 20, h - ph - 20, pw + 40, ph + 20, '#d8c8b8'); arch(q, cx - pw / 2, h - ph, pw, ph, '#3a2a22'); q.fillStyle = '#5a3a2a'; q.fillRect(cx - pw / 2 + 8, h - ph * 0.55, pw - 16, ph * 0.55); q.strokeStyle = '#2a1a12'; q.lineWidth = 3; q.beginPath(); q.moveTo(cx, h - ph * 0.55); q.lineTo(cx, h); q.stroke(); });
-      q.fillStyle = 'rgba(30,15,10,0.35)'; q.beginPath(); q.arc(w / 2, 150, 60, 0, 7); q.fill(); q.strokeStyle = '#c9a39a'; q.lineWidth = 6; q.stroke();
-      for (let i = 0; i < 8; i++) { q.fillStyle = '#6a3a28'; arch(q, 60 + i * 120, 230, 40, 110, '#4a2a1c'); }
+    // ===== Piazza Maggiore, Bologna, at golden hour =====
+    // San Petronio behind the box, Palazzo d'Accursio (city hall + clock tower) on the left, the Banchi portico on the right,
+    // the Podestà portico behind the camera, the Two Towers and the red rooftops over everything, San Luca on its hill far away.
+    const st = new THREE.Group(); g.add(st);
+    const R = mulberry32(1088), MC = {}, M = (c, o) => { const k = c + JSON.stringify(o || {}); return MC[k] || (MC[k] = mstd(c, o)); };
+    const face = (x, z) => Math.atan2(-x, 17 - z);
+    const brickTex = (w, h, base, seed, holes) => canvasTex(w, h, (q, W, H) => {
+      const r = mulberry32(seed || 5); q.fillStyle = base; q.fillRect(0, 0, W, H);
+      for (let y = 0; y < H; y += 7) for (let x = (y / 7 % 2) * 9; x < W; x += 18) { const v = 0.82 + r() * 0.32; q.fillStyle = `rgba(${150 * v | 0},${70 * v | 0},${42 * v | 0},0.55)`; q.fillRect(x, y, 16, 5); }
+      q.fillStyle = 'rgba(60,28,16,0.22)'; for (let y = 6; y < H; y += 7) q.fillRect(0, y, W, 1.4);
+      for (let i = 0; i < 70; i++) { q.fillStyle = `rgba(${r() < 0.5 ? '70,30,18' : '235,190,150'},${0.04 + r() * 0.08})`; q.fillRect(r() * W, r() * H, 20 + r() * 120, 8 + r() * 50); }
+      if (holes) { const cols = Math.max(4, Math.round(Math.sqrt(holes * W / H))), rows = Math.max(3, Math.round(holes / cols)); for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) if (r() < 0.8) { q.fillStyle = 'rgba(35,16,10,0.55)'; q.fillRect((i + 0.5) / cols * W + (r() - 0.5) * 6, (j + 0.5) / rows * H, 5, 5); } }
     });
-    const PZ = -36, PW = 44, PH = 26;
-    wallFront(PW, PH, 8, petTex, 0, PZ, 0, '#8a4b2e');
-    const gable = new THREE.Shape(); gable.moveTo(-PW / 2, 0); gable.lineTo(-PW / 2 + 6, 6); gable.lineTo(-PW / 4, 6); gable.lineTo(0, 12); gable.lineTo(PW / 4, 6); gable.lineTo(PW / 2 - 6, 6); gable.lineTo(PW / 2, 0); gable.lineTo(-PW / 2, 0);
-    const gm = addM(g, new THREE.ExtrudeGeometry(gable, { depth: 8, bevelEnabled: false }), mstd('#94553a'), 0, PH, PZ - 4); 
-    for (let k = 0; k < 5; k++) addM(g, new THREE.BoxGeometry(PW * 0.6 + k * 2.4, 0.4, 1.4), mstd('#ddd0c4'), 0, 0.2 + k * 0.4, PZ + 4.7 + (4 - k) * 1.3 - 4);   // the sagrato steps
-    // Palazzo d'Accursio (city hall, left): brick, gothic windows, swallowtail battlements, clock tower
-    const accTex = canvasTex(1536, 512, (q, w, h) => { brickBase(q, w, h, '#a4502e'); for (let r = 0; r < 2; r++) for (let i = 0; i < 12; i++) { const x = 40 + i * 125, y = 90 + r * 170; q.fillStyle = '#f0e0c8'; arch(q, x - 6, y - 6, 62, 112, '#f0e0c8'); arch(q, x, y, 50, 100, '#2a2420'); q.fillStyle = '#f0e0c8'; q.fillRect(x + 23, y + 20, 4, 80); } q.fillStyle = '#e8d6bc'; arch(q, w / 2 - 70, h - 170, 140, 170, '#e8d6bc'); arch(q, w / 2 - 55, h - 155, 110, 155, '#2a1a12'); q.fillStyle = '#e0cdb0'; q.fillRect(0, h - 14, w, 14); });
-    wallFront(64, 16, 8, accTex, -36, 0, Math.PI / 2, '#a4502e'); merlons(64, -31.9, 16.9, 0, Math.PI / 2, '#a4502e');
-    const clockTex = canvasTex(256, 512, (q, w, h) => { brickBase(q, w, h, '#9a4a2a'); q.fillStyle = '#f4efe0'; q.beginPath(); q.arc(w / 2, 150, 85, 0, 7); q.fill(); q.strokeStyle = '#1a1a1a'; q.lineWidth = 8; q.stroke(); q.fillStyle = '#1a1a1a'; q.font = '700 28px Georgia'; q.textAlign = 'center'; q.textBaseline = 'middle'; ['XII', 'III', 'VI', 'IX'].forEach((n, i) => { const a = i * Math.PI / 2 - Math.PI / 2; q.fillText(n, w / 2 + Math.cos(a) * 62, 150 + Math.sin(a) * 62); }); q.lineWidth = 7; q.beginPath(); q.moveTo(w / 2, 150); q.lineTo(w / 2, 90); q.moveTo(w / 2, 150); q.lineTo(w / 2 + 40, 165); q.stroke(); arch(q, w / 2 - 40, 300, 80, 150, '#2a1a12'); });
-    wallFront(7, 30, 7, clockTex, -33.5, -18, Math.PI / 2, '#9a4a2a'); merlons(7, -29.9, 30.9, -18, Math.PI / 2, '#9a4a2a');
-    // Palazzo dei Banchi (right): a long portico of arches under ochre stucco
-    const banTex = canvasTex(1536, 512, (q, w, h) => { q.fillStyle = '#d99a5a'; q.fillRect(0, 0, w, h); q.fillStyle = '#c4834a'; q.fillRect(0, h * 0.52, w, 10); q.fillRect(0, 0, w, 16); const n = 15, aw = w / n; for (let i = 0; i < n; i++) { const x = i * aw; q.fillStyle = '#e8c08a'; arch(q, x + aw * 0.08, h * 0.56, aw * 0.84, h * 0.44, '#e8c08a'); arch(q, x + aw * 0.14, h * 0.6, aw * 0.72, h * 0.4, '#3a2418'); q.fillStyle = '#f2c878'; q.fillRect(x + aw * 0.3, h * 0.82, aw * 0.4, h * 0.18); for (let r = 0; r < 2; r++) { const wy = 40 + r * 120; q.fillStyle = '#e8c08a'; q.beginPath(); q.moveTo(x + aw * 0.2, wy + 4); q.lineTo(x + aw * 0.5, wy - 22); q.lineTo(x + aw * 0.8, wy + 4); q.fill(); q.fillStyle = '#2a3340'; q.fillRect(x + aw * 0.3, wy + 10, aw * 0.4, 70); q.fillStyle = '#4a6a4a'; q.fillRect(x + aw * 0.2, wy + 10, aw * 0.09, 70); q.fillRect(x + aw * 0.71, wy + 10, aw * 0.09, 70); } } });
-    wallFront(64, 15, 8, banTex, 36, 0, -Math.PI / 2, '#c4834a');
-    // Palazzo del Podestà (front): portico + battlements + Torre dell'Arengo
-    const podTex = canvasTex(1536, 512, (q, w, h) => { brickBase(q, w, h, '#b0603a'); const n = 9, aw = w / n; for (let i = 0; i < n; i++) { const x = i * aw; q.fillStyle = '#e8d6bc'; arch(q, x + aw * 0.1, h * 0.5, aw * 0.8, h * 0.5, '#e8d6bc'); arch(q, x + aw * 0.16, h * 0.54, aw * 0.68, h * 0.46, '#2a1a12'); q.fillStyle = '#e8d6bc'; arch(q, x + aw * 0.3, 70, aw * 0.4, 150, '#e8d6bc'); arch(q, x + aw * 0.34, 78, aw * 0.32, 140, '#2a2420'); } });
-    wallFront(64, 16, 8, podTex, 0, 38, Math.PI, '#b0603a'); merlons(64, 0, 16.9, 33.9, Math.PI, '#b0603a');
-    addM(g, new THREE.BoxGeometry(6, 34, 6), mstd('#9a4a2a'), 0, 17, 44); addM(g, new THREE.BoxGeometry(6.6, 1, 6.6), mstd('#e0cdb0'), 0, 34.5, 44);
-    // the Two Towers peeking over the rooftops
-    const brick = mstd('#8a4b2e');
-    addM(g, new THREE.BoxGeometry(3.4, 56, 3.4), brick, 46, 28, -58); addM(g, new THREE.BoxGeometry(4, 1, 4), mstd('#7a3f26'), 46, 56.5, -58); addM(g, new THREE.BoxGeometry(1.8, 3, 1.8), brick, 46, 58.5, -58);
-    const gar = addM(g, new THREE.BoxGeometry(3.8, 28, 3.8), mstd('#94553a'), 51, 14, -56); gar.rotation.z = -0.07; gar.rotation.x = 0.03;
-    // the Crescentone: the big raised granite platform the box sits on
-    const cres = canvasTex(1024, 1024, (q, w) => { const r = mulberry32(77); q.fillStyle = '#8a8078'; q.fillRect(0, 0, w, w); for (let y = 0; y < w; y += 128) for (let x = 0; x < w; x += 256) { q.fillStyle = `hsl(20,${6 + r() * 6}%,${66 + r() * 8}%)`; q.fillRect(x + 3 + (y / 128 % 2) * 128 % 256, y + 3, 250, 122); } }, 1); cres.repeat.set(3, 2.2);
-    const CW = 30, CD = 22, CZ = -1;
-    const top = addM(g, new THREE.PlaneGeometry(CW, CD), new THREE.MeshStandardMaterial({ map: cres, roughness: 0.6 }), 0, 0.012, CZ); top.rotation.x = -Math.PI / 2;
-    const curbM = mstd('#a89a8c', { roughness: 0.6 }); [[0, CZ - CD / 2, CW + 0.8, 0.8], [0, CZ + CD / 2, CW + 0.8, 0.8], [-CW / 2, CZ, 0.8, CD], [CW / 2, CZ, 0.8, CD]].forEach(([x, z, w, d]) => addM(g, new THREE.BoxGeometry(w, 0.35, d), curbM, x, 0.175, z));
-    // Neptune fountain in the corner
-    const nx = -24, nz = 24, bronze = mstd('#4a3a24', { metalness: 0.6, roughness: 0.45 }), marble = mstd('#e8e0d4', { roughness: 0.4 });
-    addM(g, new THREE.CylinderGeometry(5, 5.4, 0.6, 8), marble, nx, 0.3, nz); addM(g, new THREE.CylinderGeometry(4.2, 4.2, 1.4, 8, 1, true), marble, nx, 1.3, nz);
-    addM(g, new THREE.CylinderGeometry(4.1, 4.1, 0.1, 8), new THREE.MeshStandardMaterial({ color: '#3a8aa0', roughness: 0.1, metalness: 0.3 }), nx, 1.6, nz);
-    addM(g, new THREE.BoxGeometry(2.4, 4, 2.4), marble, nx, 3.6, nz); addM(g, new THREE.BoxGeometry(2.8, 0.4, 2.8), marble, nx, 5.8, nz);
-    const nep = new THREE.Group(); nep.position.set(nx, 6, nz); nep.rotation.y = Math.atan2(-nx, -nz); g.add(nep);
-    addM(nep, new THREE.CylinderGeometry(0.45, 0.35, 2.2, 10), bronze, 0, 1.6, 0); addM(nep, new THREE.SphereGeometry(0.5, 14, 10), bronze, 0, 2.9, 0); addM(nep, new THREE.SphereGeometry(0.38, 12, 10), bronze, 0, 3.6, 0);
-    [-1, 1].forEach(s => { const lg = addM(nep, new THREE.CylinderGeometry(0.18, 0.14, 1.4, 8), bronze, s * 0.25, 0.4, s * 0.15); lg.rotation.x = s * 0.2; });
-    const armL = addM(nep, new THREE.CylinderGeometry(0.12, 0.1, 1.3, 8), bronze, -0.75, 3.2, 0.2); armL.rotation.z = -1.0; const armR = addM(nep, new THREE.CylinderGeometry(0.12, 0.1, 1.2, 8), bronze, 0.65, 2.8, 0.1); armR.rotation.z = 0.5;
-    addM(nep, new THREE.CylinderGeometry(0.05, 0.05, 5, 6), bronze, 0.95, 3.2, 0.1); [-0.25, 0, 0.25].forEach(k => addM(nep, new THREE.ConeGeometry(0.06, 0.4, 6), bronze, 0.95 + k, 5.85, 0.1));
-    for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + Math.PI / 4; addM(g, new THREE.SphereGeometry(0.45, 12, 10), bronze, nx + Math.cos(a) * 1.5, 6.4, nz + Math.sin(a) * 1.5); }
-    const jets = []; for (let k = 0; k < 8; k++) { const a = k / 8 * Math.PI * 2; const j = addM(g, new THREE.CylinderGeometry(0.04, 0.1, 1.6, 6), new THREE.MeshBasicMaterial({ color: '#cfeaf2', transparent: true, opacity: 0.6 }), nx + Math.cos(a) * 2.6, 2.4, nz + Math.sin(a) * 2.6); j.rotation.set(Math.sin(a) * 0.6, 0, -Math.cos(a) * 0.6); jets.push(j); }
-    // café tables under umbrellas in front of the Banchi portico + parked bikes along the town hall
-    const umb = [mstd('#f1e6cf'), mstd('#2f5e3a')];
-    for (let k = 0; k < 4; k++) { const x = 24, z = -12 + k * 8; addM(g, new THREE.CylinderGeometry(0.08, 0.08, 4.2, 8), mstd('#444'), x, 2.1, z); addM(g, new THREE.ConeGeometry(2.6, 1, 8), umb[k % 2], x, 4.4, z); addM(g, new THREE.CylinderGeometry(0.8, 0.8, 0.08, 16), mstd('#ddd'), x - 1, 1.3, z); addM(g, new THREE.CylinderGeometry(0.07, 0.07, 1.3, 6), mstd('#444'), x - 1, 0.65, z); [-0.9, 0.9].forEach(d => addM(g, new THREE.BoxGeometry(0.55, 0.9, 0.55), mstd('#7a5530'), x - 1 + d, 0.45, z + 0.7)); }
-    const bc = ['#1a1a1a', '#c8202a', '#2a5ca8', '#e8dcc4']; for (let k = 0; k < 7; k++) mkBike(g, -27, -14 + k * 2.2, Math.PI / 2, bc[k % 4]);
-    // pigeons strutting about the piazza
-    const pigeons = []; for (let i = 0; i < 12; i++) { const p = mkPigeon(); Object.assign(p.userData, { cx: -7 + (i % 6) * 2.6, cz: 13 + Math.floor(i / 6) * 2.2, p: i }); g.add(p); pigeons.push(p); }
-    mapTick = t => { jets.forEach((j, k) => j.scale.y = 0.9 + 0.1 * Math.sin(t * 6 + k)); pigeons.forEach(p => { const u = p.userData; p.position.set(u.cx + Math.sin(t * 0.3 + u.p) * 1.5, 0, u.cz + Math.cos(t * 0.25 + u.p * 2) * 1.2); p.rotation.y = Math.atan2(Math.sin(t * 0.25 + u.p * 2) * 0.3, Math.cos(t * 0.3 + u.p) * 0.45); peck(p, t, u.p * 1.7); }); };
-    return { bg: '#f2c592', fog: [45, 140], hemi: ['#ffe7c4', '#7a5a40', 0.62], sun: ['#ffcf98', 1.1], pendant: 0, ground: 'piazza', groundRough: 0.85 };
+    // a flat wall with real openings (arches / pointed windows), extruded so they have depth; dark glass/shadow sits behind
+    const ARCH = (sh, x, y, w, h, pointed) => { const p = new THREE.Path(); p.moveTo(x, y); p.lineTo(x + w, y); p.lineTo(x + w, y + h - w / 2);
+      if (pointed) { p.quadraticCurveTo(x + w, y + h - w * 0.05, x + w / 2, y + h + w * 0.18); p.quadraticCurveTo(x, y + h - w * 0.05, x, y + h - w / 2); } else p.absarc(x + w / 2, y + h - w / 2, w / 2, 0, Math.PI, false);
+      p.lineTo(x, y); sh.holes.push(p); };
+    const wallWithHoles = (W, H, D, holes, mat, uvTex) => { const sh = new THREE.Shape(); sh.moveTo(-W / 2, 0); sh.lineTo(W / 2, 0); sh.lineTo(W / 2, H); sh.lineTo(-W / 2, H); sh.closePath(); holes(sh);
+      const geo = new THREE.ExtrudeGeometry(sh, { depth: D, bevelEnabled: false, curveSegments: 10 }); geo.translate(0, 0, -D);
+      if (uvTex) { uvTex.wrapS = uvTex.wrapT = THREE.RepeatWrapping; uvTex.repeat.set(1 / W, 1 / H); uvTex.offset.set(0.5, 0); }
+      return new THREE.Mesh(geo, mat); };
+    const shadowM = new THREE.MeshBasicMaterial({ color: '#1c100a' }), glassM = M('#2a2420', { roughness: 0.15, metalness: 0.4, emissive: '#3a2210', emissiveIntensity: 0.4 });
+    // ---------- sky: warm gradient dome, low sun, a few soft clouds ----------
+    addM(g, new THREE.SphereGeometry(160, 32, 16), new THREE.MeshBasicMaterial({ side: THREE.BackSide, fog: false, map: canvasTex(16, 512, (q, w, h) => { const gr = q.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, '#5a86c0'); gr.addColorStop(0.32, '#9ab8d8'); gr.addColorStop(0.46, '#f4d0a8'); gr.addColorStop(0.52, '#ffc98a'); gr.addColorStop(1, '#c89878'); q.fillStyle = gr; q.fillRect(0, 0, w, h); }) }), 0, 0, 0);
+    addM(g, new THREE.CircleGeometry(7, 40), new THREE.MeshBasicMaterial({ color: '#fff0c8', fog: false }), -95, 22, -120).lookAt(0, 0, 0);
+    const cloudTex = canvasTex(256, 128, (q, w, h) => { const r = mulberry32(9); for (let i = 0; i < 26; i++) { const x = 30 + r() * 196, y = 40 + r() * 50, rr = 18 + r() * 30, gr = q.createRadialGradient(x, y, 0, x, y, rr); gr.addColorStop(0, 'rgba(255,246,232,0.85)'); gr.addColorStop(1, 'rgba(255,240,220,0)'); q.fillStyle = gr; q.fillRect(0, 0, w, h); } });
+    const clouds = []; for (let i = 0; i < 7; i++) { const c = addM(g, new THREE.PlaneGeometry(46, 23), new THREE.MeshBasicMaterial({ map: cloudTex, transparent: true, depthWrite: false, fog: false, opacity: 0.75 }), -120 + i * 40 + R() * 20, 52 + R() * 22, -140 + R() * 15); clouds.push(c); }
+    // ---------- far away: the green hills with San Luca on top, and its long portico running down ----------
+    { const hill = new THREE.MeshBasicMaterial({ color: '#7c8a66', fog: false }), hill2 = new THREE.MeshBasicMaterial({ color: '#94a07a', fog: false });
+      [[-70, -150, 46, 16], [-20, -158, 40, 11], [-120, -140, 40, 13], [30, -160, 50, 9]].forEach(([x, z, r, h], i) => { const m = addM(g, new THREE.SphereGeometry(r, 18, 8, 0, Math.PI * 2, 0, Math.PI / 2), i ? hill2 : hill, x, -1, z); m.scale.y = h / r; });
+      const sl = new THREE.Group(); sl.position.set(-70, 14.2, -150); g.add(sl); const sm = new THREE.MeshBasicMaterial({ color: '#e8b890', fog: false });
+      addM(sl, new THREE.CylinderGeometry(3.2, 3.6, 3.4, 16), sm, 0, 1.7, 0); addM(sl, new THREE.SphereGeometry(3, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), sm, 0, 3.4, 0); addM(sl, new THREE.CylinderGeometry(0.5, 0.5, 1.6, 10), sm, 0, 6.8, 0);
+      [-1, 1].forEach(s => addM(sl, new THREE.BoxGeometry(1.4, 4.4, 1.4), sm, s * 4.4, 2.2, 0.5)); addM(sl, new THREE.BoxGeometry(6, 2.4, 3), sm, 0, 1.2, 3);
+      for (let i = 0; i < 26; i++) { const t = i / 26; addM(g, new THREE.BoxGeometry(2.4, 0.9, 0.9), sm, -70 + t * 46, 13.6 - t * 13, -150 + t * 10); } }
+    // ---------- red-roofed skyline all round (instanced houses + pitched roofs) ----------
+    { const N = 150, walls = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), M('#ffffff', { roughness: 0.95 }), N);
+      const rsh = new THREE.Shape(); rsh.moveTo(-0.5, 0); rsh.lineTo(0.5, 0); rsh.lineTo(0, 0.38); rsh.closePath(); const rgeo = new THREE.ExtrudeGeometry(rsh, { depth: 1, bevelEnabled: false }); rgeo.translate(0, 0, -0.5);
+      const roofs = new THREE.InstancedMesh(rgeo, M('#b4532e', { roughness: 0.85 }), N), tmp = new THREE.Object3D(), col = new THREE.Color(); let n = 0;
+      const wallCols = ['#d9894f', '#c86a3e', '#e0a868', '#b85a36', '#d4783f', '#e8b47a', '#c27a4a'];
+      while (n < N) { const a = R() * Math.PI * 2, rr = 50 + R() * 55, x = Math.cos(a) * rr * 1.15, z = Math.sin(a) * rr - 10; if (z > 30) continue;
+        const w = 6 + R() * 8, d = 6 + R() * 8, h = 12 + R() * 14, ry = Math.round(R()) * Math.PI / 2 + (R() - 0.5) * 0.15;
+        tmp.position.set(x, h / 2, z); tmp.rotation.set(0, ry, 0); tmp.scale.set(w, h, d); tmp.updateMatrix(); walls.setMatrixAt(n, tmp.matrix); col.set(wallCols[Math.floor(R() * wallCols.length)]); walls.setColorAt(n, col);
+        tmp.position.set(x, h, z); tmp.scale.set(w * 1.06, w * 1.06, d * 1.06); tmp.updateMatrix(); roofs.setMatrixAt(n, tmp.matrix); col.set(['#b4532e', '#a84a2a', '#c2623a', '#9a4426'][Math.floor(R() * 4)]); roofs.setColorAt(n, col); n++; }
+      g.add(walls); g.add(roofs); }
+    // more medieval towers poking out of the roofs (Bologna once had ~100)
+    const towerTex = brickTex(128, 1024, '#9a5236', 21, 30); towerTex.wrapS = towerTex.wrapT = THREE.RepeatWrapping;
+    const tower = (x, z, w, h, lean, cap) => { const t = new THREE.Group(); t.position.set(x, 0, z); t.rotation.z = lean || 0; g.add(t); const tm = new THREE.MeshStandardMaterial({ map: towerTex, roughness: 0.95 });
+      addM(t, new THREE.BoxGeometry(w, h, w), tm, 0, h / 2, 0); if (cap) { addM(t, new THREE.BoxGeometry(w * 1.12, 0.8, w * 1.12), M('#7a3a22'), 0, h + 0.4, 0); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; addM(t, new THREE.BoxGeometry(w * 0.3, 1, w * 0.3), M('#8a4428'), Math.cos(a) * w * 0.4, h + 1.3, Math.sin(a) * w * 0.4); } } return t; };
+    tower(-58, -96, 3.6, 48, 0, true); tower(-90, -60, 3.2, 40, 0.012, true); tower(82, -40, 3, 38, 0, true); tower(30, -110, 3.4, 44, -0.01, true); tower(-40, -120, 2.8, 36, 0, false);
+    // ---------- the Two Towers: Asinelli (tall, with its little lantern top) and the leaning Garisenda ----------
+    { const AX = 52, AZ = -74, aw = 4.6, ah = 86; const A = new THREE.Group(); A.position.set(AX, 0, AZ); g.add(A); const am = new THREE.MeshStandardMaterial({ map: towerTex, roughness: 0.95 });
+      addM(A, new THREE.BoxGeometry(aw, ah, aw), am, 0, ah / 2, 0); for (let k = 1; k < 9; k++) addM(A, new THREE.BoxGeometry(0.5, 0.7, 0.2), shadowM, (k % 2 ? 0.8 : -0.8), k * 9.5, aw / 2 + 0.05);
+      addM(A, new THREE.BoxGeometry(aw * 1.25, 1.2, aw * 1.25), M('#7a3a22'), 0, ah + 0.4, 0); for (let i = 0; i < 12; i++) { const s = i % 3, sideI = Math.floor(i / 3), off = (s - 1) * aw * 0.42; const [px, pz] = [[off, aw * 0.6], [aw * 0.6, off], [off, -aw * 0.6], [-aw * 0.6, off]][sideI]; addM(A, new THREE.BoxGeometry(0.8, 1.2, 0.8), M('#8a4428'), px, ah + 1.6, pz); }
+      addM(A, new THREE.BoxGeometry(2.2, 4.2, 2.2), am, 0, ah + 3, 0); addM(A, new THREE.ConeGeometry(1.7, 2.2, 4), M('#6a3a26'), 0, ah + 6.2, 0).rotation.y = Math.PI / 4; addM(A, new THREE.CylinderGeometry(0.05, 0.05, 2.4, 4), M('#333'), 0, ah + 8.2, 0);
+      addM(A, new THREE.BoxGeometry(10, 9, 9), new THREE.MeshStandardMaterial({ map: brickTex(256, 256, '#a65a3a', 4), roughness: 0.95 }), -1, 4.5, 3); addM(A, new THREE.BoxGeometry(10.6, 0.6, 9.6), M('#7a3a22'), -1, 9.2, 3);   // the "rocchetta" at the foot
+      const Gs = new THREE.Group(); Gs.position.set(AX + 6.4, 0, AZ + 4); Gs.rotation.z = -0.07; Gs.rotation.x = 0.04; g.add(Gs); addM(Gs, new THREE.BoxGeometry(5.2, 42, 5.2), am, 0, 21, 0); addM(Gs, new THREE.BoxGeometry(5.5, 0.6, 5.5), M('#7a3a22'), 0, 42.2, 0); }
+    // ---------- paving beyond the box table, + the Crescentone platform ----------
+    addM(g, new THREE.PlaneGeometry(120, 110), new THREE.MeshStandardMaterial({ roughness: 0.85, map: canvasTex(1024, 1024, (q, w) => { const r = mulberry32(55); q.fillStyle = '#b8a48e'; q.fillRect(0, 0, w, w); for (let y = 0; y < w; y += 32) for (let x = (y / 32 % 2) * 24; x < w; x += 48) { const v = 0.85 + r() * 0.25; q.fillStyle = `rgb(${190 * v | 0},${168 * v | 0},${140 * v | 0})`; q.fillRect(x + 1.5, y + 1.5, 45, 29); } }, 10) }), 0, -0.02, 2).rotation.x = -Math.PI / 2;
+    { const CW = 27, CD = 20, CZ = -1; const top = addM(g, new THREE.PlaneGeometry(CW, CD), new THREE.MeshStandardMaterial({ roughness: 0.55, map: canvasTex(1024, 1024, (q, w) => { const r = mulberry32(77); q.fillStyle = '#8c827a'; q.fillRect(0, 0, w, w); for (let y = 0; y < w; y += 128) for (let x = 0; x < w; x += 256) { const v = 0.85 + r() * 0.25; q.fillStyle = `rgb(${140 * v | 0},${130 * v | 0},${122 * v | 0})`; q.fillRect(x + 3, y + 3, 250, 122); for (let k = 0; k < 120; k++) { q.fillStyle = `rgba(255,255,255,${r() * 0.12})`; q.fillRect(x + r() * 250, y + r() * 122, 2, 2); } } }) }), 0, 0.012, CZ); top.rotation.x = -Math.PI / 2;
+      const curb = M('#a89a8c', { roughness: 0.6 }); [[0, CZ - CD / 2, CW + 0.8, 0.8], [0, CZ + CD / 2, CW + 0.8, 0.8], [-CW / 2, CZ, 0.8, CD], [CW / 2, CZ, 0.8, CD]].forEach(([x, z, w, d]) => addM(st, new THREE.BoxGeometry(w, 0.32, d), curb, x, 0.16, z));
+      for (let i = 0; i < 9; i++) { const x = -14 + i * 3.5; addM(st, new THREE.CylinderGeometry(0.16, 0.2, 0.9, 10), M('#9a9088'), x, 0.45, CZ + CD / 2 + 1.6); addM(st, new THREE.SphereGeometry(0.18, 10, 8), M('#9a9088'), x, 0.92, CZ + CD / 2 + 1.6); } }
+    // ---------- San Petronio: marble lower zone with three real portals, bare brick above (it was never finished) ----------
+    { const PZ = -31, PW = 46, MH = 12, PH = 30; const P = new THREE.Group(); P.position.set(0, 0, PZ); st.add(P);
+      const marbleTex = canvasTex(2048, 512, (q, w, h) => { q.fillStyle = '#efe4d6'; q.fillRect(0, 0, w, h); const r = mulberry32(3); for (let i = 0; i < 24; i++) { const x = i * (w / 24); q.fillStyle = i % 2 ? '#e2bfb4' : '#f6eee4'; q.fillRect(x + 8, 40, w / 24 - 16, h - 80); q.strokeStyle = 'rgba(140,100,90,.35)'; q.lineWidth = 3; q.strokeRect(x + 14, 54, w / 24 - 28, h - 108); }
+        for (let i = 0; i < 1400; i++) { q.fillStyle = `rgba(${r() < .5 ? '150,120,110' : '255,255,255'},${r() * 0.08})`; q.fillRect(r() * w, r() * h, 2 + r() * 30, 1 + r() * 2); } q.fillStyle = '#d8c8b6'; q.fillRect(0, 0, w, 30); q.fillRect(0, h - 26, w, 26); });
+      const lower = wallWithHoles(PW, MH, 2.2, sh => { ARCH(sh, -2.6, 0, 5.2, 9.2); ARCH(sh, -14.8, 0, 3.6, 7); ARCH(sh, 11.2, 0, 3.6, 7); }, new THREE.MeshStandardMaterial({ map: marbleTex, roughness: 0.55 }), marbleTex); P.add(lower);
+      // portal recesses: stepped marble arches, bronze-dark doors
+      [[0, 5.2, 9.2], [-13, 3.6, 7], [13, 3.6, 7]].forEach(([x, w, h]) => { for (let k = 0; k < 3; k++) { const ww = w - k * 0.6, hh = h - k * 0.45; const ring = wallWithHoles(ww + 0.6, hh + 0.4, 0.5, sh => ARCH(sh, -ww / 2, 0, ww, hh), M(k % 2 ? '#e8d8c8' : '#d8c4b0', { roughness: 0.5 })); ring.position.set(x, 0, -2.2 - k * 0.5); P.add(ring); }
+        const door = addM(P, new THREE.PlaneGeometry(w - 1.8, h - 1.4), new THREE.MeshStandardMaterial({ roughness: 0.6, map: canvasTex(128, 256, (q, W, H) => { q.fillStyle = '#4a2a18'; q.fillRect(0, 0, W, H); q.fillStyle = '#5c3620'; for (let i = 0; i < 6; i++) for (let j = 0; j < 2; j++) q.fillRect(10 + j * 58, 12 + i * 40, 50, 32); q.fillStyle = '#c8a050'; q.beginPath(); q.arc(W / 2 - 8, H * 0.55, 4, 0, 7); q.arc(W / 2 + 8, H * 0.55, 4, 0, 7); q.fill(); }) }), x, (h - 1.4) / 2, -3.7); });
+      // pilasters + plinth + cornice on the marble zone
+      for (let i = 0; i < 9; i++) { const x = -PW / 2 + 1 + i * (PW - 2) / 8; if (Math.abs(x) < 3.6 || Math.abs(Math.abs(x) - 13) < 2.4) continue; addM(P, new THREE.BoxGeometry(1.1, MH - 1.2, 0.5), M('#f2e8dc', { roughness: 0.5 }), x, MH / 2 - 0.2, 0.25); addM(P, new THREE.BoxGeometry(1.5, 0.6, 0.8), M('#e0d0c0'), x, MH - 0.6, 0.35); }
+      addM(P, new THREE.BoxGeometry(PW + 1, 1.0, 1.0), M('#d6c6b4', { roughness: 0.6 }), 0, 0.5, 0.3); addM(P, new THREE.BoxGeometry(PW + 1.2, 0.7, 1.2), M('#e4d6c6', { roughness: 0.6 }), 0, MH + 0.1, 0.1);
+      // brick upper zone with putlog holes, the stepped gable and a dentil cornice
+      const bt = brickTex(1024, 512, '#a2603e', 8, 60); const up = addM(P, new THREE.BoxGeometry(PW, PH - MH, 2.2), [M('#94553a'), M('#94553a'), M('#94553a'), M('#94553a'), new THREE.MeshStandardMaterial({ map: bt, roughness: 0.95 }), M('#94553a')], 0, MH + (PH - MH) / 2, -1.1);
+      const gable = new THREE.Shape(); gable.moveTo(-PW / 2, 0); gable.lineTo(-PW / 2 + 7, 7); gable.lineTo(-PW / 4, 7); gable.lineTo(0, 13); gable.lineTo(PW / 4, 7); gable.lineTo(PW / 2 - 7, 7); gable.lineTo(PW / 2, 0); gable.closePath();
+      const ggeo = new THREE.ExtrudeGeometry(gable, { depth: 2.2, bevelEnabled: false }); const gt = brickTex(1024, 512, '#9a5a3a', 12, 60); gt.wrapS = gt.wrapT = THREE.RepeatWrapping; gt.repeat.set(1 / PW, 1 / 13); gt.offset.set(0.5, 0); addM(P, ggeo, new THREE.MeshStandardMaterial({ map: gt, roughness: 0.95 }), 0, PH, -2.2);
+      for (let i = 0; i < 46; i++) addM(P, new THREE.BoxGeometry(0.4, 0.4, 0.5), M('#8a4a2e'), -PW / 2 + 0.6 + i * (PW - 1.2) / 45, PH - 0.3, 0.2);
+      // a big round window in the brick and tall gothic windows down the side nave
+      const rw = addM(P, new THREE.CircleGeometry(2.6, 32), glassM, 0, PH + 3.2, 0.02); addM(P, new THREE.TorusGeometry(2.7, 0.35, 8, 36), M('#d8c4b0'), 0, PH + 3.2, 0.1);
+      [-1, 1].forEach(s => { const side = new THREE.Group(); side.position.set(s * PW / 2, 0, -1); P.add(side); addM(side, new THREE.BoxGeometry(1.5, PH - 4, 40), new THREE.MeshStandardMaterial({ map: brickTex(512, 256, '#9a5638', 17 + s, 40), roughness: 0.95 }), -s * 0.75, (PH - 4) / 2, -21);
+        for (let k = 0; k < 6; k++) { addM(side, new THREE.BoxGeometry(1.4, PH - 6, 1.6), M('#8e4e32'), s * 0.5, (PH - 6) / 2, -4 - k * 6.4); const wdw = addM(side, new THREE.PlaneGeometry(1.8, 9), glassM, s * 0.02, 12, -7.2 - k * 6.4); wdw.rotation.y = s * Math.PI / 2; } });
+      // students hanging out on the steps (cheap little figures, merged with the rest)
+      const stud = mulberry32(5); for (let k = 0; k < 9; k++) { const x = -15 + k * 3.6 + (stud() - 0.5) * 1.2, step = Math.floor(stud() * 3), y = 0.36 * (5 - step), z = PZ + 1.4 + step * 1.3 + 0.2; if (Math.abs(x) < 4.5) continue;
+        const shirt = ['#2a5ca8', '#c8202a', '#f2c418', '#2a7a4a', '#1a1a1a', '#e8dcc4', '#8a3a8a'][k % 7], skin = ['#6aa84f', '#7fb85a', '#5c9a46'][k % 3];
+        addM(st, new THREE.CylinderGeometry(0.28, 0.34, 0.8, 10), M(shirt), x, y + 0.4, z); addM(st, new THREE.SphereGeometry(0.28, 12, 10), M(skin), x, y + 1.05, z + 0.02);
+        [-1, 1].forEach(sx => { addM(st, new THREE.ConeGeometry(0.07, 0.3, 6), M(skin), x + sx * 0.3, y + 1.08, z).rotation.z = -sx * 1.3; addM(st, new THREE.CylinderGeometry(0.1, 0.1, 0.6, 6), M('#2a3a5a'), x + sx * 0.14, y + 0.08, z + 0.32).rotation.x = Math.PI / 2; });
+        addM(st, new THREE.BoxGeometry(0.5, 0.55, 0.25), M(['#3a3a3a', '#c86a2a', '#2a4a6a'][k % 3]), x, y + 0.45, z - 0.3); if (k % 3 === 0) addM(st, new THREE.CylinderGeometry(0.05, 0.05, 0.14, 8), M('#ff6a1a', { emissive: '#7a2a00' }), x + 0.3, y + 0.6, z + 0.25); }
+      // the sagrato steps
+      for (let k = 0; k < 5; k++) addM(st, new THREE.BoxGeometry(PW * 0.72 + k * 2.6, 0.36, 1.4), M('#d8ccbe', { roughness: 0.6 }), 0, 0.18 + (4 - k) * 0.36, PZ + 1.4 + k * 1.3);
+    }
+    // ---------- Palazzo d'Accursio (left): brick, real gothic windows, swallowtail battlements, the clock tower ----------
+    const merl = (() => { const s = new THREE.Shape(); s.moveTo(-0.55, 0); s.lineTo(0.55, 0); s.lineTo(0.55, 1.5); s.lineTo(0.22, 1.05); s.lineTo(0, 1.5); s.lineTo(-0.22, 1.05); s.lineTo(-0.55, 1.5); s.closePath(); const geo = new THREE.ExtrudeGeometry(s, { depth: 0.6, bevelEnabled: false }); geo.translate(0, 0, -0.3); return geo; })();
+    const battlements = (len, step, y, place, mat) => { const n = Math.floor(len / step), im = new THREE.InstancedMesh(merl, mat, n), t = new THREE.Object3D(); for (let i = 0; i < n; i++) { place(t, -len / 2 + step / 2 + i * step, y); t.updateMatrix(); im.setMatrixAt(i, t.matrix); } return im; };
+    { const AX = -27.5, L = 62, H = 17; const A = new THREE.Group(); A.position.set(AX, 0, -4); A.rotation.y = Math.PI / 2; st.add(A);
+      const at = brickTex(2048, 512, '#ac5a34', 31, 0); const front = wallWithHoles(L, H, 1.6, sh => { for (let i = 0; i < 13; i++) { const x = -L / 2 + 3 + i * (L - 6) / 12; if (i === 6) { ARCH(sh, x - 2, 0, 4, 6.4); } else ARCH(sh, x - 0.8, 3.2, 1.6, 3.2, true); ARCH(sh, x - 0.85, 10.2, 1.7, 3.8, true); } }, new THREE.MeshStandardMaterial({ map: at, roughness: 0.95 }), at); A.add(front);
+      const back = addM(A, new THREE.PlaneGeometry(L, H), shadowM, 0, H / 2, -1.7); addM(A, new THREE.BoxGeometry(L, H, 10), M('#9a5030'), 0, H / 2, -6.8);
+      for (let i = 0; i < 13; i++) { const x = -L / 2 + 3 + i * (L - 6) / 12; if (i !== 6) [4.4, 11.6].forEach(y => { addM(A, new THREE.BoxGeometry(0.14, 2.6, 0.14), M('#e8dcc8'), x, y + 0.6, -0.5); addM(A, new THREE.BoxGeometry(2.1, 0.22, 0.5), M('#e0d0bc'), x, y - 1.25, 0.15); }); }
+      addM(A, new THREE.BoxGeometry(L + 0.4, 0.5, 0.7), M('#e0cdb4'), 0, 8.6, 0.25); addM(A, new THREE.BoxGeometry(L + 0.6, 0.6, 1.0), M('#8a4428'), 0, H - 0.2, 0.2);
+      A.add(battlements(L, 1.45, H + 0.1, (t, x, y) => t.position.set(x, y, 0.2), M('#a65632', { roughness: 0.95 })));
+      // balcony + flags over the main door (Italy, Europe, Bologna)
+      addM(A, new THREE.BoxGeometry(7, 0.35, 1.6), M('#e0d0bc'), 0, 7.2, 0.8); for (let i = 0; i < 13; i++) addM(A, new THREE.CylinderGeometry(0.06, 0.06, 1, 6), M('#e0d0bc'), -3.2 + i * 0.53, 7.9, 1.45);
+      A.userData.flagBase = new THREE.Vector3();
+      // the clock tower (Torre dell'Orologio)
+      const T = new THREE.Group(); T.position.set(-17, 0, 0.6); A.add(T); const tt = brickTex(256, 1024, '#9e5030', 41, 20);
+      addM(T, new THREE.BoxGeometry(8, 34, 7), [M('#9e5030'), M('#9e5030'), M('#9e5030'), M('#9e5030'), new THREE.MeshStandardMaterial({ map: tt, roughness: 0.95 }), M('#9e5030')], 0, 17, 0);
+      T.add(battlements(8, 1.4, 34.1, (t, x, y) => t.position.set(x, y, 3.3), M('#a65632')));
+      const clockFace = addM(T, new THREE.CylinderGeometry(2.4, 2.4, 0.3, 48), new THREE.MeshStandardMaterial({ roughness: 0.5, map: canvasTex(512, 512, (q, w) => { q.fillStyle = '#f4ead4'; q.beginPath(); q.arc(256, 256, 250, 0, 7); q.fill(); q.strokeStyle = '#2a1a10'; q.lineWidth = 10; q.stroke(); q.fillStyle = '#1a1a1a'; q.font = 'bold 56px Georgia, serif'; q.textAlign = 'center'; q.textBaseline = 'middle'; ['XII', 'I', 'II', 'III', 'IIII', 'V', 'VI', 'VII', 'VIII', 'IX', 'X', 'XI'].forEach((n, i) => { const a = i / 12 * Math.PI * 2 - Math.PI / 2; q.fillText(n, 256 + Math.cos(a) * 195, 256 + Math.sin(a) * 195); }); }) }), 0, 25, 3.65); clockFace.rotation.x = Math.PI / 2; clockFace.rotation.y = Math.PI;
+      addM(T, new THREE.TorusGeometry(2.45, 0.18, 8, 40), M('#c8a050', { metalness: 0.7, roughness: 0.3 }), 0, 25, 3.7);
+      const hh = new THREE.Group(), mh = new THREE.Group(); hh.position.set(0, 25, 3.85); mh.position.set(0, 25, 3.9); T.add(hh); T.add(mh);
+      addM(hh, new THREE.BoxGeometry(0.22, 1.3, 0.06), M('#1a1a1a'), 0, 0.55, 0); addM(mh, new THREE.BoxGeometry(0.14, 1.95, 0.06), M('#1a1a1a'), 0, 0.85, 0);
+      g.userData.clock = { hh, mh };
+      // the bell cage on top
+      [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => addM(T, new THREE.BoxGeometry(0.5, 3, 0.5), M('#9e5030'), a * 2.2, 37, b * 2)); addM(T, new THREE.BoxGeometry(5.4, 0.6, 5), M('#8a4428'), 0, 38.7, 0); addM(T, new THREE.ConeGeometry(3.6, 2.6, 4), M('#6a3a26'), 0, 40.3, 0).rotation.y = Math.PI / 4;
+      const bell = addM(T, new THREE.CylinderGeometry(0.6, 1.0, 1.4, 16), M('#6a5a3a', { metalness: 0.7, roughness: 0.4 }), 0, 36.8, 0); g.userData.bell = bell; }
+    // flags on the city hall (wave in mapTick)
+    const flags = []; { const mk = (drawFn, x, z) => { const geo = new THREE.PlaneGeometry(2.4, 1.6, 14, 6); geo.translate(1.2, 0, 0); const f = addM(g, geo, new THREE.MeshStandardMaterial({ side: THREE.DoubleSide, roughness: 0.8, map: canvasTex(240, 160, drawFn) }), x, 9.6, z); f.rotation.y = -0.9; f.userData.base = geo.attributes.position.array.slice(); flags.push(f); addM(st, new THREE.CylinderGeometry(0.04, 0.04, 3.4, 6), M('#c8a050', { metalness: 0.7 }), x, 9.2, z).rotation.z = -0.5; };
+      mk((q) => { ['#008c45', '#f4f5f0', '#cd212a'].forEach((c, i) => { q.fillStyle = c; q.fillRect(i * 80, 0, 80, 160); }); }, -24.7, -6.5);
+      mk((q) => { q.fillStyle = '#003399'; q.fillRect(0, 0, 240, 160); q.fillStyle = '#ffcc00'; for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; q.beginPath(); q.arc(120 + Math.cos(a) * 48, 80 + Math.sin(a) * 48, 6, 0, 7); q.fill(); } }, -24.7, -4);
+      mk((q) => { q.fillStyle = '#ffffff'; q.fillRect(0, 0, 240, 160); q.fillStyle = '#c8102e'; q.fillRect(0, 70, 120, 20); q.fillRect(50, 0, 20, 160); for (let i = 0; i < 4; i++) { q.fillStyle = i % 2 ? '#ffffff' : '#c8102e'; q.fillRect(120, i * 40, 120, 40); } }, -24.7, -1.5); }
+    // ---------- Palazzo dei Banchi (right): the famous portico — real columns and arches, shops glowing inside ----------
+    const portico = (len, n, H, archH, depth, wallCol, shopFn) => { const P = new THREE.Group(); const aw = len / n;
+      const ft = canvasTex(1536, 512, (q, w, h) => { q.fillStyle = wallCol; q.fillRect(0, 0, w, h); const r = mulberry32(len | 0); for (let i = 0; i < 500; i++) { q.fillStyle = `rgba(${r() < .5 ? '120,60,30' : '255,230,190'},${r() * 0.07})`; q.fillRect(r() * w, r() * h, 10 + r() * 60, 6 + r() * 30); } });
+      const front = wallWithHoles(len, H, 0.9, sh => { for (let i = 0; i < n; i++) ARCH(sh, -len / 2 + i * aw + aw * 0.12, 0, aw * 0.76, archH); }, new THREE.MeshStandardMaterial({ map: ft, roughness: 0.9 }), ft); P.add(front);
+      for (let i = 0; i <= n; i++) { const x = -len / 2 + i * aw; addM(P, new THREE.CylinderGeometry(0.42, 0.48, archH - aw * 0.38, 14), M('#e6d2b4', { roughness: 0.6 }), x, (archH - aw * 0.38) / 2, 0.15); addM(P, new THREE.BoxGeometry(1.15, 0.4, 1.15), M('#dcc6a6'), x, archH - aw * 0.38 + 0.2, 0.15); addM(P, new THREE.BoxGeometry(1.1, 0.35, 1.1), M('#d0b898'), x, 0.18, 0.15); }
+      addM(P, new THREE.PlaneGeometry(len, depth), M('#5a3a26', { roughness: 0.9 }), 0, archH + 0.05, -depth / 2).rotation.x = Math.PI / 2;    // portico ceiling
+      const shop = addM(P, new THREE.PlaneGeometry(len, archH + 0.2), new THREE.MeshStandardMaterial({ roughness: 0.8, map: canvasTex(2048, 256, shopFn), emissive: '#ffffff', emissiveMap: canvasTex(2048, 256, (q, w, h) => { q.fillStyle = '#000'; q.fillRect(0, 0, w, h); shopFn(q, w, h, true); }), emissiveIntensity: 0.55 }), 0, (archH + 0.2) / 2, -depth);
+      addM(P, new THREE.PlaneGeometry(len, depth), M('#8a7a68', { roughness: 0.8 }), 0, 0.03, -depth / 2).rotation.x = -Math.PI / 2;
+      // lamps hanging in the arches
+      const lamps = []; for (let i = 0; i < n; i++) { const x = -len / 2 + (i + 0.5) * aw; addM(P, new THREE.CylinderGeometry(0.02, 0.02, 1.2, 4), M('#222'), x, archH - 0.6, -depth / 2); lamps.push(addM(P, new THREE.SphereGeometry(0.28, 10, 8), M('#ffe2a8', { emissive: '#ffb050', emissiveIntensity: 1.2 }), x, archH - 1.3, -depth / 2)); }
+      // upper floors: windows with green shutters, cornice, eaves
+      for (let i = 0; i < n; i++) { const x = -len / 2 + (i + 0.5) * aw; [archH + 2.4, archH + 5.6].forEach((y, k) => { addM(P, new THREE.PlaneGeometry(1.2, 2.0), glassM, x, y, 0.02); [-1, 1].forEach(sx => { const sh = addM(P, new THREE.BoxGeometry(0.62, 2.1, 0.08), M('#3a5a3a', { roughness: 0.7 }), x + sx * (0.95 + (k ? 0.1 : 0)), y, 0.12); sh.rotation.y = sx * (k ? 0.5 : 0.15); }); addM(P, new THREE.BoxGeometry(1.7, 0.18, 0.35), M('#e6d2b4'), x, y - 1.15, 0.15); addM(P, new THREE.BoxGeometry(1.6, 0.3, 0.2), M('#e6d2b4'), x, y + 1.15, 0.1); }); }
+      addM(P, new THREE.BoxGeometry(len + 0.4, 0.4, 0.6), M('#e6d2b4'), 0, archH + 0.6, 0.2); addM(P, new THREE.BoxGeometry(len + 1, 0.5, 1.6), M('#8a4a2e'), 0, H + 0.1, 0.4);
+      addM(P, new THREE.BoxGeometry(len, H, 6), M(wallCol), 0, H / 2, -depth - 3);
+      return { P, lamps }; };
+    const shopsBanchi = (q, w, h, glow) => { const names = ['SALUMERIA', 'GELATERIA', 'OSTERIA', 'TABACCHI', 'LIBRERIA', 'BAR', 'FARMACIA', 'PASTA FRESCA', 'CAFFÈ', 'MODA', 'TORTELLINI', 'VINI'];
+      const n = 14, aw = w / n; for (let i = 0; i < n; i++) { const x = i * aw; if (!glow) { q.fillStyle = '#c89a68'; q.fillRect(x, 0, aw, h); }
+        q.fillStyle = glow ? '#ffb860' : '#3a2a1c'; q.fillRect(x + aw * 0.18, h * 0.28, aw * 0.64, h * 0.66); if (!glow) { q.fillStyle = '#ffd8a0'; q.fillRect(x + aw * 0.22, h * 0.32, aw * 0.56, h * 0.58); q.fillStyle = 'rgba(80,40,20,.45)'; for (let k = 0; k < 4; k++) q.fillRect(x + aw * 0.25 + k * aw * 0.13, h * 0.4, aw * 0.08, h * 0.3 * (0.5 + (k % 2) * 0.5)); }
+        q.fillStyle = glow ? '#000' : '#2a2a2a'; q.fillRect(x + aw * 0.12, h * 0.1, aw * 0.76, h * 0.13); q.fillStyle = glow ? '#ffd890' : '#f4d8a0'; q.font = 'bold 22px Georgia, serif'; q.textAlign = 'center'; q.fillText(names[i % names.length], x + aw / 2, h * 0.2); } };
+    let banLamps; { const { P, lamps } = portico(62, 14, 16, 7.4, 5, '#d99a5a', shopsBanchi); P.position.set(27, 0, -4); P.rotation.y = -Math.PI / 2; st.add(P); banLamps = lamps; }
+    // ---------- Palazzo del Podestà (behind the camera): brick portico + the Arengo tower ----------
+    { const { P, lamps } = portico(62, 12, 16, 7.4, 5, '#b46a40', shopsBanchi); P.position.set(0, 0, 36); P.rotation.y = Math.PI; st.add(P); P.add(battlements(62, 1.45, 16.3, (t, x, y) => t.position.set(x, y, 0.4), M('#a65632')));
+      addM(st, new THREE.BoxGeometry(6, 34, 6), new THREE.MeshStandardMaterial({ map: brickTex(128, 512, '#9a4a2a', 61, 10), roughness: 0.95 }), 0, 17, 44); addM(st, new THREE.BoxGeometry(6.6, 1, 6.6), M('#e0cdb0'), 0, 34.5, 44); }
+    // ---------- the Fountain of Neptune ----------
+    const NX = -19.4, NZ = 3.6, NS = 0.8, fy = face(NX, NZ); const nep = new THREE.Group(); nep.position.set(NX, 0, NZ); nep.rotation.y = fy; nep.scale.setScalar(NS); st.add(nep);
+    const bronze = M('#5a4a2c', { metalness: 0.65, roughness: 0.38 }), marbleW = M('#ece2d4', { roughness: 0.45 }), redMar = M('#b88470', { roughness: 0.45 });
+    { const oct = (r, h, mat, y) => addM(nep, new THREE.CylinderGeometry(r, r * 1.02, h, 8), mat, 0, y, 0);
+      oct(6.4, 0.3, marbleW, 0.15); oct(5.9, 0.3, marbleW, 0.45); addM(nep, new THREE.CylinderGeometry(5.2, 5.2, 1.3, 8, 1, true), redMar, 0, 1.25, 0); addM(nep, new THREE.TorusGeometry(5.2, 0.22, 6, 8), marbleW, 0, 1.92, 0).rotation.x = Math.PI / 2;
+      // tiered pedestal with corner sirens and putti
+      addM(nep, new THREE.BoxGeometry(3.2, 2.6, 3.2), marbleW, 0, 2.8, 0); addM(nep, new THREE.BoxGeometry(3.8, 0.4, 3.8), redMar, 0, 4.3, 0); addM(nep, new THREE.BoxGeometry(2.6, 2.2, 2.6), marbleW, 0, 5.6, 0); addM(nep, new THREE.BoxGeometry(3.2, 0.4, 3.2), redMar, 0, 6.9, 0);
+      for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2 + Math.PI / 4, cx = Math.cos(a) * 2.1, cz = Math.sin(a) * 2.1; const s = new THREE.Group(); s.position.set(cx, 2.0, cz); s.rotation.y = -a + Math.PI / 2; nep.add(s);
+        addM(s, new THREE.SphereGeometry(0.34, 12, 10), bronze, 0, 0.7, 0).scale.set(1, 1.2, 0.8); addM(s, new THREE.SphereGeometry(0.2, 12, 10), bronze, 0, 1.25, 0); const tl = addM(s, new THREE.ConeGeometry(0.22, 1.2, 8), bronze, 0, 0.2, -0.2); tl.rotation.x = 2.4;
+        [-1, 1].forEach(sx => addM(s, new THREE.SphereGeometry(0.1, 8, 6), bronze, sx * 0.13, 0.78, 0.25)); s.userData.spout = new THREE.Vector3(0, 0.78, 0.3);
+        const pu = new THREE.Group(); pu.position.set(Math.cos(a) * 1.5, 7.1, Math.sin(a) * 1.5); nep.add(pu); addM(pu, new THREE.SphereGeometry(0.26, 10, 8), bronze, 0, 0.3, 0); addM(pu, new THREE.SphereGeometry(0.16, 10, 8), bronze, 0, 0.7, 0); const dol = addM(pu, new THREE.ConeGeometry(0.16, 0.7, 8), bronze, 0.25, 0.2, 0.1); dol.rotation.z = -1.2; }
+      // Neptune himself: broad bronze body, beard, the trident up in one hand, the other arm out over the water
+      const N = new THREE.Group(); N.position.set(0, 7.1, 0); nep.add(N);
+      N.scale.setScalar(1.12);
+      [-1, 1].forEach(s => { const th = addM(N, new THREE.CylinderGeometry(0.36, 0.26, 1.7, 14), bronze, s * 0.34, 0.85, s * 0.14); th.rotation.x = s * 0.2; th.rotation.z = -s * 0.06; addM(N, new THREE.SphereGeometry(0.3, 12, 10), bronze, s * 0.34, 1.7, s * 0.04); addM(N, new THREE.SphereGeometry(0.2, 10, 8), bronze, s * 0.36, 0.02, s * 0.3).scale.set(0.8, 0.5, 1.4); });
+      addM(N, new THREE.SphereGeometry(0.56, 16, 12), bronze, 0, 1.95, 0).scale.set(1.15, 0.8, 0.9); addM(N, new THREE.CylinderGeometry(0.72, 0.5, 1.5, 16), bronze, 0, 2.55, 0); addM(N, new THREE.SphereGeometry(0.74, 18, 14), bronze, 0, 3.2, 0.02).scale.set(1.2, 0.72, 0.85);
+      [-1, 1].forEach(s => { addM(N, new THREE.SphereGeometry(0.32, 12, 10), bronze, s * 0.82, 3.35, 0); addM(N, new THREE.SphereGeometry(0.26, 12, 10), bronze, s * 0.28, 3.25, 0.5).scale.set(1, 0.7, 0.5); });
+      addM(N, new THREE.CylinderGeometry(0.2, 0.24, 0.32, 10), bronze, 0, 3.7, 0); addM(N, new THREE.SphereGeometry(0.42, 16, 12), bronze, 0, 4.08, 0.02); addM(N, new THREE.ConeGeometry(0.32, 0.62, 12), bronze, 0, 3.72, 0.16).rotation.x = Math.PI; addM(N, new THREE.SphereGeometry(0.45, 14, 10, 0, Math.PI * 2, 0, 1.15), bronze, 0, 4.15, -0.04);
+      const aL = new THREE.Group(); aL.position.set(-0.86, 3.35, 0); N.add(aL); addM(aL, new THREE.CylinderGeometry(0.2, 0.15, 1.5, 12), bronze, 0, 0.65, 0); addM(aL, new THREE.SphereGeometry(0.17, 10, 8), bronze, -0.04, 1.42, 0); aL.rotation.z = 0.35; addM(aL, new THREE.CylinderGeometry(0.06, 0.06, 6.4, 8), bronze, -0.05, 1.4, 0); [-0.32, 0, 0.32].forEach(k => addM(aL, new THREE.ConeGeometry(0.08, 0.6, 6), bronze, -0.05 + k, 4.7, 0)); addM(aL, new THREE.BoxGeometry(0.74, 0.1, 0.1), bronze, -0.05, 4.35, 0);
+      const aR = new THREE.Group(); aR.position.set(0.86, 3.35, 0); N.add(aR); addM(aR, new THREE.CylinderGeometry(0.2, 0.15, 1.6, 12), bronze, 0, -0.7, 0); addM(aR, new THREE.SphereGeometry(0.17, 10, 8), bronze, 0, -1.55, 0).scale.set(1, 0.6, 1.4); aR.rotation.z = 1.9; aR.rotation.y = -0.5;
+      const water = addM(nep, new THREE.CylinderGeometry(5.05, 5.05, 0.08, 32), new THREE.MeshStandardMaterial({ color: '#4a9ab0', roughness: 0.05, metalness: 0.35, transparent: true, opacity: 0.88 }), 0, 1.6, 0); g.userData.water = water; }
+    // fountain water: an instanced pool of droplets arcing from the sirens and down the pedestal
+    const DROPS = 220, drops = new THREE.InstancedMesh(new THREE.SphereGeometry(0.06, 6, 4), new THREE.MeshBasicMaterial({ color: '#d6eef4', transparent: true, opacity: 0.85 }), DROPS); g.add(drops);
+    const dropS = []; for (let i = 0; i < DROPS; i++) dropS.push({ k: i % 4, ph: Math.random() });
+    // ---------- café life: tables, chairs, cream umbrellas with burgundy trim, spritz on the tables ----------
+    const chairM = M('#2a2a2a', { metalness: 0.4, roughness: 0.5 }), seatM = M('#7a2a2a', { roughness: 0.8 });
+    const chair = (p, x, z, ry) => { const c = new THREE.Group(); c.position.set(x, 0, z); c.rotation.y = ry; p.add(c); [[-0.22, -0.22], [0.22, -0.22], [-0.22, 0.22], [0.22, 0.22]].forEach(([a, b]) => addM(c, new THREE.CylinderGeometry(0.03, 0.03, 0.9, 5), chairM, a, 0.45, b)); addM(c, new THREE.CylinderGeometry(0.3, 0.3, 0.06, 14), seatM, 0, 0.92, 0); addM(c, new THREE.TorusGeometry(0.26, 0.03, 5, 14, Math.PI), chairM, 0, 1.3, -0.24); };
+    const umbTex = canvasTex(256, 64, (q, w, h) => { q.fillStyle = '#f2e8d4'; q.fillRect(0, 0, w, h); q.fillStyle = '#7a1e2a'; q.fillRect(0, h - 14, w, 14); for (let i = 0; i < 16; i++) { q.beginPath(); q.arc(i * 16 + 8, h - 14, 8, 0, Math.PI); q.fill(); } });
+    const umbrellas = []; for (let k = 0; k < 4; k++) { const x = 19.8, z = -15 + k * 7.6, T = new THREE.Group(); T.position.set(x, 0, z); st.add(T);
+      addM(T, new THREE.CylinderGeometry(0.06, 0.06, 4.2, 8), M('#5a3a22'), 0, 2.1, 0); const um = addM(g, new THREE.ConeGeometry(2.8, 0.9, 12, 1, true), new THREE.MeshStandardMaterial({ map: umbTex, side: THREE.DoubleSide, roughness: 0.85 }), x, 4.15, z); umbrellas.push(um);
+      [[-1.1, 0.4], [1.0, -0.6]].forEach(([dx, dz], j) => { addM(T, new THREE.CylinderGeometry(0.05, 0.08, 1.05, 8), chairM, dx, 0.52, dz); addM(T, new THREE.CylinderGeometry(0.42, 0.42, 0.05, 16), marbleW, dx, 1.06, dz); [0, 1.6, 3.2].forEach(a => chair(T, dx + Math.cos(a + j) * 0.75, dz + Math.sin(a + j) * 0.75, -a - j + Math.PI / 2));
+        addM(T, new THREE.CylinderGeometry(0.07, 0.05, 0.18, 10), M('#ff6a1a', { transparent: true, opacity: 0.85, roughness: 0.1, emissive: '#7a2a00' }), dx + 0.15, 1.18, dz); addM(T, new THREE.CylinderGeometry(0.07, 0.05, 0.18, 10), M('#ff6a1a', { transparent: true, opacity: 0.85, roughness: 0.1, emissive: '#7a2a00' }), dx - 0.15, 1.18, dz + 0.1); addM(T, new THREE.SphereGeometry(0.03, 6, 5), M('#2a8a2a'), dx + 0.15, 1.3, dz); }); }
+    // bikes along the town hall, a red Vespa, lampposts, planters, a newsstand
+    const bc = ['#1a1a1a', '#c8202a', '#2a5ca8', '#e8dcc4', '#2a7a4a']; for (let k = 0; k < 7; k++) mkBike(st, -22.5, -23 + k * 2.1, Math.PI / 2 + (R() - 0.5) * 0.2, bc[k % 5]);
+    { const V = new THREE.Group(); V.position.set(-11, 0, 13.2); V.rotation.y = 1.2; st.add(V); const red = M('#c8141e', { metalness: 0.35, roughness: 0.25 }), cr = M('#d8d8d8', { metalness: 0.9, roughness: 0.2 }), tire = M('#151515');
+      [-0.75, 0.75].forEach(z => { const w = addM(V, new THREE.TorusGeometry(0.3, 0.11, 8, 18), tire, 0, 0.32, z); w.rotation.y = Math.PI / 2; });
+      addM(V, new THREE.BoxGeometry(0.6, 0.55, 1.0), red, 0, 0.7, -0.35); addM(V, new THREE.SphereGeometry(0.42, 14, 10), red, 0, 0.75, -0.45).scale.set(0.8, 0.7, 1.3); addM(V, new THREE.BoxGeometry(0.45, 0.12, 0.8), M('#2a1a12', { roughness: 0.7 }), 0, 1.05, -0.35);
+      addM(V, new THREE.BoxGeometry(0.5, 0.8, 0.12), red, 0, 0.72, 0.55).rotation.x = -0.25; addM(V, new THREE.BoxGeometry(0.4, 0.1, 0.6), red, 0, 0.42, 0.2); addM(V, new THREE.CylinderGeometry(0.05, 0.05, 0.9, 6), cr, 0, 1.15, 0.62).rotation.x = -0.25; addM(V, new THREE.CylinderGeometry(0.03, 0.03, 0.9, 6), cr, 0, 1.56, 0.68).rotation.z = Math.PI / 2; addM(V, new THREE.SphereGeometry(0.12, 10, 8), M('#fff8e0', { emissive: '#ffe0a0', emissiveIntensity: 0.6 }), 0, 1.38, 0.74); }
+    const lampM = M('#1e1e1e', { metalness: 0.5, roughness: 0.4 }), lampG = M('#ffe4b0', { emissive: '#ffb860', emissiveIntensity: 1.3 }); const lampLights = [];
+    [[-16, 12.5], [16.5, 12.5], [-15.5, -13.5], [15.5, -13.5]].forEach(([x, z]) => { addM(st, new THREE.CylinderGeometry(0.12, 0.2, 4.6, 10), lampM, x, 2.3, z); addM(st, new THREE.CylinderGeometry(0.28, 0.32, 0.4, 10), lampM, x, 0.2, z); addM(st, new THREE.CylinderGeometry(0.4, 0.22, 0.9, 6), lampG, x, 5.0, z); addM(st, new THREE.ConeGeometry(0.5, 0.45, 6), lampM, x, 5.65, z); addM(st, new THREE.SphereGeometry(0.08, 6, 5), lampM, x, 5.95, z); });
+    [[-14.6, -10.4], [14.6, -10.4], [14.6, 9], [-10.5, -14.5]].forEach(([x, z], i) => { addM(st, new THREE.CylinderGeometry(0.7, 0.55, 0.8, 14), M('#9a5a3a'), x, 0.4, z); const r2 = mulberry32(i + 3); for (let k = 0; k < 9; k++) addM(st, new THREE.SphereGeometry(0.22, 8, 6), M(k % 3 ? '#3a6a2a' : ['#e0242a', '#f0a8c8', '#ffffff'][i % 3]), x + (r2() - 0.5) * 0.9, 0.95 + r2() * 0.3, z + (r2() - 0.5) * 0.9); });
+    { const K = new THREE.Group(); K.position.set(19, 0, 12.5); K.rotation.y = face(19, 12.5); st.add(K); const kg = M('#2e5a3e', { roughness: 0.6 }); addM(K, new THREE.BoxGeometry(2.8, 2.6, 2), kg, 0, 1.3, 0); addM(K, new THREE.BoxGeometry(3.4, 0.25, 2.6), kg, 0, 2.75, 0); addM(K, new THREE.BoxGeometry(2.4, 0.5, 0.05), M('#f4e8c8'), 0, 2.2, 1.03);
+      addM(K, new THREE.PlaneGeometry(2.6, 1.3), new THREE.MeshStandardMaterial({ map: canvasTex(256, 128, (q, w, h) => { q.fillStyle = '#efe6d6'; q.fillRect(0, 0, w, h); const r2 = mulberry32(7); for (let i = 0; i < 14; i++) { q.fillStyle = ['#c8202a', '#2a5ca8', '#f2c418', '#2a7a4a', '#1a1a1a'][i % 5]; q.fillRect(6 + (i % 7) * 35, 8 + Math.floor(i / 7) * 60, 30, 50); } q.fillStyle = '#c8202a'; q.font = 'bold 20px sans-serif'; q.fillText('EDICOLA', 80, 124); }), roughness: 0.8 }), 0, 1.15, 1.03); }
+    // pigeons strutting and pecking near the box
+    const pigeons = []; for (let i = 0; i < 10; i++) { const p = mkPigeon(); p.scale.setScalar(0.72); const bd = p.userData.bird; if (bd && bd.userData.wings) bd.userData.wings.forEach(w => w.scale.set(0.42, 1, 0.32)); Object.assign(p.userData, { cx: [-11, -8, -4, 3, 7, 10, -6, 1, 9, -10][i], cz: 10.4 + (i % 3) * 0.9, p: i }); g.add(p); pigeons.push(p); }
+    // swifts circling the Asinelli tower
+    const swifts = []; for (let i = 0; i < 9; i++) { const b = mkBird('#3a2a1a', 0.9); b.userData.k = i; g.add(b); swifts.push(b); }
+    mergeStatic(st);
+    let lastBong = -1;
+    mapTick = (t, dt) => {
+      // real time on the clock tower
+      const d = new Date(), H = d.getHours() % 12 + d.getMinutes() / 60, Mi = d.getMinutes() + d.getSeconds() / 60; if (g.userData.clock) { g.userData.clock.hh.rotation.z = -H / 12 * Math.PI * 2; g.userData.clock.mh.rotation.z = -Mi / 60 * Math.PI * 2; }
+      if (d.getMinutes() === 0 && d.getHours() !== lastBong && d.getSeconds() < 2) { lastBong = d.getHours(); if (typeof templeBong === 'function' && actx && !window.__mute && state.map === 'bologna') { const n = d.getHours() % 12 || 12; for (let i = 0; i < Math.min(n, 6); i++) setTimeout(() => tone('sine', 330, 328, 2.4, 0.06), i * 1600); } }
+      if (g.userData.bell) g.userData.bell.rotation.z = d.getMinutes() === 0 && d.getSeconds() < 12 ? Math.sin(t * 4) * 0.35 : 0;
+      // fountain
+      const T0 = new THREE.Object3D();
+      for (let i = 0; i < DROPS; i++) { const s = dropS[i], u = (t * 0.9 + s.ph) % 1; const a = s.k * Math.PI / 2 + Math.PI / 4 + fy; let x, y, z;
+        if (i % 3) { const ox = Math.cos(a) * 2.4, oz = Math.sin(a) * 2.4, dx = Math.cos(a) * 2.2, dz = Math.sin(a) * 2.2; x = ox + dx * u; z = oz + dz * u; y = 2.8 + 1.6 * u - 4.4 * u * u; }
+        else { const ox = Math.cos(a) * 1.4, oz = Math.sin(a) * 1.4; x = ox * (1 + u * 0.6); z = oz * (1 + u * 0.6); y = 7.0 - 5.5 * u * u; }
+        y = Math.max(1.6, y); T0.position.set(NX + x * NS, y * NS, NZ + z * NS); T0.scale.setScalar(y < 1.7 ? 0.01 : 1); T0.updateMatrix(); drops.setMatrixAt(i, T0.matrix); }
+      drops.instanceMatrix.needsUpdate = true; if (g.userData.water) g.userData.water.material.opacity = 0.84 + 0.05 * Math.sin(t * 3);
+      flags.forEach((f, k) => { const a = f.geometry.attributes.position, b = f.userData.base; for (let i = 0; i < a.count; i++) { const x = b[i * 3]; a.setZ(i, Math.sin(x * 2.6 - t * 4.2 + k) * 0.16 * (x / 2.4)); } a.needsUpdate = true; });
+      pigeons.forEach(p => { const u = p.userData; p.position.set(u.cx + Math.sin(t * 0.3 + u.p) * 1.5, 0, u.cz + Math.cos(t * 0.25 + u.p * 2) * 1.2); p.rotation.y = Math.atan2(Math.sin(t * 0.25 + u.p * 2) * 0.3, Math.cos(t * 0.3 + u.p) * 0.45); peck(p, t, u.p * 1.7); });
+      swifts.forEach(b => { const k = b.userData.k, a = t * (0.45 + k * 0.03) + k * 0.7, rr = 9 + (k % 3) * 3; b.position.set(52 + Math.cos(a) * rr, 62 + (k % 4) * 4 + Math.sin(t + k) * 2, -74 + Math.sin(a) * rr); b.rotation.y = -a; if (b.userData.wings) b.userData.wings.forEach((w, i) => w.rotation.z = (i ? 1 : -1) * Math.sin(t * 14 + k) * 0.6); });
+      clouds.forEach((c, i) => { c.position.x += dt * 0.6; if (c.position.x > 160) c.position.x = -160; });
+      umbrellas.forEach((u, i) => u.rotation.z = Math.sin(t * 0.9 + i) * 0.015);
+      banLamps.forEach((l, i) => l.material.emissiveIntensity = 1.15 + 0.08 * Math.sin(t * 7 + i * 3));
+    };
+    return { bg: '#f0c8a0', fog: [60, 175], hemi: ['#ffe9cc', '#7a5a42', 0.66], sun: ['#ffd29a', 1.15], pendant: 0, ground: 'piazza', groundRough: 0.85 };
   },
   morocco(g) {
     const wallTex = facade(512, 256, '#c46a45', (q, w, h) => { q.fillStyle = 'rgba(80,30,15,0.25)'; for (let i = 0; i < 60; i++) q.fillRect(Math.random() * w, Math.random() * h, 3, 3); });
@@ -3502,9 +3651,47 @@ push('party',
   () => { const db = new THREE.Mesh(new THREE.IcosahedronGeometry(1.1, 1), mstd('#e8eef4', { metalness: 1, roughness: 0.05, flatShading: true, envMap: window.__env })); evAdd(db); const spots = []; for (let i = 0; i < 10; i++) { const sp = evAdd(new THREE.Mesh(new THREE.CircleGeometry(0.6, 16), new THREE.MeshBasicMaterial({ color: ['#ff3ac8', '#3ae8ff', '#ffd84a', '#7aff5a'][i % 4], transparent: true, opacity: 0.35, depthWrite: false }))); sp.rotation.x = -Math.PI / 2; spots.push(sp); }
     return { dur: 12, tick(u, t) { const d = u < 0.15 ? u / 0.15 : u > 0.85 ? (1 - u) / 0.15 : 1; db.position.set(0, 13 - d * 6.5, -2); db.rotation.y = t * 0.8; spots.forEach((s2, i) => { const a = t * 0.5 + i / 10 * Math.PI * 2; s2.position.set(Math.cos(a) * (7 + (i % 3) * 3), 0.03, -2 + Math.sin(a) * (6 + (i % 3) * 2)); s2.material.opacity = 0.35 * d; }); } }; },
 );
+// a red Vespa (used by the Bologna events)
+function mkVespa() { const V = new THREE.Group(), red = mstd('#c8141e', { metalness: 0.35, roughness: 0.25 }), cr = mstd('#d8d8d8', { metalness: 0.9, roughness: 0.2 }), tire = mstd('#151515');
+  [-0.75, 0.75].forEach(z => { const w = addM(V, new THREE.TorusGeometry(0.3, 0.11, 8, 18), tire, 0, 0.32, z); w.rotation.y = Math.PI / 2; });
+  addM(V, new THREE.BoxGeometry(0.6, 0.55, 1.0), red, 0, 0.7, -0.35); addM(V, new THREE.SphereGeometry(0.42, 14, 10), red, 0, 0.75, -0.45).scale.set(0.8, 0.7, 1.3); addM(V, new THREE.BoxGeometry(0.45, 0.12, 0.9), mstd('#2a1a12', { roughness: 0.7 }), 0, 1.05, -0.35);
+  addM(V, new THREE.BoxGeometry(0.5, 0.8, 0.12), red, 0, 0.72, 0.55).rotation.x = -0.25; addM(V, new THREE.BoxGeometry(0.4, 0.1, 0.6), red, 0, 0.42, 0.2); addM(V, new THREE.CylinderGeometry(0.05, 0.05, 0.9, 6), cr, 0, 1.15, 0.62).rotation.x = -0.25; addM(V, new THREE.CylinderGeometry(0.03, 0.03, 0.9, 6), cr, 0, 1.56, 0.68).rotation.z = Math.PI / 2; addM(V, new THREE.SphereGeometry(0.12, 10, 8), mstd('#fff8e0', { emissive: '#ffe0a0', emissiveIntensity: 0.6 }), 0, 1.38, 0.74);
+  V.scale.setScalar(1.35); return V; }
 push('bologna',
   () => { const s = LR(); return evGroupWalk(5, (i, a, b) => evWalker(i === 0 ? { hat: 'none', outfit: 'tourist', add: G => { const fl = new THREE.Mesh(new THREE.PlaneGeometry(0.6, 0.4), new THREE.MeshBasicMaterial({ color: '#ffd84a', side: THREE.DoubleSide })); fl.position.set(0, 0.9, 0); G.arms[1].hand.add(fl); addM(G.arms[1].hand, new THREE.CylinderGeometry(0.02, 0.02, 1.4, 4), mstd('#333'), 0, 0.3, 0); } } : { outfit: 'tourist' }, a, b, 14), [s * 26, 0, 14], [-s * 26, 0, 16], 14); },
   () => { for (let k = 0; k < 6; k++) tone('triangle', [392, 330, 294, 262][k % 4], [392, 330, 294, 262][k % 4] * 0.99, 1.4, 0.06, k * 0.6); return evFlock(14, () => mkBird('#f4f4f2', 1.1), [0, 22, -32], [-30, 16, 20], 9, 6); },
+  // a fresh graduate (laureato) with his laurel wreath, spraying prosecco, two friends throwing confetti — "Dottore! Dottore!"
+  () => { const s = LR(); let last = 0, said = false, bottle = null;
+    return evGroupWalk(3, (i, a, b) => evWalker({ s: 1.45, sp: 7, add: G => {
+        if (i === 0) { const wr = new THREE.Group(); wr.position.set(0, 0.34, 0); G.head.add(wr); const lm = mstd('#3f7a2a', { roughness: 0.6 }); for (let k = 0; k < 18; k++) { const a2 = k / 18 * Math.PI * 2, lf = new THREE.Mesh(new THREE.SphereGeometry(0.07, 6, 5), lm); lf.scale.set(1.6, 0.5, 0.7); lf.position.set(Math.cos(a2) * 0.3, 0, Math.sin(a2) * 0.3); lf.rotation.y = -a2; wr.add(lf); } const rib = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.4, 0.02), mstd('#c8102e')); rib.position.set(0, -0.2, -0.32); wr.add(rib);
+          const bt = new THREE.Group(); bt.position.set(0, -0.15, 0.15); G.arms[1].hand.add(bt); bt.add(new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 0.42, 12), mstd('#1f4a2a', { roughness: 0.2 }))); const nk = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.08, 0.2, 10), mstd('#e0c060', { metalness: 0.6 })); nk.position.y = 0.3; bt.add(nk); bottle = bt; G.arms[1].rotation.x = -2.3; }
+        else { const hat = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.42, 12), mstd(i === 1 ? '#c8102e' : '#ffd84a')); hat.position.set(0, 0.5, 0); G.head.add(hat); } }, armsUp: i === 0 },
+      a, b, 15, (G, u, t) => {
+        if (i === 0 && bottle) { G.arms[1].rotation.x = -2.4 + 0.25 * Math.sin(t * 6); if (t - last > 0.12) { last = t; const p = wpos(bottle).add(new THREE.Vector3(0, 0.35, 0)); spawnParts(p, 4, { colors: ['#fff8e0', '#f4e8b0', '#ffffff'], size: 0.05, speed: 2.6, up: 3.2, life: 0.9, gravity: 9 }); } if (!said && u > 0.15) { said = true; if (actx && !window.__mute) { tone('square', 900, 200, 0.12, 0.12); } speak('Dottore! Dottore!', 1.3, 1.2); } }
+        if (i > 0) { G.arms.forEach((A, k) => A.rotation.x = -2.6 + 0.5 * Math.sin(t * 9 + k)); if (Math.random() < 0.08) spawnParts(wpos(G.arms[0].hand).add(new THREE.Vector3(0, 0.3, 0)), 6, { colors: ['#c8102e', '#ffffff', '#ffd84a', '#2a7a4a'], size: 0.05, shape: 'plane', speed: 1.6, up: 2.5, life: 1.6, gravity: 3 }); } }),
+      [s * 24, 0, 8.2], [-s * 24, 0, 8.2], 1.6); },
+  // two goblins on a red Vespa buzz across the piazza, beep beep
+  () => { const V = mkVespa(), r1 = mkGobRider(), r2 = mkGobRider(); r1.root.position.set(0, 0.62, 0.05); r2.root.position.set(0, 0.66, -0.55); r1.root.rotation.y = r2.root.rotation.y = 0; [r1, r2].forEach(R => { R.root.scale.setScalar(1.05); R.legs.forEach(l => l.rotation.x = -1.2); }); r1.arms.forEach(a => a.rotation.x = -1.3); r2.arms.forEach(a => a.rotation.x = -0.8); V.add(r1.root); V.add(r2.root);
+    const W = new THREE.Group(); W.add(V); V.rotation.y = Math.PI / 2; let beeped = 0; const s = LR();
+    if (actx && !window.__mute) { const o = actx.createOscillator(), gg = actx.createGain(); o.type = 'sawtooth'; o.frequency.value = 95; gg.gain.value = 0.0001; o.connect(gg).connect(actx.destination); o.start(); gg.gain.exponentialRampToValueAtTime(0.03, actx.currentTime + 1); gg.gain.setValueAtTime(0.03, actx.currentTime + 6); gg.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 7.5); o.stop(actx.currentTime + 7.6); }
+    return evAcross(W, [s * 26, 0, 9.4], [-s * 26, 0, 9.4], 7.5, { raw: true, each: (o, u, t) => { V.rotation.z = Math.sin(t * 3) * 0.05; r1.head.rotation.y = Math.sin(t * 2) * 0.4; if (u > 0.4 && !beeped) { beeped = 1; if (actx && !window.__mute) { tone('square', 520, 520, 0.14, 0.08); tone('square', 520, 520, 0.14, 0.08, 0.22); } } } }); },
+  // an accordion busker sets up by the fountain and plays a little valzer
+  () => { const G = buildGoblin({ skin: SKINS[Math.floor(Math.random() * SKINS.length)], eye: '#ffe14d', hat: 'tophat', outfit: 'none', size: 1.2 }); G.root.scale.setScalar(1.5);
+    const acc = new THREE.Group(); acc.position.set(0, 0.62, 0.42); G.body.add(acc); const bel = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.42, 0.22, 6, 1, 1), mstd('#c8202a', { roughness: 0.4 })); acc.add(bel); [-1, 1].forEach(s2 => { const k = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.46, 0.26), mstd(s2 < 0 ? '#f4f0e8' : '#1a1a1a', { roughness: 0.3 })); k.position.x = s2 * 0.32; acc.add(k); });
+    const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 0.12, 14), mstd('#3a2a1a')); hat.position.set(0.9, 0.06, 0.6); G.root.add(hat);
+    const W = new THREE.Group(); W.add(G.root); const P = [-9.2, 0, 1.5]; const mel = [67, 71, 74, 79, 78, 76, 74, 71, 72, 76, 79, 84, 83, 81, 79, 76]; let beat = -1;
+    return evAcross(W, P, P, 22, { raw: true, each: (o, u, t) => { o.rotation.y = Math.atan2(-P[0], 17 - P[2]); const b = Math.floor(t / 0.36); const sq = Math.sin(t * Math.PI / 0.72); bel.scale.x = 1 + 0.45 * sq; G.arms[0].rotation.set(-1.2, 0, -0.5 - 0.2 * sq); G.arms[1].rotation.set(-1.2, 0, 0.5 + 0.2 * sq); G.head.rotation.z = 0.15 * Math.sin(t * 2.2); G.body.rotation.z = 0.06 * Math.sin(t * 2.2);
+      if (b !== beat && u < 0.96) { beat = b; if (actx && !window.__mute && state.map === 'bologna') { const m = mel[b % mel.length], f = 440 * Math.pow(2, (m - 69) / 12); tone('sawtooth', f, f, 0.32, 0.022); tone('square', f * 1.005, f * 1.005, 0.32, 0.012); if (b % 3 === 0) tone('triangle', f / 4, f / 4, 0.3, 0.05); }
+        if (b % 2 === 0) spawnParts(wpos(acc).add(new THREE.Vector3(0, 0.6, 0)), 1, { colors: ['#ffd84a'], size: 0.09, shape: 'plane', speed: 0.6, up: 1.4, life: 1.4, gravity: -0.6 }); } } }); },
+  // a nonna with her rolling pin chases the goblin who stole her tortellini
+  () => { const s = LR(); let yelled = false;
+    return evGroupWalk(2, (i, a, b) => evWalker({ s: i ? 1.3 : 1.45, sp: i ? 10 : 12, add: G => {
+        if (i === 0) { const tor = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.13, 10, 18, Math.PI * 1.6), mstd('#f2d27a', { roughness: 0.6 })); tor.rotation.x = Math.PI / 2; tor.position.set(0, -0.1, 0.25); G.arms[1].hand.add(tor); G.arms[1].rotation.x = -1.6; }
+        else { const bun = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), mstd('#d8d8d8')); bun.position.set(0, 0.42, -0.1); G.head.add(bun); const hair = new THREE.Mesh(new THREE.SphereGeometry(0.36, 14, 10, 0, Math.PI * 2, 0, 1.3), mstd('#cfcfcf')); hair.position.set(0, 0.06, -0.03); G.head.add(hair);
+          const shawl = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.46, 0.4, 16, 1, true), new THREE.MeshStandardMaterial({ color: '#3a2a4a', side: THREE.DoubleSide })); shawl.position.set(0, 0.72, 0); G.body.add(shawl);
+          const pin = new THREE.Group(); pin.position.set(0, -0.12, 0.1); G.arms[1].hand.add(pin); const pm = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.6, 10), mstd('#c8a06a')); pm.rotation.z = Math.PI / 2; pin.add(pm); [-1, 1].forEach(k => { const h = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 0.16, 6), mstd('#a87a4a')); h.rotation.z = Math.PI / 2; h.position.x = k * 0.37; pin.add(h); }); } }, armsUp: true },
+      a, b, 9, (G, u, t) => { if (i === 1) { G.arms[1].rotation.x = -2.6 + 0.9 * Math.sin(t * 9); if (!yelled && u > 0.25) { yelled = true; speak('Torna qui! I miei tortellini!', 1.5, 1.25); } } else { G.arms[0].rotation.x = -0.6 * Math.sin(t * 12); G.head.rotation.y = Math.sin(t * 5) * 0.6; } }),
+      [s * 24, 0, 7.8], [-s * 24, 0, 7.8], 0.4); },
 );
 push('morocco',
   () => { const cm = mkCamel(evGroup); evGroup.remove(cm.c); const s = LR(); return evAcross(cm.c, [s * 30, 0, 12], [-s * 30, 0, 4], 16, { each: (o, u, t) => cm.legs.forEach((l, k) => l.rotation.z = 0.35 * Math.sin(t * 3.2 + (k === 0 || k === 3 ? 0 : Math.PI))) }); },
@@ -5740,7 +5927,7 @@ const OUTFITS = ['reaper', 'arrow', 'cone', 'prisoner', 'tinfoil', 'clown', 'bab
 const HEAD_OUTFITS = new Set(['reaper', 'arrow', 'cone', 'tinfoil', 'clown', 'angel', 'viking', 'chef', 'plunger', 'mummy', 'astronaut', 'pirate', 'wizard', 'cowboy', 'ninja', 'disco', 'knight', 'tourist']);
 function startGoblin(coinPos, forceAct) {
   musicStyle('sneaky');
-  const plan = { entr: pickOther(['walk', 'sky', 'lid', 'burrow'], lastGob.entr), act: forceAct || (state.map === 'hanukkah' && Math.random() < 0.45 ? ['maccabees', 'gelt', 'dreidel', 'chair'][Math.floor(Math.random() * 4)] : null) || bagPick('act', ['eat', 'burp', 'juggle', 'bite', 'hat', 'polish', 'casino', 'surf', 'golf', 'wedding', 'summon', 'sneeze', 'booger', 'fartcannon', 'rockstar', 'ballet', 'breakdance', 'opera', 'thief', 'insult', 'clones', 'giant', 'plane', 'neptune', 'sting', 'smite', 'duel', 'swipe', 'debate', 'vip', 'xmas', 'acid', 'stream', 'cold', 'acid2', 'love', 'floss', 'sick', 'maccabees', 'gelt', 'dreidel', 'ufo', 'scroll', 'chair']), exit: pickOther(['jump', 'rocket', 'burrow', 'run'], lastGob.exit) };
+  const plan = { entr: pickOther(['walk', 'sky', 'lid', 'burrow'], lastGob.entr), act: forceAct || (state.map === 'hanukkah' && Math.random() < 0.45 ? ['maccabees', 'gelt', 'dreidel', 'chair'][Math.floor(Math.random() * 4)] : null) || (state.map === 'bologna' && Math.random() < 0.45 ? pickOther(['tortellini', 'asinelli', 'whisper', 'neptune'], lastGob.act) : null) || bagPick('act', ['eat', 'burp', 'juggle', 'bite', 'hat', 'polish', 'casino', 'surf', 'golf', 'wedding', 'summon', 'sneeze', 'booger', 'fartcannon', 'rockstar', 'ballet', 'breakdance', 'opera', 'thief', 'insult', 'clones', 'giant', 'plane', 'neptune', 'sting', 'smite', 'duel', 'swipe', 'debate', 'vip', 'xmas', 'acid', 'stream', 'cold', 'acid2', 'love', 'floss', 'sick', 'maccabees', 'gelt', 'dreidel', 'ufo', 'scroll', 'chair']), exit: pickOther(['jump', 'rocket', 'burrow', 'run'], lastGob.exit) };
   if (plan.entr === 'burrow' && plan.exit === 'burrow') plan.exit = 'rocket';
   if (plan.act === 'plane') plan.exit = 'run';
   if (plan.act === 'sting') { plan.entr = 'walk'; plan.exit = 'run'; }
@@ -5749,9 +5936,9 @@ function startGoblin(coinPos, forceAct) {
   if (plan.act === 'chair') { musicStyle('hava'); SPB = 60 / 132; }
   let outfit = Math.random() < 0.8 ? bagPick('outfit', OUTFITS) : 'none';
   if (plan.act === 'sting' && ['reaper', 'hospital', 'clown', 'angel'].includes(outfit)) outfit = 'none';
-  if (plan.act === 'smite') outfit = 'none';
+  if (plan.act === 'smite' || plan.act === 'tortellini') outfit = 'none';
   if (plan.act === 'hat' && HEAD_OUTFITS.has(outfit)) outfit = pickOther(['prisoner', 'baby', 'hospital', 'none'], '');
-  const hat = (HEAD_OUTFITS.has(outfit) || plan.act === 'smite') ? 'none' : plan.act === 'hat' ? pickOther(['none', 'bandana'], '') : pickOther(['none', 'party', 'crown', 'tophat', 'bandana'], lastGob.hat);
+  const hat = (HEAD_OUTFITS.has(outfit) || plan.act === 'smite' || plan.act === 'tortellini') ? 'none' : plan.act === 'hat' ? pickOther(['none', 'bandana'], '') : pickOther(['none', 'party', 'crown', 'tophat', 'bandana'], lastGob.hat);
   const G = buildGoblin({ skin: SKINS[Math.floor(Math.random() * SKINS.length)], eye: pickOther(['#ffe14d', '#ff5a3c', '#b6ff4d', '#ffffff'], ''), hat, outfit, size: 1.15 + Math.random() * 0.35 });
   scene.add(G.root);
   const laughBase = 230 + Math.random() * 160;
@@ -6698,7 +6885,7 @@ function startGoblin(coinPos, forceAct) {
   const unhide = () => { coin.visible = true; coin.scale.set(1, 1, 1); };
 
   const cleanups = []; let stomps = -1;
-  const NOGRAB = new Set(['chair', 'maccabees', 'gelt', 'dreidel', 'ufo', 'scroll', 'sick', 'floss', 'crash', 'love', 'acid2', 'cold', 'stream', 'acid', 'xmas', 'vip', 'debate', 'swipe', 'duel', 'plane', 'neptune', 'sting', 'surf', 'golf', 'wedding', 'summon', 'sneeze', 'booger', 'fartcannon', 'rockstar', 'ballet', 'breakdance', 'insult', 'clones', 'giant']);
+  const NOGRAB = new Set(['tortellini', 'asinelli', 'chair', 'maccabees', 'gelt', 'dreidel', 'ufo', 'scroll', 'sick', 'floss', 'crash', 'love', 'acid2', 'cold', 'stream', 'acid', 'xmas', 'vip', 'debate', 'swipe', 'duel', 'plane', 'neptune', 'sting', 'surf', 'golf', 'wedding', 'summon', 'sneeze', 'booger', 'fartcannon', 'rockstar', 'ballet', 'breakdance', 'insult', 'clones', 'giant']);
   if (plan.act === 'casino') plan.exit = 'run';
   if (!NOGRAB.has(plan.act)) grab();
   if (plan.act === 'sting') {
@@ -6880,6 +7067,108 @@ function startGoblin(coinPos, forceAct) {
     S2(1.0, u => { G.head.rotation.x = 0.45; G.jaw.scale.y = 0.32 + 0.6 * ease(u); }, () => speak('GIMEL! I take it ALL!', 1.2, 1.2));
     S2(0.01, () => neutral()); cackle(0.8, 7); faceCoin(); grab();
     S2(0.6, u => { G.arms[1].rotation.x = -2.6 * Math.sin(Math.PI * u * 0.5); }, () => { dingSfx(); });
+  } else if (plan.act === 'tortellini') {
+    // folds the coin into a giant tortellino… then a Bolognese nonna pops out of the box and shows him how it's REALLY done
+    const C = coinRest.clone(), say = (t, p = 1.0, r = 1.1) => { $('#bubble').textContent = t; $('#bubble').classList.add('on'); goblin.bubble = true; speak(t.replace(/[^\w\s!?.,'’]/g, ''), p, r); }, hush = () => { $('#bubble').classList.remove('on'); goblin.bubble = false; };
+    let sheet = null, tor = null, N = null, toque = null, pin = null, flyFrom = null, flyTo = null;
+    const pasta = new THREE.MeshStandardMaterial({ color: '#eab84e', roughness: 0.55 });
+    S2(0.01, () => {}, () => { toque = new THREE.Group(); toque.position.set(0, 0.42, 0); G.head.add(toque); toque.add(addM(new THREE.Group(), new THREE.CylinderGeometry(0.24, 0.24, 0.3, 16), mstd('#ffffff'), 0, 0.1, 0).parent); [-0.12, 0, 0.12].forEach(x => addM(toque, new THREE.SphereGeometry(0.17, 10, 8), mstd('#ffffff'), x, 0.32, 0));
+      pin = new THREE.Group(); const pm = addM(pin, new THREE.CylinderGeometry(0.07, 0.07, 0.8, 12), mstd('#c8a06a'), 0, 0, 0); pm.rotation.z = Math.PI / 2; [-1, 1].forEach(k => addM(pin, new THREE.CylinderGeometry(0.03, 0.03, 0.18, 6), mstd('#a87a4a'), k * 0.48, 0, 0).rotation.z = Math.PI / 2); G.arms[1].hand.add(pin); pin.position.set(0, -0.1, 0.12);
+      sheet = new THREE.Mesh(new THREE.PlaneGeometry(1.7, 1.7, 8, 8), new THREE.MeshStandardMaterial({ color: '#f0c860', roughness: 0.7, side: THREE.DoubleSide })); sheet.rotation.x = -Math.PI / 2; sheet.position.set(C.x, TOP + 0.03, C.z); sheet.scale.setScalar(0.01); scene.add(sheet);
+      cleanups.push(() => { [sheet, tor].forEach(m => m && m.parent && m.parent.remove(m)); if (N) scene.remove(N.root); if (toque && toque.parent) toque.parent.remove(toque); if (pin && pin.parent) pin.parent.remove(pin); coin.visible = true; hush(); });
+      say('Tortellini time! 🍝'); });
+    // rolls the pasta out over the coin
+    S2(1.6, u => { sheet.scale.setScalar(Math.max(0.01, ease(u))); G.body.rotation.x = 0.55; G.arms.forEach(A => { A.rotation.x = -0.9 + 0.35 * Math.sin(u * 22); }); }, () => { noiseSfx('lowpass', 300, 200, 1.5, 0.12, 2); });
+    // …and folds it around the coin
+    S2(1.1, u => { sheet.scale.setScalar(1 - 0.85 * ease(u)); sheet.rotation.z = u * 2; tor.scale.setScalar(Math.max(0.01, ease(u))); tor.rotation.z = u * 0.6; G.arms.forEach((A, i) => A.rotation.x = -1.2 + 0.4 * Math.sin(u * 14 + i)); },
+      () => { hush(); coin.visible = false; tor = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.2, 14, 28, Math.PI * 1.65), pasta); tor.rotation.x = Math.PI / 2; tor.position.set(C.x, TOP + 0.22, C.z); tor.scale.setScalar(0.01); scene.add(tor); });
+    S2(0.01, () => {}, () => { scene.remove(sheet); tor.rotation.set(Math.PI / 2 - 0.35, 0, 0.6); });
+    S2(1.6, u => { G.body.rotation.x = -0.15; G.arms.forEach(A => A.rotation.x = -2.6 + 0.2 * Math.sin(u * 10)); G.jaw.scale.y = 0.9; }, () => { say('Tortellino al COINO! Bellissimo! 🤌', 1.1, 1.1); dingSfx(); });
+    // the nonna rises out of the box behind him
+    S2(1.0, u => { N.root.position.y = TOP - 2 + 2 * ease(u); N.head.rotation.z = 0.2 * Math.sin(u * 10); },
+      () => { hush(); N = buildGoblin({ skin: '#8aa86a', eye: '#ffffff', hat: 'none', outfit: 'none', size: 1.3 }); const back = stand.clone().add(new THREE.Vector3(-Math.sin(faceYaw) * 1.1, 0, -Math.cos(faceYaw) * 1.1)); N.root.position.set(back.x, TOP - 2, back.z); N.root.rotation.y = faceYaw; scene.add(N.root);
+        addM(N.head, new THREE.SphereGeometry(0.36, 14, 10, 0, Math.PI * 2, 0, 1.3), mstd('#d4d4d4'), 0, 0.06, -0.03); addM(N.head, new THREE.SphereGeometry(0.16, 10, 8), mstd('#d4d4d4'), 0, 0.42, -0.12); const shawl = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.46, 0.4, 16, 1, true), new THREE.MeshStandardMaterial({ color: '#3a2a4a', side: THREE.DoubleSide })); shawl.position.set(0, 0.72, 0); N.body.add(shawl);
+        [-1, 1].forEach(s2 => addM(N.head, new THREE.TorusGeometry(0.075, 0.012, 6, 16), mstd('#c8a050', { metalness: 0.8 }), s2 * 0.13, 0.06, 0.31)); const np = pin.clone(); N.arms[1].hand.add(np); np.position.set(0, -0.1, 0.12); thudSfx(0.5); });
+    S2(0.7, u => { N.arms[1].rotation.x = -2.9 * ease(u); N.body.rotation.x = -0.2 * ease(u); }, () => say('NO NO NO! 😤', 1.5, 1.3));
+    // BONK
+    S2(0.18, u => { N.arms[1].rotation.x = -2.9 + 2.2 * ease(u); N.body.rotation.x = 0.35 * ease(u); });
+    S2(0.01, () => {}, () => { hush(); thudSfx(1); tone('square', 900, 200, 0.2, 0.12); spawnParts(wpos(G.head), 18, { colors: ['#ffffff', '#f4ead4'], size: 0.06, speed: 2.5, up: 2, life: 0.9, gravity: 4 }); flyFrom = G.root.position.clone(); flyTo = flyFrom.clone().add(new THREE.Vector3(Math.sin(faceYaw) * 7, 0, Math.cos(faceYaw) * 7)); });
+    S2(1.0, u => { G.root.position.lerpVectors(flyFrom, flyTo, u); G.root.position.y = TOP + 5 * u * (1 - u) * 1.6; G.root.rotation.x = -u * Math.PI * 4; N.arms[1].rotation.x = -0.7; }, () => speak('Aaaah!', 1.6, 1.3));
+    S2(0.01, () => {}, () => { G.root.visible = false; G.root.rotation.x = 0; const np = N.root.position.clone(), d = new THREE.Vector3(camera.position.x - np.x, 0, camera.position.z - np.z).normalize(); goblin.cam = { pos: np.clone().addScaledVector(d, 4.2).add(new THREE.Vector3(0, 2.6, 0)), tgt: np.clone().add(new THREE.Vector3(0, 1.0, 0)) }; });
+    // she does it properly, then hands the coin back
+    S2(1.4, u => { N.body.rotation.x = 0.55; N.arms.forEach((A, i) => A.rotation.x = -1.1 + 0.3 * Math.sin(u * 20 + i)); N.root.rotation.y = lerpAng(faceYaw, yawTo(N.root.position, C), ease(Math.min(1, u * 3))); }, () => say('Thirteen folds. With LOVE. Capito? ❤️', 1.4, 1.15));
+    S2(0.6, u => { tor.scale.setScalar(Math.max(0.01, 1 - ease(u))); }, () => { coin.visible = true; coin.position.copy(C); coin.rotation.set(0, coin.rotation.y, 0); clink(0.5, false); });
+    S2(1.0, u => { N.body.rotation.x = 0; N.root.rotation.y = lerpAng(N.root.rotation.y, Math.atan2(camera.position.x - N.root.position.x, camera.position.z - N.root.position.z), ease(u)); N.arms[0].rotation.x = -1.4; N.arms[0].rotation.z = -0.8 * Math.sin(u * 12); }, () => say('Ecco. Buon appetito! 👵', 1.4, 1.1));
+    S2(0.9, u => { N.root.position.y = TOP - 2 * ease(u); }, () => { hush(); });
+    // the goblin stumbles back in, dizzy, still in his chef hat
+    S2(0.01, () => {}, () => { G.root.visible = true; G.root.position.copy(flyTo); scene.remove(N.root); N = null; goblin.cam = null; });
+    S2(1.2, u => { G.root.position.lerpVectors(flyTo, stand, u); G.root.position.y = TOP + Math.abs(Math.sin(u * Math.PI * 3)) * 0.4; G.root.rotation.y = yawTo(flyTo, stand) + Math.sin(u * 20) * 0.3; G.head.rotation.z = Math.sin(u * 12) * 0.4; pose(u * 16, 1); });
+    S2(0.01, () => neutral()); faceCoin();
+  } else if (plan.act === 'asinelli') {
+    // a little Asinelli tower rises out of the box; he climbs all 498 steps with the coin… and it starts leaning like the Garisenda
+    const say = (t, p = 1.0, r = 1.1) => { $('#bubble').textContent = t; $('#bubble').classList.add('on'); goblin.bubble = true; if (p) speak(t.replace(/[^\w\s!?.,'’]/g, ''), p, r); }, hush = () => { $('#bubble').classList.remove('on'); goblin.bubble = false; };
+    let T = null, flag = null, base = null, topP = new THREE.Vector3(), fallFrom = null;
+    const TH = 4.6, Tw = 0.95, perp = new THREE.Vector3(Math.cos(faceYaw), 0, -Math.sin(faceYaw));
+    grab();
+    S2(0.01, () => {}, () => { base = stand.clone().addScaledVector(perp, -side * 1.2); base.x = clamp(base.x, -HALF + 0.7, HALF - 0.7); base.z = clamp(base.z, -HALF + 0.7, HALF - 0.7);
+      const tex = canvasTex(64, 512, (q, w, h) => { q.fillStyle = '#9a5236'; q.fillRect(0, 0, w, h); const r = mulberry32(3); for (let y = 0; y < h; y += 6) for (let x = (y / 6 % 2) * 5; x < w; x += 10) { q.fillStyle = `rgba(${150 + r() * 40 | 0},${70 + r() * 20 | 0},40,.5)`; q.fillRect(x, y, 9, 4); } q.fillStyle = '#2a140c'; for (let k = 1; k < 8; k++) q.fillRect(28, k * 60, 8, 12); });
+      T = new THREE.Group(); T.position.set(base.x, TOP - TH, base.z); scene.add(T); const tm = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.95 });
+      addM(T, new THREE.BoxGeometry(Tw, TH, Tw), tm, 0, TH / 2, 0); addM(T, new THREE.BoxGeometry(Tw * 1.3, 0.14, Tw * 1.3), mstd('#7a3a22'), 0, TH + 0.07, 0); for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2 + Math.PI / 4; addM(T, new THREE.BoxGeometry(0.2, 0.22, 0.2), mstd('#8a4428'), Math.cos(a) * Tw * 0.55, TH + 0.25, Math.sin(a) * Tw * 0.55); }
+      cleanups.push(() => { if (T) scene.remove(T); hush(); }); goblin.camR = 11; noiseSfx('lowpass', 200, 80, 1.6, 0.35, 1); shake = 0.25; });
+    S2(1.5, u => { T.position.y = TOP - TH + TH * ease(u); G.head.rotation.x = -0.5 * ease(u); }, () => say('The Asinelli! 498 steps. Easy. 💪', 1.0, 1.1));
+    // the climb: spiralling up round the outside, counting
+    S2(4.2, u => { const a = faceYaw + u * Math.PI * 4, r = Tw * 0.5 + 0.38; G.root.position.set(base.x + Math.sin(a) * r, TOP + u * TH, base.z + Math.cos(a) * r); G.root.rotation.y = a + Math.PI / 2; pose(u * 60, 1); G.arms[1].rotation.x = -1.4;
+      const n = Math.min(498, Math.floor(u * u * 498)); $('#bubble').textContent = u < 0.85 ? `🧗 ${n}/498…${u > 0.5 ? ' 🥵' : ''}` : '🧗 498/498!!'; G.jaw.scale.y = 0.3 + 0.5 * Math.abs(Math.sin(u * 40)) * u; }, () => { say('🧗 1/498', 0); });
+    S2(0.5, u => { G.root.position.set(base.x, TOP + TH + 0.32 + 0.4 * Math.sin(Math.PI * u), base.z); pose(0, 0); }, () => { hush(); tone('sine', 600, 900, 0.3, 0.1); });
+    S2(1.6, u => { G.arms[0].rotation.x = -2.8; G.arms[1].rotation.x = -2.6 + 0.2 * Math.sin(u * 12); G.root.rotation.y = lerpAng(G.root.rotation.y, Math.atan2(camera.position.x - base.x, camera.position.z - base.z), 0.2); },
+      () => { flag = new THREE.Group(); const fp = addM(flag, new THREE.CylinderGeometry(0.02, 0.02, 0.9, 6), mstd('#ddd'), 0, 0.45, 0); const ft = canvasTex(60, 40, q => { ['#008c45', '#f4f5f0', '#cd212a'].forEach((c, i) => { q.fillStyle = c; q.fillRect(i * 20, 0, 20, 40); }); }); addM(flag, new THREE.PlaneGeometry(0.5, 0.33), new THREE.MeshStandardMaterial({ map: ft, side: THREE.DoubleSide }), 0.26, 0.74, 0); G.arms[0].hand.add(flag); flag.position.set(0, -0.05, 0.1);
+        say('BOLOGNA! I can see my house from here! 🇮🇹', 1.1, 1.1); cheerSfx(); });
+    // …creeeeak. It starts to lean.
+    S2(1.6, u => { T.rotation.z = -side * 0.28 * ease(u); T.updateMatrixWorld(true); topP.set(0, TH + 0.32, 0).applyMatrix4(T.matrixWorld); G.root.position.copy(topP); G.root.rotation.z = T.rotation.z * 0.6; G.arms.forEach(A => A.rotation.x = -2.6 + 0.6 * Math.sin(u * 30)); G.jaw.scale.y = 1.0; },
+      () => { hush(); if (actx && !window.__mute) { tone('sawtooth', 90, 60, 1.5, 0.06); tone('sawtooth', 130, 95, 1.2, 0.04, 0.3); } setTimeout(() => say('Uh oh… it\'s doing a GARISENDA! 😱', 1.5, 1.25), 300); });
+    // …and over it goes
+    S2(0.6, u => { T.rotation.z = -side * (0.28 + 1.3 * u * u); T.updateMatrixWorld(true); topP.set(0, TH + 0.32, 0).applyMatrix4(T.matrixWorld); G.root.position.copy(topP); G.root.rotation.z = T.rotation.z; }, () => { hush(); });
+    S2(0.01, () => {}, () => { fallFrom = G.root.position.clone(); thudSfx(1); shake = 0.5; spawnParts(new THREE.Vector3(base.x, TOP + 0.3, base.z), 26, { colors: ['#9a5236', '#c8a080', '#6a4a3a'], size: 0.08, speed: 3, up: 2.5, life: 1.2, gravity: 8 }); });
+    S2(0.9, u => { G.root.position.lerpVectors(fallFrom, stand, u); G.root.position.y = Math.max(TOP, fallFrom.y * (1 - u) + TOP * u + 1.5 * Math.sin(Math.PI * u)); G.root.rotation.x = -u * Math.PI * 2; G.root.rotation.z = T.rotation.z * (1 - u); T.position.y = TOP - TH * ease(u); }, () => speak('Wheeeee!', 1.5, 1.2));
+    S2(0.01, () => {}, () => { scene.remove(T); T = null; G.root.rotation.set(0, faceYaw, 0); goblin.camR = 7.5; if (flag && flag.parent) flag.parent.remove(flag); });
+    squash(); cackle(0.9, 6);
+  } else if (plan.act === 'whisper') {
+    // the whispering arches under the Palazzo del Podestà: whisper into one corner and it carries across to the far one…
+    const say = (who, t, p = 1.0, r = 1.1) => { $('#bubble').textContent = (who ? who + ': ' : '') + t; $('#bubble').classList.add('on'); goblin.bubble = true; speak(t.replace(/[^\w\s!?.,'’]/g, ''), p, r); }, hush = () => { $('#bubble').classList.remove('on'); goblin.bubble = false; };
+    let V = null, G2 = null, orb = null, bottle = null;
+    const perp = new THREE.Vector3(Math.cos(faceYaw), 0, -Math.sin(faceYaw));
+    const A = stand.clone().addScaledVector(perp, side * 0.9); A.x = clamp(A.x, -HALF + 0.6, HALF - 0.6); A.z = clamp(A.z, -HALF + 0.6, HALF - 0.6); A.y = TOP;
+    let B = new THREE.Vector3(-A.x * 0.85, TOP, -A.z * 0.85); if (A.distanceTo(B) < 4) B = A.clone().addScaledVector(perp, -side * 6); B.x = clamp(B.x, -HALF + 0.6, HALF - 0.6); B.z = clamp(B.z, -HALF + 0.6, HALF - 0.6); B.y = TOP;
+    const travel = (from, to, d) => S2(d, u => { const p = from.clone().lerp(to, u); p.y += 3.2 * Math.sin(Math.PI * u); orb.position.copy(p); orb.scale.setScalar(0.8 + 0.3 * Math.sin(u * 30)); if (Math.random() < 0.5) spawnParts(p, 1, { colors: ['#b8e8ff', '#ffffff'], size: 0.05, speed: 0.3, up: 0, life: 0.6, gravity: 0 }); }, () => { orb.visible = true; if (actx && !window.__mute) tone('sine', 1400, 700, d, 0.04); });
+    S2(0.01, () => {}, () => {
+      V = new THREE.Group(); scene.add(V); const brk = mstd('#8e4026', { roughness: 0.95 }), ston = mstd('#cdb08a', { roughness: 0.7 });
+      [A, B].forEach(P => { const c = new THREE.Group(); c.position.set(P.x, TOP, P.z); V.add(c); addM(c, new THREE.BoxGeometry(0.7, 3.2, 0.7), brk, 0, 1.6, 0); addM(c, new THREE.BoxGeometry(0.9, 0.25, 0.9), ston, 0, 3.3, 0); addM(c, new THREE.BoxGeometry(0.85, 0.2, 0.85), ston, 0, 0.1, 0); });
+      const mid = A.clone().lerp(B, 0.5), L = A.distanceTo(B), arch = new THREE.Mesh(new THREE.TorusGeometry(L / 2, 0.16, 8, 40, Math.PI), brk); arch.position.set(mid.x, TOP + 3.3, mid.z); arch.rotation.y = -Math.atan2(B.z - A.z, B.x - A.x); arch.scale.y = 3.2 / (L / 2); V.add(arch);
+      V.position.y = -3.6; orb = new THREE.Mesh(new THREE.SphereGeometry(0.16, 12, 10), new THREE.MeshBasicMaterial({ color: '#c8f0ff', transparent: true, opacity: 0.85 })); orb.visible = false; scene.add(orb);
+      G2 = buildGoblin({ skin: SKINS[Math.floor(Math.random() * SKINS.length)], eye: '#ffe14d', hat: 'tophat', outfit: 'none', size: 1.1 }); const pB = B.clone().addScaledVector(B.clone().sub(A).setY(0).normalize(), 0.7); G2.root.position.set(pB.x, TOP - 2, pB.z); G2.root.rotation.y = Math.atan2(camera.position.x - pB.x, camera.position.z - pB.z) * 0.5 + Math.atan2(A.x - pB.x, A.z - pB.z) * 0.5; scene.add(G2.root);
+      cleanups.push(() => { if (V) scene.remove(V); if (orb) scene.remove(orb); if (G2) scene.remove(G2.root); hush(); }); goblin.camR = 10; noiseSfx('lowpass', 200, 80, 1.2, 0.3, 1); });
+    const AB = B.clone().sub(A).setY(0).normalize(), spotA = A.clone().addScaledVector(AB, -0.65).setY(TOP);
+    S2(1.2, u => { V.position.y = -3.6 + 3.6 * ease(u); G2.root.position.y = TOP - 2 + 2 * ease(u); }, () => {
+      const mid = A.clone().lerp(B, 0.5), L = A.distanceTo(B), d = new THREE.Vector3(-AB.z, 0, AB.x); if (d.dot(new THREE.Vector3(camera.position.x - mid.x, 0, camera.position.z - mid.z)) < 0) d.negate();
+      goblin.cam = { pos: mid.clone().addScaledVector(d, L * 1.15 + 7.5).add(new THREE.Vector3(0, 6.2, 0)), tgt: mid.clone().setY(TOP + 1.5) }; });
+    walk(stand, spotA, 2.4);
+    S2(0.01, () => {}, () => { G.root.rotation.y = yawTo(G.root.position, A); });
+    S2(1.6, u => { G.body.rotation.x = 0.35; G.arms[0].rotation.x = -2.2; G.arms[0].rotation.z = -0.5; G.head.rotation.y = 0.3; }, () => say('', 'psst… the coin… is MINE 🤫', 0.8, 0.8));
+    S2(0.01, () => {}, () => { hush(); orb.position.copy(A).setY(TOP + 2); });
+    travel(A.clone().setY(TOP + 2), B.clone().setY(TOP + 2), 1.3);
+    S2(1.5, u => { orb.visible = false; G2.arms[1].rotation.x = -2.2; G2.arms[1].rotation.z = 0.9; G2.head.rotation.z = 0.35; G2.jaw.scale.y = 0.3 + 0.6 * Math.abs(Math.sin(u * 30)); }, () => say('🎩', '…the coin is FINE? Great!', 1.2, 1.1));
+    S2(0.5, u => { G2.arms[1].rotation.set(-1.4, 0, 0.3); }, () => hush());
+    S2(1.6, u => { G.body.rotation.x = 0.5; G.arms[0].rotation.x = -2.2; G.root.position.y = TOP + 0.05 * Math.sin(u * 40); }, () => say('', 'No! The coin is MINE! MINE! 😤', 0.9, 1.1));
+    S2(0.01, () => {}, () => { hush(); orb.position.copy(A).setY(TOP + 2); });
+    travel(A.clone().setY(TOP + 2), B.clone().setY(TOP + 2), 1.1);
+    S2(2.0, u => { orb.visible = false; G2.arms[1].rotation.x = -1.6 + 0.2 * Math.sin(u * 8); G2.root.position.y = TOP + Math.abs(Math.sin(u * 9)) * 0.2; },
+      () => { bottle = new THREE.Group(); addM(bottle, new THREE.CylinderGeometry(0.1, 0.1, 0.45, 12), mstd('#4a1020', { roughness: 0.2 }), 0, 0, 0); addM(bottle, new THREE.CylinderGeometry(0.04, 0.09, 0.22, 10), mstd('#4a1020', { roughness: 0.2 }), 0, 0.32, 0); addM(bottle, new THREE.BoxGeometry(0.2, 0.16, 0.01), mstd('#f4e8c8'), 0, 0, 0.1); G2.arms[1].hand.add(bottle); bottle.position.set(0, -0.1, 0.15);
+        say('🎩', 'WINE?! Lambrusco for EVERYONE! 🍷', 1.3, 1.15); cheerSfx(); });
+    S2(1.2, u => { G.arms[1].rotation.x = -2.6; G.head.rotation.x = 0.4; G.body.rotation.x = 0.15; }, () => say('', '…forget it.', 0.6, 0.9));
+    S2(1.0, u => { V.position.y = -3.6 * ease(u); G2.root.position.y = TOP - 2 * ease(u); }, () => { hush(); noiseSfx('lowpass', 200, 80, 1.0, 0.3, 1); });
+    S2(0.01, () => {}, () => { scene.remove(V); V = null; scene.remove(orb); orb = null; scene.remove(G2.root); G2 = null; goblin.camR = 7.5; goblin.cam = null; neutral(); });
+    walk(spotA, stand, 2.4);
+    faceCoin();
   } else if (plan.act === 'ufo') {
     // a flying saucer beams the coin up and flies off with it
     const C = coinRest.clone(), U = new THREE.Group(), hover = C.clone().setY(TOP + 4.2); let beam = null, h0 = null, hum = null;
@@ -9758,7 +10047,7 @@ const previewIntro = () => { ensureAudio(); if (toss || goblin || placing) retur
 $('#tryHot').onclick = () => { if (!canAim() && !mini) return toast('Start a game with 2+ players first (and wait for the turn to finish)'); startMini('hot'); };
 $('#cupRows').onclick = e => { const b = e.target.closest('[data-cp]'); if (!b) return; if (b.dataset.n === '0') { if (mini && mini.picks) { delete mini.picks[String(b.dataset.cp)]; renderCupPanel(); } return; } cupPick(b.dataset.cp, b.dataset.n); };
 $('#tryHolo').onclick = () => sayYugo(true);
-const JACK_ACTS = [['hooman', '🎂 Hooman\'s birthday: the song, the flosser and the birthday run'], ['chair', '🪑 Chair lift: the coin gets hoisted up for the hora'], ['maccabees', '🕎 The Maccabees: the story of Hanukkah'], ['gelt', '🍫 The coin is… Hanukkah gelt?'], ['dreidel', '🔷 Spins a dreidel — Gimel, takes it all'], ['ufo', '🛸 A flying saucer beams the coin up'], ['scroll', '📱 Doom-scrolls Reels, forgets the coin'], ['sick', '🚽 Food poisoning in Marrakesh (the coin comes looking)'], ['floss', '🦷 The Flosser (horror)'], ['love', '💕 A love story: the goblin & the coin'], ['acid2', '🌀 Acid trip #2: realises he\'s in a drinking game'], ['cold', '🚔 Steals the coin… arrested 47 years later'], ['stream', '🔴 Goes live: plays as a goblin and steals the coin on stream'], ['acid', '🌀 Takes an acid tab — trippy for a turn'], ['xmas', '🎄 Christmas: rip his present open — coin or coal?'], ['vip', '🪩 VIP room: does a line… so does the coin'], ['debate', '🎓 Campus debate: snipes the coin… ricochet!'], ['swipe', '💚 Dating app: swipes left on every goblin… until the coin'], ['duel', '⚔️ Pizza-cutter sword duel over the coin'], ['smite', '⚡ Dictator goblin steals it… and gets smitten'], ['sting', '📺 Dateline GBC: To Catch a Coin Thief'], ['neptune', '🔱 Steals Neptune\'s trident in Bologna'], ['plane', '✈️ Steals it in a plane… and crashes'], ['eat', '💩 Eats the coin, poops it out'], ['burp', '🤢 Swallows it, burps it up'], ['juggle', '🤹 Juggles the coin'], ['bite', '🦷 Bites it and chucks it'],
+const JACK_ACTS = [['tortellini', '🍝 Folds the coin into a tortellino — then a Bolognese nonna shows him how'], ['asinelli', '🗼 Climbs the Asinelli tower with the coin… it leans like the Garisenda'], ['whisper', '🤫 Whispering arches: “the coin is MINE” → “Lambrusco for everyone!”'], ['hooman', '🎂 Hooman\'s birthday: the song, the flosser and the birthday run'], ['chair', '🪑 Chair lift: the coin gets hoisted up for the hora'], ['maccabees', '🕎 The Maccabees: the story of Hanukkah'], ['gelt', '🍫 The coin is… Hanukkah gelt?'], ['dreidel', '🔷 Spins a dreidel — Gimel, takes it all'], ['ufo', '🛸 A flying saucer beams the coin up'], ['scroll', '📱 Doom-scrolls Reels, forgets the coin'], ['sick', '🚽 Food poisoning in Marrakesh (the coin comes looking)'], ['floss', '🦷 The Flosser (horror)'], ['love', '💕 A love story: the goblin & the coin'], ['acid2', '🌀 Acid trip #2: realises he\'s in a drinking game'], ['cold', '🚔 Steals the coin… arrested 47 years later'], ['stream', '🔴 Goes live: plays as a goblin and steals the coin on stream'], ['acid', '🌀 Takes an acid tab — trippy for a turn'], ['xmas', '🎄 Christmas: rip his present open — coin or coal?'], ['vip', '🪩 VIP room: does a line… so does the coin'], ['debate', '🎓 Campus debate: snipes the coin… ricochet!'], ['swipe', '💚 Dating app: swipes left on every goblin… until the coin'], ['duel', '⚔️ Pizza-cutter sword duel over the coin'], ['smite', '⚡ Dictator goblin steals it… and gets smitten'], ['sting', '📺 Dateline GBC: To Catch a Coin Thief'], ['neptune', '🔱 Steals Neptune\'s trident in Bologna'], ['plane', '✈️ Steals it in a plane… and crashes'], ['eat', '💩 Eats the coin, poops it out'], ['burp', '🤢 Swallows it, burps it up'], ['juggle', '🤹 Juggles the coin'], ['bite', '🦷 Bites it and chucks it'],
   ['hat', '🎩 Wears the coin as a hat'], ['polish', '✨ Polishes the coin'], ['casino', '🎰 Loses a coin flip, tantrum'], ['surf', '🏄 Surfs the coin around'], ['golf', '⛳ Golfs the coin'], ['wedding', '💍 Proposes to the coin'],
   ['summon', '🔮 Summons a demon'], ['sneeze', '🤧 Giant sneeze'], ['booger', '👃 Booger flick'], ['fartcannon', '💨 Fart cannon'], ['rockstar', '🎸 Rock star guitar solo'], ['ballet', '🩰 Ballet'], ['breakdance', '🕺 Breakdance'],
   ['opera', '🎭 Opera'], ['thief', '🦹 Steals it and hides'], ['insult', '🗯️ Roasts the players'], ['clones', '👯 Clones himself'], ['giant', '🗿 Turns giant']];
@@ -10363,6 +10652,7 @@ function loop() {
     p.m.visible = p.t >= 0; const s = p.r * (1 + u * 0.35); p.m.scale.set(s, s, s); p.m.material.opacity = 0.9 * (1 - u);
     if (u >= 1) { scene.remove(p.m); p.m.material.dispose(); pulses.splice(i, 1); }
   }
+  if (window.__camOv) { const o = window.__camOv; camera.position.set(o[0], o[1], o[2]); camera.lookAt(o[3], o[4], o[5]); if (o[6] && camera.fov !== o[6]) { camera.fov = o[6]; camera.updateProjectionMatrix(); } }   // test hook: fixed camera for screenshots
   if (RW) renderer.render(RW.S, RW.cam); else { renderer.render(scene, camera); renderStreamCam(); } requestAnimationFrame(loop);
 }
 
